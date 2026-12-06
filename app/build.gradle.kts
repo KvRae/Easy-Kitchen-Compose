@@ -55,10 +55,6 @@ android {
         buildConfig = true
         compose = true
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
     kotlinOptions {
         freeCompilerArgs = listOf("-XXLanguage:+WhenGuards")
     }
@@ -66,13 +62,6 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-    sourceSets {
-        getByName("main") {
-            assets {
-                srcDirs("src\\main\\assets", "src\\main\\assets")
-            }
         }
     }
     room {
@@ -111,7 +100,6 @@ dependencies {
     // Room
     implementation(libs.bundles.room)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.google.identity.googleid)
     ksp(libs.androidx.room.compiler)
     // google auth
     implementation(libs.google.auth.service)
