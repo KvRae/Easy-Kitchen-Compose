@@ -18,8 +18,7 @@ class CategoryRepositoryImpl(
     override suspend fun getCategories(): Result<List<CategoryResponse>> {
         return try {
             val remote = remoteDataSource.getCategories()
-            categoryDao.clear()
-            categoryDao.insertAll(remote.map { it.toEntity() })
+            categoryDao.replaceAll(remote.map { it.toEntity() })
             Result.success(remote)
         } catch (e: Exception) {
             val cached = categoryDao.getAll()

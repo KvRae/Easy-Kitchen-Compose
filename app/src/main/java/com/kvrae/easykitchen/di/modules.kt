@@ -1,6 +1,7 @@
 package com.kvrae.easykitchen.di
 
 import android.util.Log
+import com.kvrae.easykitchen.BuildConfig
 import com.kvrae.easykitchen.data.local.dao.MealDao
 import com.kvrae.easykitchen.data.local.database.EasyKitchenDb
 import com.kvrae.easykitchen.data.local.datasource.MessageLimitLocalDataSource
@@ -112,7 +113,8 @@ val networkModule = module {
                 })
             }
             install(Logging) {
-                level = LogLevel.ALL
+                // Never log request/response bodies (passwords, OTPs, tokens) in release builds
+                level = if (BuildConfig.DEBUG) LogLevel.ALL else LogLevel.NONE
             }
             install(ResponseObserver) {
                 onResponse { response ->
@@ -129,7 +131,7 @@ val networkModule = module {
                 socketTimeoutMillis = 10000
             }
             engine {
-                connectTimeout = 100_000
+                connectTimeout = 10_000
             }
         }
     }

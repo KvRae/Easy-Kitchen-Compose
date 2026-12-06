@@ -18,8 +18,7 @@ class IngredientRepositoryImpl(
     override suspend fun getIngredients() : Result<List<IngredientResponse>> {
         return try {
             val remote = remoteDataSource.getIngredients()
-            ingredientDao.clear()
-            ingredientDao.insertAll(remote.map { it.toEntity() })
+            ingredientDao.replaceAll(remote.map { it.toEntity() })
             Result.success(remote)
         } catch (e: Exception) {
             val cached = ingredientDao.getAll()

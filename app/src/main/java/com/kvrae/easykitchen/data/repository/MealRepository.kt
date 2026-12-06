@@ -16,9 +16,8 @@ class MealRepositoryImpl(
         return try {
             // 1. Try fetching from remote
             val remoteMeals = remoteDataSource.getMeals()
-            // 2. Sync with local DB (Clear and Insert)
-            localDataSource.deleteAllMeals()
-            localDataSource.insertMeals(remoteMeals.map { it.toEntity() })
+            // 2. Sync with local DB (atomic clear + insert)
+            localDataSource.replaceAll(remoteMeals.map { it.toEntity() })
             Result.success(remoteMeals)
         } catch (e: Exception) {
             // 3. Fallback to local DB on failure (offline mode)

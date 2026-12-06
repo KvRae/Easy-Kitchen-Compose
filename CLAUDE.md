@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Easy Kitchen — single-module (`:app`) Jetpack Compose recipe app (package `com.kvrae.easykitchen`). Kotlin, Ktor client, Room, Koin, Coil, DataStore, Gemini (`com.google.ai.client.generativeai`), Credential Manager Google Sign-In. minSdk 26, compile/target SDK 36, JVM 21. Dependency versions live in `gradle/libs.versions.toml` (a few test deps are hardcoded in `app/build.gradle.kts`).
+
+## Commands
+
+```bash
+./gradlew assembleDebug                      # build debug APK
+./gradlew lint                               # lint (abortOnError = false; CI doesn't fail on lint)
+./gradlew testDebugUnitTest                  # JVM unit tests (what CI runs, plus Release variant)
+./gradlew testDebugUnitTest --tests "com.kvrae.easykitchen.data.repository.RegisterRepositoryTest"
+./gradlew testDebugUnitTest --tests "*RegisterRepositoryTest.someTestName"
+./gradlew connectedDebugAndroidTest          # instrumented tests (device/emulator required; disabled in CI)
+```
+
+## Required local configuration
+
+`app/build.gradle.kts` reads `local.properties` and injects these as `BuildConfig` fields: `API_KEY` (Gemini key), `BASE_URL`, `BASE_URL_TEST`, `CHAT_BASE_URL`. Missing values become the string `"null"`, so the app compiles but networking/chat break at runtime. They are re-exposed as constants in `utils/Uris.kt` (e.g. `MEALS_URL = "${BASE_URL}food"`) — add new endpoints there. The Google Sign-In OAuth client ID is in `app/src/main/res/values/strings.xml`.
+
+## Architecture
+
+Clean-architecture layering inside one module under `app/src/main/java/com/kvrae/easykitchen/`:
+
+- `data/remote/datasource` — interface + `*Impl` per feature, each taking the shared Ktor `HttpClient`. Data sources throw exceptions; list endpoints parse defensively: non-2xx → error DTO message; else wrapper DTO (`{message, data, error}`) → bare array. `GeminiRemoteDataSource` uses the Gemini SDK directly (model `gemini-2.5-flash-lite`, chef system prompt) and maps SDK errors to user-facing messages.
+- `data/repository` — interface + `*Impl`, return Kotlin `Result<T>`. Meal/Ingredient/Category repos are **network-first with Room fallback**: on success they replace the Room table atomically via the DAO's `@Transaction replaceAll()`; on failure they return cached rows if any. DTO ↔ entity conversion is in `data/mapper`. Note: some domain-facing interfaces (`MessageLimitRepository`, `UserPreferencesRepository`) live in `domain/repository`, while most repository interfaces are declared in the same file as their impl in `data/repository`.
+- `data/local` — Room `EasyKitchenDb` (version 4, `exportSchema = false`, manual `MIGRATION_x_y` objects plus `fallbackToDestructiveMigration()`). Adding an entity/column requires bumping the version and adding a migration in that file.
+- `domain/usecases` — thin use cases (mostly one repository call or pure filtering logic). `domain/exceptions` holds sealed auth exceptions mapped to UI text by `presentation/login/LoginErrorMessageMapper` / `utils/ErrorMessageMapper`.
+- `presentation/<feature>` — Compose screens + ViewModels exposing `StateFlow`. Screens obtain ViewModels via Koin `koinViewModel()` and receive the `NavController` directly.
+- `utils/` — cross-cutting app glue: navigation graph, URL constants, `UserPreferencesManager` (DataStore: login/session/onboarding flags), network connectivity observer, permissions/location helpers.
+
+### Dependency injection
+
+All wiring is manual in `di/modules.kt` (`networkModule`, `databaseModule`, `dataModule`, `domainModule`, `presentationModule`), started in `EasyKitchenApp`. Any new data source / repository / use case / ViewModel must be registered there or Koin fails at runtime. Use cases are `factory`, repos/data sources `single`. `IngredientViewModel` is intentionally a `single` (shared basket state across screens).
+
+### Navigation
+
+`utils/Navigation.kt` defines route constants, the `Screen` sealed class and the single `NavHost` (start: splash → onboarding/login → main). Arguments are passed as path segments (`details/{mealId}`, `filtered_meals/{ingredients}` as comma-joined names, `filtered_meals/category/{category}`). The meal details route looks the meal up from the shared `MealsViewModel` rather than fetching by ID.
+
+`MainScreen` hosts the bottom-nav tabs (Home, Meals, Planner, Chief/chat) by switching on a selected route string — they are **not** separate NavHost destinations.
+
+### AI chat
+
+`ChatViewModel` gates each message through `TryConsumeMessageUseCase` / `GetMessageLimitStatusUseCase` (a per-day message quota persisted by `MessageLimitLocalDataSource`, using the injectable `DateProvider` for testability) before calling Gemini.
+
+## Testing notes
+
+Unit tests use JUnit4, MockK, `kotlinx-coroutines-test` (`runTest`) and `ktor-client-mock`. Code under test calls `android.util.Log`, so tests must `mockkStatic(Log::class)` (see `RegisterRepositoryTest`). Shared fixtures are in `app/src/test/.../data/remote/datasource/utils/TestDataBuilder.kt`.
+
+## CI / branching
+
+`.github/workflows/ci.yml`: PRs target `develop`, `test`, or `main`. Pipeline = lint → assemble + unit tests for Debug and Release. Push to `main` builds release APK/AAB and creates a GitHub Release tagged `v<versionName>` (parsed from `app/build.gradle.kts`) — bump `versionName` before merging to `main` or the tag will collide. Firebase/Play deployment steps are placeholders.
