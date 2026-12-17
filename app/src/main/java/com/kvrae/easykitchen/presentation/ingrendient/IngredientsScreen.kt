@@ -120,7 +120,7 @@ fun IngredientsScreen(
 
         // Floating Action Button for finding meals
         AnimatedVisibility(
-            visible = basketCount >= 2,
+            visible = basketCount >= 1,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
@@ -131,7 +131,7 @@ fun IngredientsScreen(
                 onClick = {
                     val selectedIngredients = viewModel.getSelectedIngredientNames()
                     navController?.navigate(
-                        "filtered_meals/${selectedIngredients.joinToString(",")}"
+                        "filtered_meals/${android.net.Uri.encode(selectedIngredients.joinToString(","))}"
                     )
                 },
                 containerColor = MaterialTheme.colorScheme.primary,

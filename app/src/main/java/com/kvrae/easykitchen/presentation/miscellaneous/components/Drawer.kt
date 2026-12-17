@@ -52,6 +52,7 @@ fun ModalDrawerSheetContent(
     selectedRoute: String,
     onLogout: () -> Unit,
     onSettingsClick: () -> Unit,
+    onMealPlannerClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -104,6 +105,25 @@ fun ModalDrawerSheetContent(
                 )
             )
         }
+
+        NavigationDrawerItem(
+            label = { Text(text = "Meal Planner") },
+            selected = false,
+            onClick = onMealPlannerClick,
+            icon = {
+                Icon(
+                    painter = painterResource(com.kvrae.easykitchen.R.drawable.ic_meal_calendar),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+            },
+            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+            shape = RoundedCornerShape(16.dp),
+            colors = NavigationDrawerItemDefaults.colors(
+                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        )
 
         Spacer(modifier = Modifier.weight(1f))
 

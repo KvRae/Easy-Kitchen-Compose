@@ -3,16 +3,36 @@ package com.kvrae.easykitchen.presentation.filtered_meals
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
-import com.kvrae.easykitchen.domain.usecases.FilterMealsByIngredientsUseCase
+import com.kvrae.easykitchen.domain.model.MealMatch
+import com.kvrae.easykitchen.domain.model.PantryMatchResult
+import com.kvrae.easykitchen.domain.usecases.AddToShoppingListUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
+import com.kvrae.easykitchen.domain.usecases.MatchMealsToPantryUseCase
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class FilteredMealsViewModel(
     private val getMealsUseCase: GetMealsUseCase,
-    private val filterMealsByIngredientsUseCase: FilterMealsByIngredientsUseCase
+    private val matchMealsToPantryUseCase: MatchMealsToPantryUseCase,
+    private val addToShoppingListUseCase: AddToShoppingListUseCase,
 ) : ViewModel() {
+
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages: Flow<String> = _messages.receiveAsFlow()
+
+    /** Adds a recipe's missing ingredients to the shopping list. */
+    fun addMissingToShoppingList(match: MealMatch) {
+        if (match.missing.isEmpty()) return
+        viewModelScope.launch {
+            addToShoppingListUseCase(match.missing, forMeal = match.meal.strMeal)
+            val n = match.missing.size
+            _messages.send("Added $n item${if (n == 1) "" else "s"} to your shopping list")
+        }
+    }
 
     private val _filteredMealsState =
         MutableStateFlow<FilteredMealsState>(FilteredMealsState.Loading)
@@ -38,23 +58,14 @@ class FilteredMealsViewModel(
 
                 result.fold(
                     onSuccess = { meals ->
-                        val (exact, partial) = filterMealsByIngredientsUseCase(
+                        val result = matchMealsToPantryUseCase(
                             meals = meals,
-                            selectedIngredientNames = selectedIngredientNames
+                            haveIngredients = selectedIngredientNames
                         )
-
-                        _exactMatches.value = exact
-                        _partialMatches.value = partial
-
-                        if (exact.isEmpty() && partial.isEmpty()) {
-                            _filteredMealsState.value = FilteredMealsState.Error(
-                                "No meals found with the selected ingredients"
-                            )
+                        _filteredMealsState.value = if (result.isEmpty) {
+                            FilteredMealsState.Error("No meals found with the selected ingredients")
                         } else {
-                            _filteredMealsState.value = FilteredMealsState.Success(
-                                exactMatches = exact,
-                                partialMatches = partial
-                            )
+                            FilteredMealsState.PantryMatches(result)
                         }
                     },
                     onFailure = { error ->
@@ -119,6 +130,9 @@ sealed class FilteredMealsState {
         val exactMatches: List<MealResponse>,
         val partialMatches: List<MealResponse>
     ) : FilteredMealsState()
+
+    /** Ingredient search: recipes ranked by how many ingredients are missing. */
+    data class PantryMatches(val result: PantryMatchResult) : FilteredMealsState()
 
     data class Error(val message: String) : FilteredMealsState()
 }
