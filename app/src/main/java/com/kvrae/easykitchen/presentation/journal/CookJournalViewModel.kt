@@ -1,0 +1,66 @@
+package com.kvrae.easykitchen.presentation.journal
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.data.local.entity.CookLog
+import com.kvrae.easykitchen.data.remote.dto.MealDetail
+import com.kvrae.easykitchen.domain.model.CookingStats
+import com.kvrae.easykitchen.domain.model.RecipeCookHistory
+import com.kvrae.easykitchen.domain.usecases.ComputeCookingStatsUseCase
+import com.kvrae.easykitchen.domain.usecases.DeleteCookLogUseCase
+import com.kvrae.easykitchen.domain.usecases.LogCookedMealUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveCookLogUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveRecipeCookHistoryUseCase
+import com.kvrae.easykitchen.domain.util.DateProvider
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+class CookJournalViewModel(
+    private val observeCookLog: ObserveCookLogUseCase,
+    private val logCookedMeal: LogCookedMealUseCase,
+    private val deleteCookLog: DeleteCookLogUseCase,
+    private val observeRecipeHistory: ObserveRecipeCookHistoryUseCase,
+    private val computeStats: ComputeCookingStatsUseCase,
+    private val dateProvider: DateProvider,
+) : ViewModel() {
+
+    val today: LocalDate get() = LocalDate.parse(dateProvider.todayKey())
+
+    val logs: StateFlow<List<CookLog>> = observeCookLog()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val stats: StateFlow<CookingStats> = observeCookLog()
+        .map { computeStats(it, today) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CookingStats())
+
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages: Flow<String> = _messages.receiveAsFlow()
+
+    fun historyFor(mealId: String): Flow<RecipeCookHistory> = observeRecipeHistory(mealId)
+
+    fun log(meal: MealDetail, cookedOn: LocalDate, rating: Int?, note: String?) {
+        if (meal.id.isNullOrBlank()) return
+        viewModelScope.launch {
+            logCookedMeal(meal, cookedOn, rating, note)
+            val stats = computeStatsNow()
+            _messages.send(
+                if (stats.currentStreak > 1) "Logged! ${stats.currentStreak}-day cooking streak 🔥"
+                else "Logged in your cooking journal"
+            )
+        }
+    }
+
+    fun delete(id: Long) {
+        viewModelScope.launch { deleteCookLog(id) }
+    }
+
+    private suspend fun computeStatsNow(): CookingStats = computeStats(observeCookLog().first(), today)
+}

@@ -207,6 +207,9 @@ val dataModule = module {
     single<RecipeInfoRemoteDataSource> { RecipeInfoRemoteDataSourceImpl() }
     single<RecipeInfoRepository> { RecipeInfoRepositoryImpl(get(), get()) }
     single<DietProfileRepository> { DietProfileRepositoryImpl(get()) }
+    single<com.kvrae.easykitchen.data.repository.CookLogRepository> {
+        com.kvrae.easykitchen.data.repository.CookLogRepositoryImpl(get())
+    }
 
     single<AuthRepository> { AuthRepositoryImpl(get()) }
 
@@ -253,6 +256,11 @@ val domainModule = module {
     factory { ObserveDietProfileUseCase(get()) }
     factory { SaveDietProfileUseCase(get()) }
     factory { CheckMealDietUseCase() }
+    factory { com.kvrae.easykitchen.domain.usecases.ObserveCookLogUseCase(get()) }
+    factory { com.kvrae.easykitchen.domain.usecases.LogCookedMealUseCase(get()) }
+    factory { com.kvrae.easykitchen.domain.usecases.DeleteCookLogUseCase(get()) }
+    factory { com.kvrae.easykitchen.domain.usecases.ObserveRecipeCookHistoryUseCase(get()) }
+    factory { com.kvrae.easykitchen.domain.usecases.ComputeCookingStatsUseCase() }
     factory { ObservePantryUseCase(get()) }
     factory { AddToPantryUseCase(get()) }
     factory { RemoveFromPantryUseCase(get()) }
@@ -331,6 +339,9 @@ val presentationModule = module {
     }
     viewModel { DietProfileViewModel(get(), get()) }
     viewModel { com.kvrae.easykitchen.presentation.cook.CookModeViewModel() }
+    viewModel {
+        com.kvrae.easykitchen.presentation.journal.CookJournalViewModel(get(), get(), get(), get(), get(), get())
+    }
     viewModel { RecipeInfoViewModel(get(), get(), get()) }
     viewModel {
         ForgetPasswordViewModel(
@@ -350,4 +361,5 @@ val databaseModule = module {
     single { get<EasyKitchenDb>().mealPlanDao }
     single { get<EasyKitchenDb>().pantryDao }
     single { get<EasyKitchenDb>().recipeInfoDao }
+    single { get<EasyKitchenDb>().cookLogDao }
 }

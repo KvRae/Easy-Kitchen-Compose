@@ -100,6 +100,8 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     val scope = rememberCoroutineScope()
     var showIngredients by rememberSaveable { mutableStateOf(false) }
     var confirmExit by remember { mutableStateOf(false) }
+    var showLogCooked by remember { mutableStateOf(false) }
+    val journalViewModel = koinViewModel<com.kvrae.easykitchen.presentation.journal.CookJournalViewModel>()
     val context = LocalContext.current
 
     KeepScreenOn()
@@ -172,7 +174,9 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                     }
                     Button(
                         onClick = {
-                            if (isLast) exit()
+                            if (isLast) {
+                                if (hasActiveTimers) confirmExit = true else showLogCooked = true
+                            }
                             else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                         },
                         modifier = Modifier
@@ -247,6 +251,24 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
         ModalBottomSheet(onDismissRequest = { showIngredients = false }) {
             IngredientsChecklist(meal = meal, checked = checked, onToggle = viewModel::toggleIngredient)
         }
+    }
+
+    if (showLogCooked) {
+        com.kvrae.easykitchen.presentation.journal.LogCookedDialog(
+            mealName = meal.name.orEmpty(),
+            today = journalViewModel.today,
+            dismissLabel = "Skip",
+            onDismiss = {
+                showLogCooked = false
+                navController.popBackStack()
+            },
+            onSave = { day, rating, note ->
+                journalViewModel.log(meal, day, rating, note)
+                android.widget.Toast.makeText(context, "Logged in your cooking journal", android.widget.Toast.LENGTH_SHORT).show()
+                showLogCooked = false
+                navController.popBackStack()
+            }
+        )
     }
 
     if (confirmExit) {
