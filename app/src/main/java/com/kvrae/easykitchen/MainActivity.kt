@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -40,7 +44,12 @@ class MainActivity : AppCompatActivity() {
                 onDispose {}
             }
             EasyKitchenTheme(darkTheme = dark) {
-                App()
+                // One Surface under every screen sets the default text and icon colour to
+                // onSurface. Without it, any Text or Icon with no colour of its own (onboarding
+                // titles, back arrows on login and sign-up) is drawn black, even in dark theme.
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    App()
+                }
             }
         }
     }
