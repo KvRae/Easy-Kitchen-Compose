@@ -321,6 +321,7 @@ val presentationModule = module {
         )
     }
     viewModel { DietProfileViewModel(get(), get()) }
+    viewModel { com.kvrae.easykitchen.presentation.cook.CookModeViewModel() }
     viewModel { RecipeInfoViewModel(get(), get(), get()) }
     viewModel {
         ForgetPasswordViewModel(

@@ -189,6 +189,28 @@ fun MealDetailsScreen(
                     )
                 }
                 DietBanner(check = dietCheck, profile = dietProfile)
+                if (!meal.instructions.isNullOrBlank()) {
+                    Button(
+                        onClick = {
+                            navController.navigate(
+                                "${com.kvrae.easykitchen.utils.COOK_MODE_ROUTE}/${meal.id}"
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp)
+                            .height(52.dp),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.cook_filled),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("Start cooking", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
+                }
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Ingredients & Instructions Section Card

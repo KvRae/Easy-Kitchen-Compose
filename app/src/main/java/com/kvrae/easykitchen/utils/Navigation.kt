@@ -55,6 +55,7 @@ const val SAVED_MEALS_ROUTE = "saved_meals"
 const val SETTINGS_ROUTE = "settings"
 const val MEAL_PLANNER_ROUTE = "meal_planner"
 const val DIET_PROFILE_ROUTE = "diet_profile"
+const val COOK_MODE_ROUTE = "cook"
 // Main screen routes
 const val MAIN_HOME_ROUTE = "Home"
 const val MAIN_MEALS_ROUTE = "Meals"
@@ -99,6 +100,8 @@ sealed class Screen(
     data object MealPlannerScreen : Screen(MEAL_PLANNER_ROUTE)
 
     data object DietProfileScreen : Screen(DIET_PROFILE_ROUTE)
+
+    data object CookModeScreen : Screen(COOK_MODE_ROUTE)
 }
 
 // setting the navigation composable
@@ -191,6 +194,22 @@ fun Navigation() {
                         meal = meal.asMealDetail(),
                     )
                 }
+            }
+        }
+        composable("${Screen.CookModeScreen.route}/{mealId}") { backStackEntry ->
+            val mealId = backStackEntry.arguments?.getString("mealId")
+            val meals by mealsViewModel.meals.collectAsState()
+            LaunchedEffect(mealId, meals) {
+                if (mealId != null && meals.isEmpty()) mealsViewModel.fetchMeals()
+            }
+            val meal = remember(meals, mealId) { meals.firstOrNull { it.idResponse == mealId } }
+            if (meal == null) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else {
+                com.kvrae.easykitchen.presentation.cook.CookModeScreen(
+                    navController = navController,
+                    meal = meal.asMealDetail(),
+                )
             }
         }
         composable(Screen.SearchLayout.route) {
