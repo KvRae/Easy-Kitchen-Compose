@@ -123,6 +123,17 @@ fun Navigation() {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
 
+    // Signs out from anywhere (drawer or settings) and returns to the login screen.
+    fun logout() {
+        scope.launch {
+            userPreferencesManager.clearUserData()
+            navController.navigate(Screen.LoginScreen.route) {
+                popUpTo(Screen.MainScreen.route) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
     NavHost(navController = navController, startDestination = Screen.SplashScreen.route) {
         composable(Screen.SplashScreen.route) {
             SplashScreen(
@@ -157,17 +168,7 @@ fun Navigation() {
             MainScreen(
                 navController = navController,
                 isNetworkOn = isNetworkOn,
-                onLogout = {
-                    scope.launch {
-                        userPreferencesManager.clearUserData()
-                        navController.navigate(Screen.LoginScreen.route) {
-                            popUpTo(Screen.MainScreen.route) {
-                                inclusive = true
-                            }
-                            launchSingleTop = true
-                        }
-                    }
-                }
+                onLogout = ::logout
             )
         }
         composable("${Screen.MealDetailsScreen.route}/{mealId}") { backStackEntry ->
@@ -273,7 +274,8 @@ fun Navigation() {
         }
         composable(Screen.SettingsScreen.route) {
             com.kvrae.easykitchen.presentation.settings.SettingsScreen(
-                navController = navController
+                navController = navController,
+                onLogout = ::logout
             )
         }
     }

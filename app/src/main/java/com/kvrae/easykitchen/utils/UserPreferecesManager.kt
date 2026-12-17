@@ -22,6 +22,8 @@ class UserPreferencesManager(context: Context) {
         private val MESSAGE_LIMIT_COUNT = intPreferencesKey("message_limit_count")
         private val MESSAGE_LIMIT_DATE = stringPreferencesKey("message_limit_date")
         private val IS_ONBOARDING_COMPLETED = booleanPreferencesKey("is_onboarding_completed")
+        private val THEME_MODE = stringPreferencesKey("theme_mode")
+        private val KEEP_SCREEN_ON = booleanPreferencesKey("cook_keep_screen_on")
     }
 
     // Save login state
@@ -103,5 +105,21 @@ class UserPreferencesManager(context: Context) {
 
     suspend fun isOnboardingCompleted(): Boolean {
         return dataStore.data.first()[IS_ONBOARDING_COMPLETED] ?: false
+    }
+
+    // App settings
+    val themeMode: Flow<ThemeMode> = dataStore.data.map { preferences ->
+        preferences[THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[THEME_MODE] = mode.name }
+    }
+
+    /** Whether cook mode keeps the display awake (on by default). */
+    val keepScreenOnWhileCooking: Flow<Boolean> = dataStore.data.map { it[KEEP_SCREEN_ON] ?: true }
+
+    suspend fun setKeepScreenOnWhileCooking(enabled: Boolean) {
+        dataStore.edit { it[KEEP_SCREEN_ON] = enabled }
     }
 }
