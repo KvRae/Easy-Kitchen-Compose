@@ -135,14 +135,16 @@ private fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item(key = "search") {
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The search field brings its own 16dp padding, which lines it up with the cards below.
+            Column {
                 SearchBarField(
-                    modifier = Modifier.padding(top = 8.dp),
                     navController = navController,
                     placeholder = stringResource(id = R.string.search_meal),
                 )
                 if (dashboard.dietProfile.isActive) {
-                    DietNote(dashboard.dietProfile) { navController.navigate(Screen.DietProfileScreen.route) }
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        DietNote(dashboard.dietProfile) { navController.navigate(Screen.DietProfileScreen.route) }
+                    }
                 }
             }
         }
@@ -164,25 +166,22 @@ private fun HomeContent(
                 val stats = dashboard.stats
                 StatusChip(
                     emoji = "🔥",
-                    title = when {
-                        stats.currentStreak > 0 -> "${stats.currentStreak}-day streak"
-                        else -> "No streak yet"
-                    },
+                    title = if (stats.currentStreak > 0) "${stats.currentStreak}-day streak" else "No streak",
                     subtitle = when {
-                        stats.currentStreak > 0 && !stats.cookedToday -> "Cook today to keep it"
-                        stats.currentStreak > 0 -> "Nice cooking!"
-                        else -> "Cook today to start"
+                        stats.currentStreak > 0 && !stats.cookedToday -> "Cook today!"
+                        stats.currentStreak > 0 -> "Keep it up"
+                        else -> "Cook to start"
                     },
                     onClick = { navController.navigate(Screen.CookJournalScreen.route) }
                 )
                 StatusChip(
                     emoji = "🧺",
-                    title = if (dashboard.pantryCount == 1) "1 item at home" else "${dashboard.pantryCount} items at home",
+                    title = "${dashboard.pantryCount} at home",
                     subtitle = when {
-                        dashboard.useSoon.isNotEmpty() -> "Use soon: ${dashboard.useSoon.first()}" +
+                        dashboard.useSoon.isNotEmpty() -> "Use: ${dashboard.useSoon.first()}" +
                             if (dashboard.useSoon.size > 1) " +${dashboard.useSoon.size - 1}" else ""
-                        dashboard.pantryCount == 0 -> "Add what you have"
-                        else -> "Nothing expiring"
+                        dashboard.pantryCount == 0 -> "Add items"
+                        else -> "All fresh"
                     },
                     highlight = dashboard.useSoon.isNotEmpty(),
                     onClick = { navController.navigate(Screen.BasketScreen.route) }
@@ -443,9 +442,9 @@ private fun RowScope.StatusChip(
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
             )
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(emoji, style = MaterialTheme.typography.titleLarge)
         Column {

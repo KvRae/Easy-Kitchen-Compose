@@ -100,7 +100,10 @@ fun TopBar(
                         val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
                         Text(
                             text = "${com.kvrae.easykitchen.presentation.home.HomeGreeting.forHour(hour)}, $username 👋",
-                            style = MaterialTheme.typography.headlineSmall,
+                            // One line even for long names; headlineSmall wrapped on 360dp phones.
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
