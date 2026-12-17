@@ -1,6 +1,5 @@
 package com.kvrae.easykitchen.presentation.register
 
-import com.kvrae.easykitchen.presentation.miscellaneous.components.EasyKitchenLogo
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
@@ -47,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.AuthHero
 import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
 import com.kvrae.easykitchen.presentation.miscellaneous.components.PasswordInput
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TermsAndConditionsText
@@ -132,40 +132,12 @@ fun RegisterScreenContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        Spacer(modifier = Modifier.height(32.dp))
-
-        EasyKitchenLogo(
-            size = 140.dp,
-            modifier = Modifier.padding(bottom = 16.dp)
+        AuthHero(
+            title = stringResource(R.string.account_register_title),
+            subtitle = stringResource(R.string.account_register_subtitle),
+            showFeatures = false,
         )
-
-        // Main Title
-        Text(
-            text = stringResource(R.string.account_register_title),
-            style = MaterialTheme.typography.headlineSmall.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .padding(bottom = 8.dp)
-                .alpha(contentAlpha)
-        )
-
-        // Subtitle
-        Text(
-            text = stringResource(R.string.account_register_subtitle),
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = 14.sp,
-                lineHeight = 20.sp
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 16.dp)
-                .alpha(contentAlpha)
-        )
+        Spacer(modifier = Modifier.height(24.dp))
 
         // Form Container with animation
         Column(

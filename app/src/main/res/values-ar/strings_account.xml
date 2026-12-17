@@ -76,15 +76,6 @@
     <string name="account_onboarding_get_started">لنبدأ</string>
     <string name="account_onboarding_skip">تخطٍّ</string>
     <string name="account_onboarding_next">التالي</string>
-    <string name="account_onboarding_1_title">مرحبًا بك في Easy Kitchen</string>
-    <string name="account_onboarding_1_subtitle">رفيقك في المطبخ</string>
-    <string name="account_onboarding_1_description">اكتشف وصفات شهية وأطلق إبداعك في الطهي مع مجموعتنا الغنية من الأطباق</string>
-    <string name="account_onboarding_2_title">دليل طهي ذكي</string>
-    <string name="account_onboarding_2_subtitle">طاهٍ ذكي في خدمتك</string>
-    <string name="account_onboarding_2_description">دع طاهينا الذكي يرشدك خطوة بخطوة في كل وصفة مع تعليمات مفصلة ونصائح مفيدة</string>
-    <string name="account_onboarding_3_title">اطبخ بما لديك</string>
-    <string name="account_onboarding_3_subtitle">اكتشاف ذكي للمكونات</string>
-    <string name="account_onboarding_3_description">اختر المكونات من مخزنك واكتشف وصفات رائعة يمكنك طهيها الآن</string>
     <string name="account_settings_title">الإعدادات</string>
     <string name="account_settings_appearance">المظهر</string>
     <string name="account_settings_theme_auto">تلقائي</string>
@@ -136,4 +127,27 @@
         <item quantity="many">لقد بلغت حدّك اليومي وهو %1$d رسالة. حاول مجددًا غدًا.</item>
         <item quantity="other">لقد بلغت حدّك اليومي وهو %1$d رسالة. حاول مجددًا غدًا.</item>
     </plurals>
+    <!-- Onboarding tour -->
+    <string name="account_onb_pantry_title">اطبخ بما لديك</string>
+    <string name="account_onb_pantry_body">تابع مخزنك، وامسح ثلاجتك بالكاميرا، واعثر على وصفات تحضّرها الليلة.</string>
+    <string name="account_onb_plan_title">خطّط لأسبوعك في دقائق</string>
+    <string name="account_onb_plan_body">ضع الوصفات في أيام أسبوعك، وتمتلئ قائمة التسوق تلقائيًا بما ينقصك.</string>
+    <string name="account_onb_chef_title">طاهٍ في جيبك</string>
+    <string name="account_onb_chef_body">اسأل الطاهي الذكي عن أي شيء، واعثر على وصفات تناسب نظامك الغذائي مع تقدير للوقت والسعرات.</string>
+    <string name="account_onb_cook_title">اطبخ خطوة بخطوة</string>
+    <string name="account_onb_cook_body">وضع طبخ دون لمس مع مؤقتات، ودفتر لكل ما طبخته.</string>
+    <string name="account_onb_setup_title">اجعله على ذوقك</string>
+    <string name="account_onb_setup_body">اختر لغتك ومظهر التطبيق. يمكنك تغييرهما لاحقًا من الإعدادات.</string>
+    <string name="account_onb_chip_fridge_scan">مسح الثلاجة</string>
+    <string name="account_onb_chip_use_soon">استخدمه قريبًا</string>
+    <string name="account_onb_chip_tonight">أفكار لليلة</string>
+    <string name="account_onb_chip_week">خطة الأسبوع</string>
+    <string name="account_onb_chip_shopping">قائمة التسوق</string>
+    <string name="account_onb_chip_receipt">مسح الإيصال</string>
+    <string name="account_onb_chip_ask">اسأل الطاهي</string>
+    <string name="account_onb_chip_diet">نظامك الغذائي</string>
+    <string name="account_onb_chip_calories">السعرات</string>
+    <string name="account_onb_chip_cook_mode">وضع الطبخ</string>
+    <string name="account_onb_chip_timers">المؤقتات</string>
+    <string name="account_onb_chip_journal">الدفتر</string>
 </resources>

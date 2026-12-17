@@ -76,15 +76,6 @@
     <string name="account_onboarding_get_started">Commencer</string>
     <string name="account_onboarding_skip">Passer</string>
     <string name="account_onboarding_next">Suivant</string>
-    <string name="account_onboarding_1_title">Bienvenue sur Easy Kitchen</string>
-    <string name="account_onboarding_1_subtitle">Votre compagnon culinaire</string>
-    <string name="account_onboarding_1_description">Découvrez de délicieuses recettes et laissez parler votre créativité grâce à notre grande collection de plats</string>
-    <string name="account_onboarding_2_title">Guide de cuisine intelligent</string>
-    <string name="account_onboarding_2_subtitle">Un chef IA à votre service</string>
-    <string name="account_onboarding_2_description">Notre chef IA vous guide pas à pas dans chaque recette avec des instructions détaillées et des astuces utiles</string>
-    <string name="account_onboarding_3_title">Cuisinez avec ce que vous avez</string>
-    <string name="account_onboarding_3_subtitle">Découverte intelligente des ingrédients</string>
-    <string name="account_onboarding_3_description">Choisissez des ingrédients de votre garde-manger et découvrez de super recettes à cuisiner tout de suite</string>
     <string name="account_settings_title">Paramètres</string>
     <string name="account_settings_appearance">Apparence</string>
     <string name="account_settings_theme_auto">Auto</string>
@@ -133,4 +124,27 @@
         <item quantity="many">Vous avez atteint votre limite quotidienne de %1$d messages. Réessayez demain.</item>
         <item quantity="other">Vous avez atteint votre limite quotidienne de %1$d messages. Réessayez demain.</item>
     </plurals>
+    <!-- Onboarding tour -->
+    <string name="account_onb_pantry_title">Cuisinez avec ce que vous avez</string>
+    <string name="account_onb_pantry_body">Suivez votre garde-manger, scannez votre frigo et trouvez des recettes à faire ce soir.</string>
+    <string name="account_onb_plan_title">Planifiez la semaine en quelques minutes</string>
+    <string name="account_onb_plan_body">Placez des recettes dans votre semaine : la liste de courses se remplit avec ce qui manque.</string>
+    <string name="account_onb_chef_title">Un chef dans votre poche</string>
+    <string name="account_onb_chef_body">Posez toutes vos questions au chef IA et voyez les recettes adaptées à votre régime, avec temps et calories estimés.</string>
+    <string name="account_onb_cook_title">Cuisinez étape par étape</string>
+    <string name="account_onb_cook_body">Un mode cuisine mains libres avec minuteurs, et un journal de tout ce que vous avez cuisiné.</string>
+    <string name="account_onb_setup_title">À votre goût</string>
+    <string name="account_onb_setup_body">Choisissez votre langue et votre thème. Vous pourrez les changer plus tard dans les Paramètres.</string>
+    <string name="account_onb_chip_fridge_scan">Scan du frigo</string>
+    <string name="account_onb_chip_use_soon">À consommer vite</string>
+    <string name="account_onb_chip_tonight">Idées pour ce soir</string>
+    <string name="account_onb_chip_week">Menu de la semaine</string>
+    <string name="account_onb_chip_shopping">Liste de courses</string>
+    <string name="account_onb_chip_receipt">Scan de ticket</string>
+    <string name="account_onb_chip_ask">Demander au chef</string>
+    <string name="account_onb_chip_diet">Profil alimentaire</string>
+    <string name="account_onb_chip_calories">Calories</string>
+    <string name="account_onb_chip_cook_mode">Mode cuisine</string>
+    <string name="account_onb_chip_timers">Minuteurs</string>
+    <string name="account_onb_chip_journal">Journal</string>
 </resources>
