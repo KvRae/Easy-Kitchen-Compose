@@ -11,14 +11,39 @@ import com.kvrae.easykitchen.domain.usecases.GeminiChatUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMessageLimitStatusUseCase
 import com.kvrae.easykitchen.domain.usecases.TryConsumeMessageUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.util.DateProvider
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 class ChatViewModel(
     private val geminiChatUseCase: GeminiChatUseCase,
     private val tryConsumeMessageUseCase: TryConsumeMessageUseCase,
-    private val getMessageLimitStatusUseCase: GetMessageLimitStatusUseCase
+    private val getMessageLimitStatusUseCase: GetMessageLimitStatusUseCase,
+    observeDietProfile: ObserveDietProfileUseCase,
+    observePantry: ObservePantryUseCase,
+    private val buildChefContext: BuildChefContextUseCase,
+    private val dateProvider: DateProvider,
 ) : ViewModel() {
+
+    /** Diet + pantry preamble for the AI chef, or null when there's nothing to tell it. */
+    val chefContext: StateFlow<String?> = combine(observeDietProfile(), observePantry()) { profile, pantry ->
+        buildChefContext(profile, pantry, LocalDate.parse(dateProvider.todayKey()))
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** User can switch personalisation off, e.g. to ask about a dish for someone else. */
+    private val _personalize = MutableStateFlow(true)
+    val personalize: StateFlow<Boolean> = _personalize
+
+    fun setPersonalize(enabled: Boolean) {
+        _personalize.value = enabled
+    }
     private val _chatState = MutableStateFlow<ChatState>(ChatState.Idle)
     val chatState: StateFlow<ChatState> = _chatState
 
@@ -64,7 +89,8 @@ class ChatViewModel(
                 _chatState.value = ChatState.Loading
                 chatMessages.add(Message(Role.USER, currentMessage))
 
-                val response = geminiChatUseCase(currentMessage)
+                val context = if (_personalize.value) chefContext.value else null
+                val response = geminiChatUseCase(buildChefContext.wrap(context, currentMessage))
 
                 response.fold(
                     onSuccess = { result ->
