@@ -342,7 +342,7 @@ val presentationModule = module {
     viewModel {
         com.kvrae.easykitchen.presentation.journal.CookJournalViewModel(get(), get(), get(), get(), get(), get())
     }
-    viewModel { RecipeInfoViewModel(get(), get(), get()) }
+    viewModel { RecipeInfoViewModel(get(), get(), get(), get(), get()) }
     viewModel {
         ForgetPasswordViewModel(
             get<ForgetPasswordUseCase>(),

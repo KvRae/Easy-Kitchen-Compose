@@ -16,11 +16,8 @@ fun openYoutube(
         intent.setPackage("com.google.android.youtube")
         context.startActivity(intent)
     } catch (_: Exception) {
-        Toast.makeText(
-            context,
-            errorText,
-            Toast.LENGTH_SHORT
-        ).show()
+        // No YouTube app: fall back to the browser.
+        openUrl(uri, context, errorText)
     }
 }
 
