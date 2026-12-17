@@ -7,8 +7,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
-import com.kvrae.easykitchen.ui.theme.BrandCream
-import com.kvrae.easykitchen.presentation.miscellaneous.components.EasyKitchenMark
+import com.kvrae.easykitchen.ui.theme.BrandSaffron
+import com.kvrae.easykitchen.ui.theme.BrandTomato
+import com.kvrae.easykitchen.presentation.miscellaneous.components.EasyKitchenLogo
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -113,8 +114,9 @@ fun GradientSplashScreen() {
         startAnimation = true
     }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    // Brand colours, not theme colours: the dark scheme's pastel tints would wash out the splash.
+    val primaryColor = BrandTomato
+    val tertiaryColor = BrandSaffron
 
     Box(
         modifier = Modifier
@@ -131,27 +133,12 @@ fun GradientSplashScreen() {
             ),
         contentAlignment = Alignment.Center
     ) {
-        Column(
+        EasyKitchenLogo(
+            size = 200.dp,
+            onDark = true,
             modifier = Modifier
                 .scale(scale)
-                .alpha(alpha),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(160.dp)
-                    .background(BrandCream, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                EasyKitchenMark(height = 96.dp)
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = "Easy Kitchen",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-        }
+                .alpha(alpha)
+        )
     }
 }

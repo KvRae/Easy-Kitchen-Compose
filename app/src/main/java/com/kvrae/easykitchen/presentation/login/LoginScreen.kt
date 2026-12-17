@@ -152,8 +152,8 @@ fun LoginUILayout(
         Spacer(modifier = Modifier.height(48.dp))
         
         EasyKitchenLogo(
-            markHeight = 72.dp,
-            modifier = Modifier.padding(bottom = 32.dp)
+            size = 160.dp,
+            modifier = Modifier.padding(bottom = 16.dp)
         )
 
         Text(

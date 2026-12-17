@@ -134,8 +134,8 @@ fun RegisterScreenContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         EasyKitchenLogo(
-            markHeight = 64.dp,
-            modifier = Modifier.padding(bottom = 24.dp)
+            size = 140.dp,
+            modifier = Modifier.padding(bottom = 16.dp)
         )
 
         // Main Title
