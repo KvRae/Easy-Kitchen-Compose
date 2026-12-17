@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.login
 
+import com.kvrae.easykitchen.presentation.miscellaneous.components.EasyKitchenLogo
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
@@ -127,7 +128,6 @@ fun LoginUILayout(
 ) {
     val username = loginViewModel.userName.value
     val password = loginViewModel.password.value
-    val logo = if (!isSystemInDarkTheme()) R.drawable.logo_dark else R.drawable.logo_light
     val scrollState = rememberScrollState()
     var isVisible by remember { mutableStateOf(false) }
 
@@ -151,12 +151,9 @@ fun LoginUILayout(
     ) {
         Spacer(modifier = Modifier.height(48.dp))
         
-        Image(
-            painter = painterResource(logo),
-            contentDescription = "Logo",
-            modifier = Modifier
-                .size(160.dp)
-                .padding(bottom = 16.dp)
+        EasyKitchenLogo(
+            markHeight = 72.dp,
+            modifier = Modifier.padding(bottom = 32.dp)
         )
 
         Text(

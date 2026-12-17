@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Easy Kitchen brand palette (tomato + cream). Keep in sync with ui/theme/Color.kt. -->
+    <color name="brand_tomato">#FFE4572E</color>
+    <color name="brand_tomato_dark">#FFC8431F</color>
+    <color name="brand_cream">#FFFFF4E0</color>
+</resources>

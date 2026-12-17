@@ -21,7 +21,7 @@ const val MESSAGE_EXTRA = "channel1"
 class Notification: BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val notification : Notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(intent.getStringExtra(TITLE_EXTRA))
             .setContentText(intent.getStringExtra(MESSAGE_EXTRA))
             .build()
