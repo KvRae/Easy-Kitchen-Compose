@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.main
 
+import com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -73,6 +74,7 @@ fun MainScreen(
     val context = LocalContext.current
     val userPreferencesManager = remember { UserPreferencesManager(context) }
     val username by userPreferencesManager.username.collectAsState(initial = "")
+    val email by userPreferencesManager.email.collectAsState(initial = "")
 
     // Pantry badge: how many items should be used up soon.
     val ingredientViewModel = koinViewModel<IngredientViewModel>()
@@ -108,7 +110,12 @@ fun MainScreen(
                 drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
             ) {
                 ModalDrawerSheetContent(
+                    username = username,
+                    email = email,
                     onLogout = { closeDrawerThen(onLogout) },
+                    onSavedClick = { closeDrawerThen { navController.navigate(Screen.SavedMealsScreen.route) } },
+                    onScanFridgeClick = { closeDrawerThen { navController.navigate(FOOD_SCAN_ROUTE) } },
+                    onScanReceiptClick = { closeDrawerThen { navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT") } },
                     onJournalClick = { closeDrawerThen { navController.navigate(Screen.CookJournalScreen.route) } },
                     onDietProfileClick = { closeDrawerThen { navController.navigate(Screen.DietProfileScreen.route) } },
                     onSettingsClick = { closeDrawerThen { navController.navigate(Screen.SettingsScreen.route) } },

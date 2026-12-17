@@ -127,4 +127,12 @@
         <item quantity="many">%d ingrédients</item>
         <item quantity="other">%d ingrédients</item>
     </plurals>
+    <!-- Drawer -->
+    <string name="shell_drawer_saved_sub">Les recettes mises de côté</string>
+    <string name="shell_drawer_journal_sub">Tout ce que vous avez cuisiné</string>
+    <string name="shell_drawer_diet_sub">Régimes, allergies et aversions</string>
+    <string name="shell_drawer_quick_scan">Scan rapide</string>
+    <string name="shell_drawer_scan_fridge">Scanner le frigo</string>
+    <string name="shell_drawer_scan_receipt">Scanner un ticket</string>
+    <string name="shell_drawer_version">Version %1$s</string>
 </resources>

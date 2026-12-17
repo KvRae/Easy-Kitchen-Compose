@@ -125,4 +125,12 @@
         <item quantity="one">%d ingredient</item>
         <item quantity="other">%d ingredients</item>
     </plurals>
+    <!-- Drawer -->
+    <string name="shell_drawer_saved_sub">Recipes you kept for later</string>
+    <string name="shell_drawer_journal_sub">Everything you have cooked</string>
+    <string name="shell_drawer_diet_sub">Fits, allergies and dislikes</string>
+    <string name="shell_drawer_quick_scan">Quick scan</string>
+    <string name="shell_drawer_scan_fridge">Scan fridge</string>
+    <string name="shell_drawer_scan_receipt">Scan receipt</string>
+    <string name="shell_drawer_version">Version %1$s</string>
 </resources>

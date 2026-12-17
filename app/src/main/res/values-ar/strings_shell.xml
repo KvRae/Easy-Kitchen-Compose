@@ -133,4 +133,12 @@
         <item quantity="many">%d مكونًا</item>
         <item quantity="other">%d مكوّن</item>
     </plurals>
+    <!-- Drawer -->
+    <string name="shell_drawer_saved_sub">الوصفات التي حفظتها لوقت لاحق</string>
+    <string name="shell_drawer_journal_sub">كل ما طبخته</string>
+    <string name="shell_drawer_diet_sub">الأنظمة والحساسية وما لا تحبه</string>
+    <string name="shell_drawer_quick_scan">مسح سريع</string>
+    <string name="shell_drawer_scan_fridge">امسح الثلاجة</string>
+    <string name="shell_drawer_scan_receipt">امسح إيصالًا</string>
+    <string name="shell_drawer_version">الإصدار %1$s</string>
 </resources>
