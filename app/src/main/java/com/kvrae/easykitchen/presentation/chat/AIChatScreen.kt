@@ -21,6 +21,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.SoupKitchen
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.RestaurantMenu
@@ -56,7 +59,7 @@ import com.kvrae.easykitchen.utils.stripMarkdown
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun QuickTipItem(emoji: String, text: String) {
+fun QuickTipItem(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -66,10 +69,11 @@ fun QuickTipItem(emoji: String, text: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = emoji,
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.width(32.dp)
+        androidx.compose.material3.Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp)
         )
         Text(
             text = text,
@@ -336,9 +340,9 @@ private fun ColumnScope.EmptyChatPlaceHolder() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            QuickTipItem("🍳", "Ask about recipe ideas")
-            QuickTipItem("⏱️", "Get cooking time estimates")
-            QuickTipItem("🥘", "Learn cooking techniques")
+            QuickTipItem(androidx.compose.material.icons.Icons.Rounded.Lightbulb, "Ask about recipe ideas")
+            QuickTipItem(androidx.compose.material.icons.Icons.Rounded.Timer, "Get cooking time estimates")
+            QuickTipItem(androidx.compose.material.icons.Icons.Rounded.SoupKitchen, "Learn cooking techniques")
         }
     }
 }

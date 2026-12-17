@@ -72,14 +72,16 @@ class HomeViewModel(
         observeDietProfile(),
     ) { plan, logs, pantry, state, profile ->
         val meals = (state as? HomeState.Success)?.meals.orEmpty()
+        val useSoon = HomeDashboard.useSoon(pantry, today)
         val matches = if (pantry.isEmpty() || meals.isEmpty()) null
         else matchMealsToPantry(meals, pantry.map { it.name })
         HomeDashboard(
             todayPlan = plan,
             stats = computeCookingStats(logs, today),
             pantryCount = pantry.size,
-            useSoon = HomeDashboard.useSoon(pantry, today),
-            pantryPicks = matches?.let { (it.readyToCook + it.almostThere).take(HomeDashboard.MAX_PANTRY_PICKS) }.orEmpty(),
+            useSoon = useSoon,
+            pantryPicks = matches?.let { HomeDashboard.pantryPicks(it, useSoon) }.orEmpty(),
+            cookAgain = HomeDashboard.cookAgain(logs, meals),
             dietProfile = profile,
         )
     }

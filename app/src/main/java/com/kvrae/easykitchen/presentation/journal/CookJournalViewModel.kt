@@ -52,7 +52,7 @@ class CookJournalViewModel(
             logCookedMeal(meal, cookedOn, rating, note)
             val stats = computeStatsNow()
             _messages.send(
-                if (stats.currentStreak > 1) "Logged! ${stats.currentStreak}-day cooking streak 🔥"
+                if (stats.currentStreak > 1) "Logged! ${stats.currentStreak}-day cooking streak"
                 else "Logged in your cooking journal"
             )
         }

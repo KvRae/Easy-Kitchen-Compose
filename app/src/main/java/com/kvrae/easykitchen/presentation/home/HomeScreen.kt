@@ -1,9 +1,6 @@
 package com.kvrae.easykitchen.presentation.home
 
-import SearchBarField
-import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,14 +22,27 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
-import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DinnerDining
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Kitchen
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.LunchDining
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,20 +60,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
-import com.kvrae.easykitchen.data.remote.dto.CategoryResponse
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.DietProfile
 import com.kvrae.easykitchen.domain.model.MealSlot
+import com.kvrae.easykitchen.presentation.meals.MealsViewModel
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeCard
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.SectionHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.CircularLoadingScreen
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.utils.COOK_MODE_ROUTE
@@ -72,15 +83,27 @@ import com.kvrae.easykitchen.utils.Screen
 import org.koin.androidx.compose.koinViewModel
 import java.util.Calendar
 
+/** Below this many pantry items, Home invites the user to scan their fridge or a receipt. */
+private const val SMALL_PANTRY = 5
+
+/**
+ * Home is ordered by what the user can act on right now: today's plan, what to cook from the
+ * pantry (expiring items first), recipes they liked, saved ones, then ideas. Browsing and
+ * search live in the Meals tab, so Home only links there.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
+    onOpenMeals: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
+    val mealsViewModel = koinViewModel<MealsViewModel>()
     val homeState by viewModel.homeState.collectAsState()
     val dashboard by viewModel.dashboard.collectAsState()
+    val userLocation by viewModel.userLocation.collectAsState()
+    val savedIds by mealsViewModel.savedMealIds.collectAsState()
 
     PullToRefreshBox(
         modifier = Modifier.statusBarsPadding(),
@@ -92,11 +115,24 @@ fun HomeScreen(
             is HomeState.Loading -> CircularLoadingScreen(lottieRawRes = R.raw.food_loading, size = 360.dp)
             is HomeState.Success -> HomeContent(
                 modifier = modifier,
-                navController = navController,
                 meals = state.meals,
-                categories = state.categories,
                 dashboard = dashboard,
-                viewModel = viewModel
+                area = userLocation?.cuisineArea?.takeIf { it.isNotBlank() && !it.equals("Unknown", true) },
+                savedIds = savedIds,
+                actions = HomeActions(
+                    openMeal = { id ->
+                        if (!id.isNullOrBlank()) {
+                            viewModel.onMealViewed(id)
+                            navController.navigate("${Screen.MealDetailsScreen.route}/$id")
+                        }
+                    },
+                    toggleSave = { meal -> mealsViewModel.toggleFavorite(meal) },
+                    cook = { id -> navController.navigate("$COOK_MODE_ROUTE/$id") },
+                    openMeals = onOpenMeals,
+                    open = { route -> navController.navigate(route) },
+                ),
+                areaMeals = { viewModel.getMealsByLocation(it) },
+                timeMeals = { viewModel.getMealsByTimeOfDay(it) },
             )
             is HomeState.Error -> NoDataScreen(
                 message = state.message,
@@ -107,44 +143,43 @@ fun HomeScreen(
     }
 }
 
+private class HomeActions(
+    val openMeal: (String?) -> Unit,
+    val toggleSave: (MealResponse) -> Unit,
+    val cook: (String) -> Unit,
+    val openMeals: () -> Unit,
+    val open: (String) -> Unit,
+)
+
 @Composable
 private fun HomeContent(
     modifier: Modifier,
-    navController: NavController,
     meals: List<MealResponse>,
-    categories: List<CategoryResponse>,
     dashboard: HomeDashboard,
-    viewModel: HomeViewModel,
+    area: String?,
+    savedIds: Set<String>,
+    actions: HomeActions,
+    areaMeals: (List<MealResponse>) -> List<MealResponse>,
+    timeMeals: (List<MealResponse>) -> Pair<String, List<MealResponse>>,
 ) {
-    val openMeal: (String?) -> Unit = { id ->
-        if (!id.isNullOrBlank()) {
-            viewModel.onMealViewed(id)
-            navController.navigate("${Screen.MealDetailsScreen.route}/$id")
-        }
-    }
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
-    val (timeTitle, timeMeals) = remember(meals) { viewModel.getMealsByTimeOfDay(meals) }
-    val (locationTitle, locationMeals) = remember(meals) { viewModel.getLocationSection(meals) }
-    val featured = viewModel.getFeaturedMeal(meals)
+    val (timeTitle, ideas) = remember(meals) { timeMeals(meals) }
+    val local = remember(meals, area) { if (area == null) emptyList() else areaMeals(meals) }
+    val saved = remember(meals, savedIds) { meals.filter { it.idResponse in savedIds } }
+    val pad = Modifier.padding(horizontal = 16.dp)
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface),
-        contentPadding = PaddingValues(bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        contentPadding = PaddingValues(top = 4.dp, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         item(key = "search") {
-            // The search field brings its own 16dp padding, which lines it up with the cards below.
-            Column {
-                SearchBarField(
-                    navController = navController,
-                    placeholder = stringResource(id = R.string.search_meal),
-                )
+            Column(pad, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SearchPill(onClick = actions.openMeals)
                 if (dashboard.dietProfile.isActive) {
-                    Box(Modifier.padding(horizontal = 16.dp)) {
-                        DietNote(dashboard.dietProfile) { navController.navigate(Screen.DietProfileScreen.route) }
-                    }
+                    DietNote(dashboard.dietProfile) { actions.open(Screen.DietProfileScreen.route) }
                 }
             }
         }
@@ -154,28 +189,28 @@ private fun HomeContent(
                 next = HomeDashboard.nextPlanned(dashboard.todayPlan, hour),
                 plannedCount = dashboard.todayPlan.size,
                 hour = hour,
-                onOpen = { openMeal(it.mealId) },
-                onCook = { navController.navigate("$COOK_MODE_ROUTE/${it.mealId}") },
-                onPlan = { navController.navigate(Screen.MealPlannerScreen.route) },
-                modifier = Modifier.padding(horizontal = 16.dp)
+                onOpen = { actions.openMeal(it.mealId) },
+                onCook = { actions.cook(it.mealId) },
+                onPlan = { actions.open(Screen.MealPlannerScreen.route) },
+                modifier = pad
             )
         }
 
         item(key = "status") {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(pad, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val stats = dashboard.stats
                 StatusChip(
-                    emoji = "🔥",
+                    icon = Icons.Rounded.LocalFireDepartment,
                     title = if (stats.currentStreak > 0) "${stats.currentStreak}-day streak" else "No streak",
                     subtitle = when {
                         stats.currentStreak > 0 && !stats.cookedToday -> "Cook today!"
                         stats.currentStreak > 0 -> "Keep it up"
                         else -> "Cook to start"
                     },
-                    onClick = { navController.navigate(Screen.CookJournalScreen.route) }
+                    onClick = { actions.open(Screen.CookJournalScreen.route) }
                 )
                 StatusChip(
-                    emoji = "🧺",
+                    icon = Icons.Rounded.Kitchen,
                     title = "${dashboard.pantryCount} at home",
                     subtitle = when {
                         dashboard.useSoon.isNotEmpty() -> "Use: ${dashboard.useSoon.first()}" +
@@ -184,84 +219,174 @@ private fun HomeContent(
                         else -> "All fresh"
                     },
                     highlight = dashboard.useSoon.isNotEmpty(),
-                    onClick = { navController.navigate(Screen.BasketScreen.route) }
+                    onClick = { actions.open(Screen.BasketScreen.route) }
                 )
             }
         }
 
-        item(key = "actions") {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuickAction(Icons.Rounded.PhotoCamera, "Scan fridge") { navController.navigate(FOOD_SCAN_ROUTE) }
-                QuickAction(Icons.AutoMirrored.Rounded.ReceiptLong, "Receipt") { navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT") }
-                QuickAction(Icons.Rounded.Kitchen, "Pantry") { navController.navigate(Screen.BasketScreen.route) }
-                QuickAction(Icons.Rounded.CalendarMonth, "Planner") { navController.navigate(Screen.MealPlannerScreen.route) }
-            }
-        }
-
         if (dashboard.pantryPicks.isNotEmpty()) {
+            val usingUp = dashboard.pantryPicks.any { it.usesSoon.isNotEmpty() }
             item(key = "pantry_header") {
-                SectionHeader("🥕", "Cook with what you have", "From your pantry")
+                SectionHeader(
+                    icon = if (usingUp) Icons.Rounded.Eco else Icons.Rounded.Kitchen,
+                    title = if (usingUp) "Use it up" else "Cook with what you have",
+                    subtitle = if (usingUp) "Before ${dashboard.useSoon.take(2).joinToString(" and ")} go off"
+                    else "Ready now, or one or two items away",
+                    modifier = pad
+                )
             }
             item(key = "pantry_row") {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(dashboard.pantryPicks, key = { "p_" + it.meal.idResponse }) { match ->
-                        PhotoMealCard(
-                            name = match.meal.strMeal,
-                            image = match.meal.strMealThumb,
-                            subtitle = match.meal.strArea,
-                            badge = if (match.missing.isEmpty()) "Ready to cook" else "Missing ${match.missing.size}",
-                            badgeStrong = match.missing.isEmpty(),
-                            onClick = { openMeal(match.meal.idResponse) }
+                    items(dashboard.pantryPicks, key = { "p_" + it.match.meal.idResponse }) { pick ->
+                        val meal = pick.match.meal
+                        RecipeCard(
+                            title = meal.strMeal,
+                            image = meal.strMealThumb,
+                            meta = meal.strArea.cleanArea(),
+                            badge = when {
+                                pick.usesSoon.isNotEmpty() -> CardBadge("Uses ${pick.usesSoon.first().lowercase()}", Icons.Rounded.Timer, strong = true)
+                                pick.match.missing.isEmpty() -> CardBadge("Ready", Icons.Rounded.Check, strong = true)
+                                else -> CardBadge("Missing ${pick.match.missing.size}", Icons.Rounded.ShoppingCart)
+                            },
+                            isSaved = meal.idResponse in savedIds,
+                            onToggleSave = { actions.toggleSave(meal) },
+                            onClick = { actions.openMeal(meal.idResponse) }
                         )
                     }
                 }
             }
         }
 
-        if (featured != null) {
-            item(key = "continue") {
-                ContinueCard(featured, Modifier.padding(horizontal = 16.dp)) { openMeal(featured.idResponse) }
+        if (dashboard.pantryCount < SMALL_PANTRY) {
+            item(key = "scan") {
+                ScanCard(
+                    empty = dashboard.pantryCount == 0,
+                    onFridge = { actions.open(FOOD_SCAN_ROUTE) },
+                    onReceipt = { actions.open("$FOOD_SCAN_ROUTE?source=RECEIPT") },
+                    modifier = pad
+                )
             }
         }
 
-        if (categories.isNotEmpty()) {
-            item(key = "categories_header") { SectionHeader("🍽️", "Categories") }
-            item(key = "categories_row") {
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(categories, key = { "c_" + (it.idResponse ?: it.strCategory) }) { category ->
-                        CategoryPill(category.strCategory.orEmpty(), category.strCategoryThumb) {
-                            val name = category.strCategory ?: return@CategoryPill
-                            navController.navigate("${Screen.FilteredMealsScreen.route}/category/${Uri.encode(name)}")
-                        }
-                    }
-                }
-            }
-        }
+        mealRow(
+            key = "again",
+            icon = Icons.Rounded.History,
+            title = "Cook again",
+            subtitle = "Recipes you loved",
+            meals = dashboard.cookAgain,
+            savedIds = savedIds,
+            actions = actions,
+            onSeeAll = { actions.open(Screen.CookJournalScreen.route) },
+        )
 
-        if (timeMeals.isNotEmpty()) {
-            item(key = "time_header") { SectionHeader(timeEmoji(hour), timeTitle) }
-            item(key = "time_row") {
-                MealRow(timeMeals, keyPrefix = "t_", onClick = openMeal)
-            }
-        }
+        mealRow(
+            key = "saved",
+            icon = Icons.Rounded.Favorite,
+            title = "Saved for later",
+            subtitle = null,
+            meals = saved,
+            savedIds = savedIds,
+            actions = actions,
+            onSeeAll = { actions.open(Screen.SavedMealsScreen.route) },
+        )
 
-        if (locationMeals.isNotEmpty()) {
-            item(key = "location_header") { SectionHeader("📍", locationTitle) }
-            item(key = "location_row") {
-                MealRow(locationMeals, keyPrefix = "l_", cardWidth = 220.dp, onClick = openMeal)
+        mealRow(
+            key = "time",
+            icon = timeIcon(hour),
+            title = timeTitle,
+            subtitle = "Picked for this time of day",
+            meals = ideas,
+            savedIds = savedIds,
+            actions = actions,
+            onSeeAll = actions.openMeals,
+        )
+
+        if (area != null) {
+            mealRow(
+                key = "area",
+                icon = Icons.Rounded.Public,
+                title = "Taste of $area",
+                subtitle = "Dishes from around you",
+                meals = local,
+                savedIds = savedIds,
+                actions = actions,
+                onSeeAll = actions.openMeals,
+            )
+        }
+    }
+}
+
+private fun String?.cleanArea(): String? = this?.takeUnless { it.isBlank() || it.equals("Unknown", ignoreCase = true) }
+
+private fun timeIcon(hour: Int): ImageVector = when (hour) {
+    in 5..10 -> Icons.Rounded.WbSunny
+    in 11..15 -> Icons.Rounded.LunchDining
+    in 16..20 -> Icons.Rounded.DinnerDining
+    else -> Icons.Rounded.Bedtime
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
+    key: String,
+    icon: ImageVector,
+    title: String,
+    subtitle: String?,
+    meals: List<MealResponse>,
+    savedIds: Set<String>,
+    actions: HomeActions,
+    onSeeAll: () -> Unit,
+) {
+    if (meals.isEmpty()) return
+    item(key = "${key}_header") {
+        SectionHeader(
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            actionLabel = "See all",
+            onAction = onSeeAll,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
+    item(key = "${key}_row") {
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(meals, key = { "${key}_" + it.idResponse }) { meal ->
+                RecipeCard(
+                    title = meal.strMeal,
+                    image = meal.strMealThumb,
+                    meta = meal.strArea.cleanArea(),
+                    isSaved = meal.idResponse in savedIds,
+                    onToggleSave = { actions.toggleSave(meal) },
+                    onClick = { actions.openMeal(meal.idResponse) }
+                )
             }
         }
     }
 }
 
-private fun timeEmoji(hour: Int) = when (hour) {
-    in 5..10 -> "🍳"
-    in 11..15 -> "🥗"
-    in 16..20 -> "🍲"
-    else -> "🌙"
-}
-
 /* ---------------------------------------------------------------- Header bits */
+
+@Composable
+private fun SearchPill(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+            .clickable(role = Role.Button, onClickLabel = "Search recipes", onClick = onClick)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            "Search recipes",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    }
+}
 
 @Composable
 private fun DietNote(profile: DietProfile, onClick: () -> Unit) {
@@ -274,7 +399,7 @@ private fun DietNote(profile: DietProfile, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text("🥗", style = MaterialTheme.typography.labelMedium)
+        Icon(Icons.Rounded.Eco, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(16.dp))
         Text(
             "Recipes for you: ${profile.summary()}",
             style = MaterialTheme.typography.labelMedium,
@@ -282,25 +407,6 @@ private fun DietNote(profile: DietProfile, onClick: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-@Composable
-private fun SectionHeader(emoji: String, title: String, subtitle: String? = null) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(emoji, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            subtitle?.let {
-                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
     }
 }
 
@@ -316,7 +422,7 @@ private fun TodayCard(
     onPlan: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(28.dp)
+    val shape = MaterialTheme.shapes.large
     if (next == null) {
         Row(
             modifier = modifier
@@ -333,8 +439,8 @@ private fun TodayCard(
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Nothing planned for ${HomeDashboard.slotForHour(hour).label.lowercase()}",
-                    style = MaterialTheme.typography.titleMedium,
+                    "What's for ${HomeDashboard.slotForHour(hour).label.lowercase()}?",
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -347,7 +453,7 @@ private fun TodayCard(
             Spacer(Modifier.width(12.dp))
             Box(
                 Modifier
-                    .size(48.dp)
+                    .size(52.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
@@ -356,7 +462,7 @@ private fun TodayCard(
                     painterResource(R.drawable.ic_meal_calendar),
                     contentDescription = "Plan meals",
                     tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
@@ -366,7 +472,7 @@ private fun TodayCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(200.dp)
+            .height(210.dp)
             .clip(shape)
             .clickable(role = Role.Button) { onOpen(next) }
     ) {
@@ -406,8 +512,8 @@ private fun TodayCard(
         ) {
             Text(
                 next.name,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -423,11 +529,11 @@ private fun TodayCard(
     }
 }
 
-/* ---------------------------------------------------------------- Status & actions */
+/* ---------------------------------------------------------------- Status, scan */
 
 @Composable
 private fun RowScope.StatusChip(
-    emoji: String,
+    icon: ImageVector,
     title: String,
     subtitle: String,
     highlight: Boolean = false,
@@ -436,7 +542,7 @@ private fun RowScope.StatusChip(
     Row(
         modifier = Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(
                 if (highlight) MaterialTheme.colorScheme.tertiaryContainer
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
@@ -444,9 +550,17 @@ private fun RowScope.StatusChip(
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(emoji, style = MaterialTheme.typography.titleLarge)
+        Box(
+            Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        }
         Column {
             Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
@@ -461,163 +575,41 @@ private fun RowScope.StatusChip(
 }
 
 @Composable
-private fun RowScope.QuickAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
-            .weight(1f)
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(26.dp))
-        }
-        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
-    }
-}
-
-/* ---------------------------------------------------------------- Cards */
-
-@Composable
-private fun MealRow(meals: List<MealResponse>, keyPrefix: String, cardWidth: Dp = 170.dp, onClick: (String?) -> Unit) {
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(meals, key = { keyPrefix + it.idResponse }) { meal ->
-            PhotoMealCard(
-                name = meal.strMeal,
-                image = meal.strMealThumb,
-                subtitle = meal.strArea?.takeUnless { it.equals("Unknown", ignoreCase = true) },
-                width = cardWidth,
-                onClick = { onClick(meal.idResponse) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun PhotoMealCard(
-    name: String?,
-    image: String?,
-    subtitle: String?,
-    width: Dp = 170.dp,
-    badge: String? = null,
-    badgeStrong: Boolean = false,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .width(width)
-            .height(220.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-    ) {
-        AsyncImage(
-            model = image,
-            contentDescription = name,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.8f)))
-        )
-        badge?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = if (badgeStrong) MaterialTheme.colorScheme.onPrimary else Color.White,
-                modifier = Modifier
-                    .padding(10.dp)
-                    .clip(CircleShape)
-                    .background(if (badgeStrong) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.45f))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            )
-        }
-        Column(
-            Modifier
-                .align(Alignment.BottomStart)
-                .padding(14.dp)
-        ) {
-            Text(
-                name.orEmpty(),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            subtitle?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ContinueCard(meal: MealResponse, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        AsyncImage(
-            model = meal.strMealThumb,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-        )
-        Column(Modifier.weight(1f)) {
-            Text("Continue where you left off", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text(meal.strMeal.orEmpty(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (empty) "Fill your pantry in seconds" else "Add more to your pantry",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Snap your fridge or a receipt and we'll suggest what to cook.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
-        Icon(
-            Icons.AutoMirrored.Rounded.ArrowForward,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(end = 6.dp)
-        )
-    }
-}
-
-@Composable
-private fun CategoryPill(name: String, image: String?, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        AsyncImage(
-            model = image,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface)
-        )
-        Text(name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilledTonalButton(onClick = onFridge, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Fridge")
+            }
+            FilledTonalButton(onClick = onReceipt, modifier = Modifier.weight(1f)) {
+                Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Receipt")
+            }
+        }
     }
 }

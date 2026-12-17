@@ -180,7 +180,7 @@ private fun StatTiles(stats: CookingStats) {
         StatTile("Meals", stats.totalCooked.toString(), Modifier.weight(1f))
         StatTile("This week", stats.cookedThisWeek.toString(), Modifier.weight(1f))
         StatTile("Recipes", stats.distinctRecipes.toString(), Modifier.weight(1f))
-        StatTile("Avg ★", stats.averageRating?.let { "%.1f".format(it) } ?: "–", Modifier.weight(1f))
+        StatTile("Avg rating", stats.averageRating?.let { "%.1f".format(it) } ?: "–", Modifier.weight(1f))
     }
 }
 
