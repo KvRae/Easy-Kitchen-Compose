@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.onboarding
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
@@ -154,10 +157,11 @@ fun OnboardingScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
             .background(
                 Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), MaterialTheme.colorScheme.surface),
-                    endY = 1400f
+                    listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f), Color.Transparent),
+                    endY = 1200f
                 )
             )
             .systemBarsPadding()
@@ -265,20 +269,20 @@ private fun FeatureIllustration(page: TourPage) {
     ) {
         Box(
             Modifier
-                .size(230.dp)
+                .size(250.dp)
                 .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.secondaryContainer)
-                    )
-                )
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
+        )
+        Box(
+            Modifier
+                .size(180.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
         )
         Box(
             modifier = Modifier
                 .size(112.dp)
-                .shadow(12.dp, RoundedCornerShape(32.dp))
-                .clip(RoundedCornerShape(32.dp))
-                .background(MaterialTheme.colorScheme.surface),
+                .elevatedCard(RoundedCornerShape(32.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(page.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
@@ -296,9 +300,7 @@ private fun BoxScope.FloatingChip(chip: Pair<ImageVector, Int>, alignment: Align
         modifier = Modifier
             .align(alignment)
             .offset(x = x, y = y)
-            .shadow(6.dp, CircleShape)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface)
+            .elevatedCard(CircleShape)
             .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -307,12 +309,12 @@ private fun BoxScope.FloatingChip(chip: Pair<ImageVector, Int>, alignment: Align
             Modifier
                 .size(28.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(chip.first, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
+            Icon(chip.first, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
         }
-        Text(stringResource(chip.second), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(chip.second), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -336,10 +338,10 @@ private fun SetupPage() {
             Modifier
                 .size(64.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(32.dp))
+            Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
         }
         Spacer(Modifier.height(20.dp))
         Text(stringResource(R.string.account_onb_setup_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -397,7 +399,7 @@ private fun SetupLabel(icon: ImageVector, text: String) {
 @Composable
 private fun ChoicePill(label: String, selected: Boolean, onClick: () -> Unit) {
     val bg by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, label = "pillBg"
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), label = "pillBg"
     )
     Text(
         text = label,
@@ -421,7 +423,10 @@ private fun ThemeTile(icon: ImageVector, label: String, selected: Boolean, onCli
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+            .background(
+                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+            )
             .border(if (selected) 2.dp else 1.dp, border, RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 16.dp),
@@ -431,9 +436,14 @@ private fun ThemeTile(icon: ImageVector, label: String, selected: Boolean, onCli
         Icon(
             icon,
             contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -453,5 +463,25 @@ private fun PageDots(count: Int, current: Int) {
                     .background(color)
             )
         }
+    }
+}
+
+/**
+ * A raised card that reads in both themes: a shadow on light backgrounds, where it shows, and a
+ * lighter fill with a hairline border on dark ones, where shadows disappear.
+ */
+@Composable
+private fun Modifier.elevatedCard(shape: Shape): Modifier {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    return if (dark) {
+        this
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape)
+    } else {
+        this
+            .shadow(8.dp, shape)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
     }
 }
