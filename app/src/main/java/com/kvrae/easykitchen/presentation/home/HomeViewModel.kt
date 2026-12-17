@@ -11,7 +11,15 @@ import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetUserLocationUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.stateIn
+import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.isCompatible
 import kotlinx.coroutines.launch
 import kotlin.math.min
 
@@ -19,11 +27,23 @@ class HomeViewModel(
     private val mealsUseCase: GetMealsUseCase,
     private val categoryUseCase: GetCategoryUseCase,
     private val getUserLocationUseCase: GetUserLocationUseCase,
-    private val filterMealsByAreaUseCase: FilterMealsByAreaUseCase
+    private val filterMealsByAreaUseCase: FilterMealsByAreaUseCase,
+    observeDietProfile: ObserveDietProfileUseCase,
+    private val checkMealDiet: CheckMealDietUseCase,
 ) : ViewModel() {
 
+    /** Unfiltered result of the last load; [homeState] applies the diet profile on top. */
     private val _homeState = MutableStateFlow<HomeState>(HomeState.Loading)
-    val homeState: StateFlow<HomeState> = _homeState
+
+    /** Home content with recipes that don't fit the diet profile left out (all sections, featured included). */
+    val homeState: StateFlow<HomeState> = combine(_homeState, observeDietProfile()) { state, profile ->
+        if (state is HomeState.Success && profile.isActive) {
+            state.copy(meals = state.meals.filter { checkMealDiet.isCompatible(it, profile) })
+        } else state
+    }
+        // Keyword checks over every recipe: keep them off the main thread.
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, HomeState.Loading)
 
     private val _userLocation = MutableStateFlow<UserLocation?>(null)
     val userLocation: StateFlow<UserLocation?> = _userLocation
