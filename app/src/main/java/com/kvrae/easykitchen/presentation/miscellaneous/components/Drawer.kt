@@ -1,5 +1,21 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import com.kvrae.easykitchen.BuildConfig
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -52,194 +68,216 @@ import com.kvrae.easykitchen.utils.openUrl
 
 @Composable
 fun ModalDrawerSheetContent(
+    username: String,
+    email: String,
     onLogout: () -> Unit,
     onSettingsClick: () -> Unit,
     onDietProfileClick: () -> Unit,
     onJournalClick: () -> Unit,
+    onSavedClick: () -> Unit,
+    onScanFridgeClick: () -> Unit,
+    onScanReceiptClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
-            .fillMaxWidth(0.8f)
+            .fillMaxWidth(0.84f)
             .fillMaxHeight()
-            .padding(horizontal = 16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
-        // Header with Logo and App Name
-        DrawerHeader()
-
-        Spacer(modifier = Modifier.height(24.dp))
+        ProfileHeader(username = username, email = email)
 
         // The tabs live in the bottom bar; the drawer only holds what isn't a tab.
-        Text(
-            text = stringResource(R.string.shell_your_kitchen),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            fontWeight = FontWeight.Bold
-        )
+        DrawerSectionLabel(stringResource(R.string.shell_your_kitchen))
+        DrawerGroup {
+            DrawerRow(Icons.Rounded.Bookmark, stringResource(R.string.shell_saved_recipes), stringResource(R.string.shell_drawer_saved_sub), onSavedClick)
+            DrawerRow(Icons.Rounded.LocalFireDepartment, stringResource(R.string.shell_cooking_journal), stringResource(R.string.shell_drawer_journal_sub), onJournalClick)
+            DrawerRow(Icons.Rounded.Eco, stringResource(R.string.shell_diet_allergies), stringResource(R.string.shell_drawer_diet_sub), onDietProfileClick)
+        }
 
-        NavigationDrawerItem(
-            label = { Text(text = stringResource(R.string.shell_cooking_journal)) },
-            selected = false,
-            onClick = onJournalClick,
-            icon = {
-                Icon(
-                    imageVector = Icons.Rounded.LocalFireDepartment,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-            },
-            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-            shape = RoundedCornerShape(16.dp),
-            colors = NavigationDrawerItemDefaults.colors(
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        )
-
-        NavigationDrawerItem(
-            label = { Text(text = stringResource(R.string.shell_diet_allergies)) },
-            selected = false,
-            onClick = onDietProfileClick,
-            icon = {
-                Icon(
-                    imageVector = Icons.Rounded.Eco,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-            },
-            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-            shape = RoundedCornerShape(16.dp),
-            colors = NavigationDrawerItemDefaults.colors(
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        )
+        DrawerSectionLabel(stringResource(R.string.shell_drawer_quick_scan))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ScanTile(Icons.Rounded.PhotoCamera, stringResource(R.string.shell_drawer_scan_fridge), onScanFridgeClick, Modifier.weight(1f))
+            ScanTile(Icons.AutoMirrored.Rounded.ReceiptLong, stringResource(R.string.shell_drawer_scan_receipt), onScanReceiptClick, Modifier.weight(1f))
+        }
 
         Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // Footer Section
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 16.dp),
-            color = MaterialTheme.colorScheme.outlineVariant
-        )
-
-        DrawerFooterItem(
-            icon = Icons.Rounded.Settings,
-            label = stringResource(R.string.shell_settings),
-            onClick = onSettingsClick
-        )
-        DrawerFooterItem(
-            icon = Icons.Rounded.Info,
-            label = stringResource(R.string.shell_about),
-            onClick = {
-                openUrl(
-                    uri = "https://kvrae.github.io/EasyKitchenWebsite/",
-                    context = context
-                )
-            }
-        )
-        DrawerFooterItem(
-            icon = Icons.AutoMirrored.Rounded.Logout,
-            label = stringResource(R.string.shell_disconnect),
+        DrawerGroup {
+            DrawerRow(Icons.Rounded.Settings, stringResource(R.string.shell_settings), null, onSettingsClick)
+            DrawerRow(Icons.Rounded.Info, stringResource(R.string.shell_about), null, {
+                openUrl(uri = "https://kvrae.github.io/EasyKitchenWebsite/", context = context)
+            })
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedButton(
             onClick = { showLogoutDialog = true },
-            isDestructive = true
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            shape = CircleShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+        ) {
+            Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.shell_disconnect), fontWeight = FontWeight.SemiBold)
+        }
+        Text(
+            text = stringResource(R.string.shell_drawer_version, BuildConfig.VERSION_NAME),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.outline,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp)
         )
-
-        Spacer(modifier = Modifier.height(16.dp))
     }
 
-    // Logout Confirmation Dialog
     if (showLogoutDialog) {
         LogoutConfirmationDialog(
             onConfirm = {
                 showLogoutDialog = false
                 onLogout()
             },
-            onDismiss = {
-                showLogoutDialog = false
-            }
+            onDismiss = { showLogoutDialog = false }
         )
     }
 }
 
+/** Who is signed in, on a soft brand card, with the initial as an avatar. */
 @Composable
-private fun DrawerHeader() {
+private fun ProfileHeader(username: String, email: String) {
+    val container = MaterialTheme.colorScheme.primaryContainer
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 32.dp, horizontal = 12.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(container, MaterialTheme.colorScheme.secondaryContainer)))
+            .padding(20.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                val initial = username.trim().firstOrNull()?.uppercaseChar()
+                if (initial != null) {
+                    Text(
+                        initial.toString(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            EasyKitchenLogo(size = 56.dp, onDark = container.luminance() < 0.5f)
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = username.ifBlank { stringResource(R.string.shell_tagline) },
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (email.isNotBlank()) {
+            Text(
+                text = email,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun DrawerSectionLabel(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 8.dp, top = 24.dp, bottom = 10.dp)
+    )
+}
+
+/** Rows on one rounded card, like a settings group. */
+@Composable
+private fun DrawerGroup(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+            .padding(vertical = 4.dp)
+    ) { content() }
+}
+
+@Composable
+private fun DrawerRow(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.tertiary
-                        )
-                    )
-                ),
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Restaurant,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(32.dp)
-            )
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "EasyKitchen",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            text = stringResource(R.string.shell_tagline),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Icon(
+            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(20.dp)
         )
     }
 }
 
 @Composable
-private fun DrawerFooterItem(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    isDestructive: Boolean = false
-) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = Color.Transparent
+private fun ScanTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.tertiaryContainer)
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(24.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onTertiaryContainer
+        )
     }
 }
 
