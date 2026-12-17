@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -76,14 +78,14 @@ fun CookJournalScreen(navController: NavController) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text("Cooking journal", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                }
+            ScreenHeader(
+                title = "Cooking journal",
+                subtitle = when (stats.totalCooked) {
+                    0 -> "Every dish you cook, remembered"
+                    1 -> "1 meal cooked"
+                    else -> "${stats.totalCooked} meals cooked"
+                },
+                onBack = { navController.popBackStack() }
             )
         }
     ) { padding ->

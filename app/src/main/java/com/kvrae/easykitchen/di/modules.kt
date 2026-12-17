@@ -342,7 +342,7 @@ val presentationModule = module {
             get<DateProvider>(),
         )
     }
-    viewModel { SavedMealsViewModel(get(), get(), get()) }
+    viewModel { SavedMealsViewModel(get(), get(), get(), get()) }
     viewModel { com.kvrae.easykitchen.presentation.scan.FoodScanViewModel(get(), get(), get(), get()) }
     viewModel {
         MealPlannerViewModel(

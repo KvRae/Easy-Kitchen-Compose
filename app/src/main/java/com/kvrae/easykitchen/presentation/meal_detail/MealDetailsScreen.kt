@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material.icons.rounded.RestaurantMenu
+import androidx.compose.material.icons.rounded.Place
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -329,24 +332,12 @@ private fun Hero(meal: MealDetail, scrollPx: Int) {
                 .padding(start = 20.dp, end = 20.dp, bottom = SheetOverlap + 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            val tags = listOfNotNull(
-                meal.area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) },
-                meal.category?.takeIf { it.isNotBlank() }
-            )
-            if (tags.isNotEmpty()) {
+            val area = meal.area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
+            val category = meal.category?.takeIf { it.isNotBlank() }
+            if (area != null || category != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    tags.forEach { tag ->
-                        Text(
-                            text = tag,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.22f))
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
+                    area?.let { HeroTag(androidx.compose.material.icons.Icons.Rounded.Place, it) }
+                    category?.let { HeroTag(androidx.compose.material.icons.Icons.Rounded.RestaurantMenu, it) }
                 }
             }
             Text(
@@ -358,6 +349,40 @@ private fun Hero(meal: MealDetail, scrollPx: Int) {
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+}
+
+/**
+ * A solid card for the cuisine and category on the photo: an opaque surface with a shadow, so it
+ * reads on bright and busy photos alike.
+ */
+@Composable
+private fun HeroTag(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+    Row(
+        modifier = Modifier
+            .shadow(elevation = 6.dp, shape = RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+            .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            Modifier
+                .size(26.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
+        )
     }
 }
 
