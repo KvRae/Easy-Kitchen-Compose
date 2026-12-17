@@ -311,7 +311,9 @@ val presentationModule = module {
             get<GetMealsUseCase>(),
             get<GetCategoryUseCase>(),
             get<GetUserLocationUseCase>(),
-            get<FilterMealsByAreaUseCase>()
+            get<FilterMealsByAreaUseCase>(),
+            get<ObserveDietProfileUseCase>(),
+            get<CheckMealDietUseCase>(),
         )
     }
     viewModel {
