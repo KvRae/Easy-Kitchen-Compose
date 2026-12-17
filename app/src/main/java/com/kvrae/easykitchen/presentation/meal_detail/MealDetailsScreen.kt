@@ -369,14 +369,6 @@ private fun Hero(meal: MealDetail, scrollPx: Int, collapse: Float) {
                 .graphicsLayer { alpha = (1f - collapse * 1.6f).coerceIn(0f, 1f) },
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            val area = meal.area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
-            val category = meal.category?.takeIf { it.isNotBlank() }
-            if (area != null || category != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    area?.let { HeroTag(Icons.Rounded.Place, it) }
-                    category?.let { HeroTag(Icons.Rounded.RestaurantMenu, it) }
-                }
-            }
             Text(
                 text = meal.name.orEmpty(),
                 style = MaterialTheme.typography.headlineMedium,
@@ -385,6 +377,14 @@ private fun Hero(meal: MealDetail, scrollPx: Int, collapse: Float) {
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
+            val area = meal.area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
+            val category = meal.category?.takeIf { it.isNotBlank() }
+            if (area != null || category != null) {
+                Row(modifier = Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    area?.let { HeroTag(Icons.Rounded.Place, it) }
+                    category?.let { HeroTag(Icons.Rounded.RestaurantMenu, it) }
+                }
+            }
         }
     }
 }
