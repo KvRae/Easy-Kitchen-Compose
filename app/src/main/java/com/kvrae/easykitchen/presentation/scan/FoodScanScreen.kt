@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -125,14 +127,10 @@ fun FoodScanScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text(source.title(), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                }
+            ScreenHeader(
+                title = source.title(),
+                subtitle = "We'll spot the ingredients for you",
+                onBack = { navController.popBackStack() }
             )
         },
         bottomBar = {

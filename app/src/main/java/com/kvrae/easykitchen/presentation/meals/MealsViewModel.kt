@@ -97,7 +97,8 @@ class MealsViewModel(
         }
     }
 
-    private fun refreshSavedMeals() {
+    /** Reloads saved ids, e.g. after the saved screen changed them. */
+    fun refreshSavedMeals() {
         viewModelScope.launch {
             val saved = getSavedMealsUseCase()
             _savedMealIds.value = saved.mapNotNull { it.id }.toSet()

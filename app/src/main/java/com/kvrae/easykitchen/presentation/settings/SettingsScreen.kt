@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.settings
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,16 +32,9 @@ import androidx.navigation.NavController
 fun SettingsScreen(navController: NavController) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(text = "Settings") },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                }
+            ScreenHeader(
+                title = "Settings",
+                onBack = { navController.popBackStack() }
             )
         }
     ) { innerPadding ->

@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.diet
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -53,27 +55,13 @@ fun DietProfileScreen(navController: NavController, modifier: Modifier = Modifie
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = {
-                    Column {
-                        Text("Diet & allergies", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(
-                            text = profile.summary().ifEmpty { "Showing all recipes" },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    if (profile.isActive) TextButton(onClick = viewModel::reset) { Text("Reset") }
-                }
-            )
+            ScreenHeader(
+                title = "Diet & allergies",
+                subtitle = profile.summary().ifEmpty { "Showing all recipes" },
+                onBack = { navController.popBackStack() }
+            ) {
+                if (profile.isActive) TextButton(onClick = viewModel::reset) { Text("Reset") }
+            }
         }
     ) { padding ->
         Column(
