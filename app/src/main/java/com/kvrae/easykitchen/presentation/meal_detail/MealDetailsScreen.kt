@@ -39,6 +39,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Check
@@ -502,12 +503,23 @@ private fun StatsCard(state: RecipeInfoState, onRetry: () -> Unit) {
                         StatTile(icon = icon, value = value, label = label, modifier = Modifier.weight(1f))
                     }
                 }
-                Text(
-                    "✨ AI estimates",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp)
-                )
+                Row(
+                    modifier = Modifier.padding(start = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        "AI estimates",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -596,7 +608,12 @@ private fun CookedBadge(history: RecipeCookHistory) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text("🔥", style = MaterialTheme.typography.labelLarge)
+        Icon(
+            androidx.compose.material.icons.Icons.Rounded.LocalFireDepartment,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.size(18.dp)
+        )
         Text(
             text = buildString {
                 append(if (history.timesCooked == 1) "You've cooked this once" else "You've cooked this ${history.timesCooked}×")
@@ -692,7 +709,7 @@ private fun IngredientsSection(
                 )
                 Text(
                     text = when {
-                        missing == 0 -> "You have everything at home 🎉"
+                        missing == 0 -> "You have everything at home"
                         haveCount == 0 -> "Nothing from your pantry yet"
                         else -> "$haveCount of ${rows.size} at home · $missing to get"
                     },

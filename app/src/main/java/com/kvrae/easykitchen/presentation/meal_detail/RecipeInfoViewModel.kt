@@ -70,7 +70,7 @@ class RecipeInfoViewModel(
         }
         viewModelScope.launch {
             if (missing.isEmpty()) {
-                _messages.send("You already have everything 🎉")
+                _messages.send("You already have everything")
                 return@launch
             }
             addToShoppingList(missing, meal.name)
