@@ -43,12 +43,14 @@ class MealsViewModel(
     val hiddenByDiet: StateFlow<Int> = _hiddenByDiet
 
     /** Diet compatibility per meal id, computed once per profile (keyword checks over ~20 ingredients). */
-    private var compatibilityCache: Pair<DietProfile, MutableMap<String, Boolean>> = DietProfile() to mutableMapOf()
+    @Volatile
+    private var compatibilityCache: Pair<DietProfile, MutableMap<String, Boolean>> =
+        DietProfile() to java.util.concurrent.ConcurrentHashMap()
 
     private fun fitsDiet(meal: MealResponse): Boolean {
         val profile = _dietProfile.value
         if (!profile.isActive) return true
-        if (compatibilityCache.first != profile) compatibilityCache = profile to mutableMapOf()
+        if (compatibilityCache.first != profile) compatibilityCache = profile to java.util.concurrent.ConcurrentHashMap()
         val key = meal.idResponse ?: return checkMealDiet.isCompatible(meal, profile)
         return compatibilityCache.second.getOrPut(key) { checkMealDiet.isCompatible(meal, profile) }
     }
@@ -164,7 +166,11 @@ class MealsViewModel(
             // Apply diet profile
             if (_dietFilterEnabled.value && _dietProfile.value.isActive) {
                 val before = filtered.size
-                filtered = filtered.filter { fitsDiet(it) }
+                // Keyword checks over every recipe: keep them off the main thread.
+                val list = filtered
+                filtered = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    list.filter { fitsDiet(it) }
+                }
                 _hiddenByDiet.value = before - filtered.size
             } else {
                 _hiddenByDiet.value = 0
