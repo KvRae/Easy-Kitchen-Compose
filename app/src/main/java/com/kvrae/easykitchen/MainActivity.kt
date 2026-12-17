@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LanguageTransitionHost
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +49,7 @@ class MainActivity : AppCompatActivity() {
                 // onSurface. Without it, any Text or Icon with no colour of its own (onboarding
                 // titles, back arrows on login and sign-up) is drawn black, even in dark theme.
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    App()
+                    LanguageTransitionHost { App() }
                 }
             }
         }

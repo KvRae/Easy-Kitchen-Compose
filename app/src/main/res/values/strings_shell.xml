@@ -133,4 +133,6 @@
     <string name="shell_drawer_scan_fridge">Scan fridge</string>
     <string name="shell_drawer_scan_receipt">Scan receipt</string>
     <string name="shell_drawer_version">Version %1$s</string>
+    <string name="shell_language_content_note">Recipes, steps and most ingredient names come from an English recipe library, so they stay in English. Menus, buttons and the AI chef use your language.</string>
+    <string name="shell_language_content_note_short">Recipes stay in English.</string>
 </resources>
