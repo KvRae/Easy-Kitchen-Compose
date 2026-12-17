@@ -2,4 +2,6 @@
 <paths>
     <!-- Temporary photos taken for pantry scanning; overwritten each scan, deleted after use. -->
     <cache-path name="scans" path="scans/" />
+    <!-- Recipe share card; a single file overwritten on each share. -->
+    <cache-path name="shares" path="shares/" />
 </paths>

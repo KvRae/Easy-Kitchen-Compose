@@ -76,6 +76,11 @@ import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.presentation.planner.AddToPlanDialog
+import com.kvrae.easykitchen.presentation.share.RecipeSharer
+import com.kvrae.easykitchen.domain.util.RecipeShareText
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.kvrae.easykitchen.presentation.journal.CookJournalViewModel
 import com.kvrae.easykitchen.presentation.journal.LogCookedDialog
 import com.kvrae.easykitchen.domain.model.RecipeCookHistory
@@ -101,6 +106,8 @@ fun MealDetailsScreen(
         journalViewModel.historyFor(meal.id.orEmpty())
     }.collectAsState(initial = null)
     var showLogCooked by remember { mutableStateOf(false) }
+    var isSharing by remember { mutableStateOf(false) }
+    val shareScope = rememberCoroutineScope()
     val recipeInfoViewModel = koinViewModel<RecipeInfoViewModel>()
     val recipeInfo by recipeInfoViewModel.info.collectAsState()
     val dietCheck by recipeInfoViewModel.dietCheck.collectAsState()
@@ -501,10 +508,37 @@ fun MealDetailsScreen(
                 )
             }
 
+            Row(modifier = Modifier.align(Alignment.TopEnd)) {
+                IconButton(
+                    modifier = Modifier
+                        .statusBarsPadding()
+                        .padding(vertical = 8.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.background),
+                    enabled = !isSharing,
+                    onClick = {
+                        isSharing = true
+                        shareScope.launch {
+                            val facts = (recipeInfo as? RecipeInfoState.Loaded)?.info?.let {
+                                RecipeShareText.facts(it.totalMinutes, it.difficulty, it.caloriesPerServing)
+                            }.orEmpty()
+                            try {
+                                RecipeSharer.share(context, meal, facts)
+                            } finally {
+                                isSharing = false
+                            }
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Share,
+                        contentDescription = "Share recipe",
+                        tint = MaterialTheme.colorScheme.tertiary
+                    )
+                }
             IconButton(
                 modifier = Modifier
                     .statusBarsPadding()
-                    .align(Alignment.TopEnd)
                     .padding(8.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.background),
@@ -519,6 +553,7 @@ fun MealDetailsScreen(
                     contentDescription = stringResource(R.string.favorite_icon_description),
                     tint = MaterialTheme.colorScheme.tertiary
                 )
+            }
             }
         }
         if (imageAlpha <= 0f) {
@@ -543,6 +578,32 @@ fun MealDetailsScreen(
                     }
                 },
                 actions = {
+                    IconButton(
+                    modifier = Modifier
+                        .statusBarsPadding()
+                        .padding(vertical = 8.dp)
+                        .clip(CircleShape),
+                    enabled = !isSharing,
+                    onClick = {
+                        isSharing = true
+                        shareScope.launch {
+                            val facts = (recipeInfo as? RecipeInfoState.Loaded)?.info?.let {
+                                RecipeShareText.facts(it.totalMinutes, it.difficulty, it.caloriesPerServing)
+                            }.orEmpty()
+                            try {
+                                RecipeSharer.share(context, meal, facts)
+                            } finally {
+                                isSharing = false
+                            }
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Share,
+                        contentDescription = "Share recipe",
+                        tint = MaterialTheme.colorScheme.tertiary
+                    )
+                }
                     IconButton(
                         modifier = Modifier
                             .statusBarsPadding()
