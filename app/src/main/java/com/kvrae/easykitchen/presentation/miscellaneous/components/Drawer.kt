@@ -45,16 +45,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.kvrae.easykitchen.utils.navItems
 import com.kvrae.easykitchen.utils.openUrl
 
 @Composable
 fun ModalDrawerSheetContent(
-    onItemClick: (String) -> Unit,
-    selectedRoute: String,
     onLogout: () -> Unit,
     onSettingsClick: () -> Unit,
-    onMealPlannerClick: () -> Unit,
     onDietProfileClick: () -> Unit,
     onJournalClick: () -> Unit,
     context: Context = LocalContext.current
@@ -72,61 +68,13 @@ fun ModalDrawerSheetContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // The tabs live in the bottom bar; the drawer only holds what isn't a tab.
         Text(
-            text = "Navigation",
+            text = "Your kitchen",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
             fontWeight = FontWeight.Bold
-        )
-
-        // Navigation Items
-        navItems.forEach { item ->
-            NavigationDrawerItem(
-                label = {
-                    Text(
-                        text = item.title,
-                        fontWeight = if (selectedRoute == item.name) FontWeight.Bold else FontWeight.Normal
-                    )
-                },
-                selected = selectedRoute == item.name,
-                onClick = { onItemClick(item.name) },
-                icon = {
-                    Icon(
-                        painter = painterResource(if (selectedRoute == item.name) item.iconFilled else item.iconOutline),
-                        contentDescription = item.title,
-                        modifier = Modifier.size(24.dp)
-                    )
-                },
-                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-                shape = RoundedCornerShape(16.dp),
-                colors = NavigationDrawerItemDefaults.colors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
-        }
-
-        NavigationDrawerItem(
-            label = { Text(text = "Meal Planner") },
-            selected = false,
-            onClick = onMealPlannerClick,
-            icon = {
-                Icon(
-                    painter = painterResource(com.kvrae.easykitchen.R.drawable.ic_meal_calendar),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-            },
-            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-            shape = RoundedCornerShape(16.dp),
-            colors = NavigationDrawerItemDefaults.colors(
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         )
 
         NavigationDrawerItem(

@@ -1,11 +1,38 @@
 package com.kvrae.easykitchen.utils
 
+import androidx.annotation.DrawableRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Kitchen
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Kitchen
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
 import com.kvrae.easykitchen.R
 
+/** A tab icon, either one of the app's drawables or a Material icon. */
+sealed interface NavIcon {
+    data class Res(@DrawableRes val id: Int) : NavIcon
+    data class Vector(val image: ImageVector) : NavIcon
+}
+
+@Composable
+fun NavIcon.painter(): Painter = when (this) {
+    is NavIcon.Res -> painterResource(id)
+    is NavIcon.Vector -> rememberVectorPainter(image)
+}
+
+/**
+ * A bottom-bar tab. [name] is both its id and its label; [title]/[description] head the screen
+ * when the main top bar is shown (Plan and Pantry draw their own header).
+ */
 data class NavItem(
     val name: String,
-    val iconFilled: Int,
-    val iconOutline: Int,
+    val selectedIcon: NavIcon,
+    val icon: NavIcon,
     val title: String = name,
     val description: String = ""
 )
@@ -13,36 +40,37 @@ data class NavItem(
 val navItems = listOf(
     NavItem(
         MAIN_HOME_ROUTE,
-        R.drawable.restaurant_filled,
-        R.drawable.restaurant_outline,
+        NavIcon.Res(R.drawable.restaurant_filled),
+        NavIcon.Res(R.drawable.restaurant_outline),
         "Hello there!",
-        "Welcome to EasyKitchen"
+        "What are we cooking today?"
     ),
     NavItem(
         MAIN_MEALS_ROUTE,
-        R.drawable.book_filled,
-        R.drawable.book_outlined,
-        "Meals",
-        "Discover new recipes!"
+        NavIcon.Res(R.drawable.book_filled),
+        NavIcon.Res(R.drawable.book_outlined),
+        "Recipes",
+        "Find your next favourite dish"
     ),
     NavItem(
-        MAIN_COMPOSE_ROUTE,
-        R.drawable.bowl_filled,
-        R.drawable.bowl_outline,
-        "Pantry Match",
-        "Pick ingredients and see what you can cook"
+        MAIN_PLAN_ROUTE,
+        NavIcon.Vector(Icons.Rounded.CalendarMonth),
+        NavIcon.Vector(Icons.Outlined.CalendarMonth),
+        "Meal plan",
+    ),
+    NavItem(
+        MAIN_PANTRY_ROUTE,
+        NavIcon.Vector(Icons.Rounded.Kitchen),
+        NavIcon.Vector(Icons.Outlined.Kitchen),
+        "My pantry",
     ),
     NavItem(
         MAIN_CHAT_ROUTE,
-        R.drawable.chef_hat_filled,
-        R.drawable.chef_hat_outlined,
-        "AI Chef Assistant",
-        "Ask me anything about cooking!"
+        NavIcon.Res(R.drawable.chef_hat_filled),
+        NavIcon.Res(R.drawable.chef_hat_outlined),
+        "Your AI chef",
+        "Ask anything about cooking"
     )
 )
 
-fun getNavItemByName(name: String): NavItem? {
-    return navItems.find {
-        it.name == name
-    }
-}
+fun getNavItemByName(name: String): NavItem? = navItems.find { it.name == name }

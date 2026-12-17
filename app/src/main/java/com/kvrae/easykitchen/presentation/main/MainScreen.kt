@@ -1,6 +1,11 @@
 package com.kvrae.easykitchen.presentation.main
 
-import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,25 +35,34 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.domain.model.MessageLimitStatus
+import com.kvrae.easykitchen.presentation.basket.BasketScreen
 import com.kvrae.easykitchen.presentation.chat.ChatScreen
 import com.kvrae.easykitchen.presentation.chat.ChatViewModel
+import com.kvrae.easykitchen.presentation.home.HomeDashboard
 import com.kvrae.easykitchen.presentation.home.HomeScreen
 import com.kvrae.easykitchen.presentation.ingrendient.IngredientViewModel
-import com.kvrae.easykitchen.presentation.ingrendient.IngredientsScreen
 import com.kvrae.easykitchen.presentation.meals.MealsScreen
 import com.kvrae.easykitchen.presentation.miscellaneous.components.BottomNavBar
 import com.kvrae.easykitchen.presentation.miscellaneous.components.ConnectivitySnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.components.ModalDrawerSheetContent
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TopBar
+import com.kvrae.easykitchen.presentation.planner.MealPlannerScreen
 import com.kvrae.easykitchen.utils.MAIN_CHAT_ROUTE
-import com.kvrae.easykitchen.utils.MAIN_COMPOSE_ROUTE
+import com.kvrae.easykitchen.utils.MAIN_HOME_ROUTE
 import com.kvrae.easykitchen.utils.MAIN_MEALS_ROUTE
+import com.kvrae.easykitchen.utils.MAIN_PANTRY_ROUTE
+import com.kvrae.easykitchen.utils.MAIN_PLAN_ROUTE
 import com.kvrae.easykitchen.utils.Screen
 import com.kvrae.easykitchen.utils.UserPreferencesManager
 import com.kvrae.easykitchen.utils.getNavItemByName
 import com.kvrae.easykitchen.utils.navItems
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import java.time.LocalDate
+
+/** Plan and Pantry draw their own header (they have screen-specific actions). */
+private val TABS_WITH_OWN_HEADER = setOf(MAIN_PLAN_ROUTE, MAIN_PANTRY_ROUTE)
 
 @Composable
 fun MainScreen(
@@ -60,21 +74,28 @@ fun MainScreen(
     val userPreferencesManager = remember { UserPreferencesManager(context) }
     val username by userPreferencesManager.username.collectAsState(initial = "")
 
-    // Get the IngredientViewModel to observe basket count
+    // Pantry badge: how many items should be used up soon.
     val ingredientViewModel = koinViewModel<IngredientViewModel>()
-    val basketCount by ingredientViewModel.basketCount.collectAsState()
+    val pantry by ingredientViewModel.basketItems.collectAsState()
+    val useSoonCount = remember(pantry) { HomeDashboard.useSoon(pantry, LocalDate.now()).size }
 
-    // Get the ChatViewModel for reset chat functionality
     val chatViewModel = koinViewModel<ChatViewModel>()
     val messageLimitStatus by chatViewModel.messageLimitStatus.collectAsState()
-    val isLimitReached =
-        messageLimitStatus is com.kvrae.easykitchen.domain.model.MessageLimitStatus.LimitReached
+    val isLimitReached = messageLimitStatus is MessageLimitStatus.LimitReached
 
-    var navItem by rememberSaveable {
-        mutableStateOf(navItems.first().name)
-    }
+    var navItem by rememberSaveable { mutableStateOf(MAIN_HOME_ROUTE) }
+    // Older saved state may hold a tab that no longer exists.
+    if (getNavItemByName(navItem) == null) navItem = MAIN_HOME_ROUTE
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+
+    // Back from any tab goes Home first, like most apps, instead of leaving the app.
+    BackHandler(enabled = navItem != MAIN_HOME_ROUTE && drawerState.isClosed) { navItem = MAIN_HOME_ROUTE }
+
+    fun closeDrawerThen(action: () -> Unit) {
+        scope.launch { drawerState.close() }
+        action()
+    }
 
     ModalNavigationDrawer(
         modifier = Modifier
@@ -84,34 +105,13 @@ fun MainScreen(
         drawerContent = {
             ModalDrawerSheet(
                 drawerContainerColor = MaterialTheme.colorScheme.surface,
-                drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+                drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
             ) {
                 ModalDrawerSheetContent(
-                    onItemClick = { route ->
-                        navItem = route
-                        scope.launch { drawerState.close() }
-                    },
-                    selectedRoute = navItem,
-                    onLogout = {
-                        scope.launch { drawerState.close() }
-                        onLogout()
-                    },
-                    onJournalClick = {
-                        scope.launch { drawerState.close() }
-                        navController.navigate(Screen.CookJournalScreen.route)
-                    },
-                    onDietProfileClick = {
-                        scope.launch { drawerState.close() }
-                        navController.navigate(Screen.DietProfileScreen.route)
-                    },
-                    onMealPlannerClick = {
-                        scope.launch { drawerState.close() }
-                        navController.navigate(Screen.MealPlannerScreen.route)
-                    },
-                    onSettingsClick = {
-                        scope.launch { drawerState.close() }
-                        navController.navigate(com.kvrae.easykitchen.utils.Screen.SettingsScreen.route)
-                    }
+                    onLogout = { closeDrawerThen(onLogout) },
+                    onJournalClick = { closeDrawerThen { navController.navigate(Screen.CookJournalScreen.route) } },
+                    onDietProfileClick = { closeDrawerThen { navController.navigate(Screen.DietProfileScreen.route) } },
+                    onSettingsClick = { closeDrawerThen { navController.navigate(Screen.SettingsScreen.route) } },
                 )
             }
         },
@@ -121,19 +121,10 @@ fun MainScreen(
             navController = navController,
             selectedRoute = navItem,
             username = username,
-            ingredientsCount = basketCount,
+            badges = mapOf(MAIN_PANTRY_ROUTE to useSoonCount),
             onResetChat = { chatViewModel.clearMessages() },
-            onNavItemChange = {
-                navItem = it
-            },
-            onMenuClick = {
-                scope.launch {
-                    Log.d("MainScreen Click", "Menu Clicked")
-                    drawerState.apply {
-                        if (isClosed) open() else close()
-                    }
-                }
-            },
+            onNavItemChange = { navItem = it },
+            onMenuClick = { scope.launch { drawerState.open() } },
             isLimitReached = isLimitReached
         )
     }
@@ -146,7 +137,7 @@ fun MainScreenScaffold(
     navController: NavController,
     selectedRoute: String,
     username: String = "",
-    ingredientsCount: Int = 0,
+    badges: Map<String, Int> = emptyMap(),
     onResetChat: (() -> Unit)? = null,
     onNavItemChange: (String) -> Unit,
     onMenuClick: () -> Unit,
@@ -166,65 +157,58 @@ fun MainScreenScaffold(
                 ConnectivitySnackbar(data)
             }
         },
-        content = { paddingValues ->
-            MainScreenNavigation(
-                onOpenMeals = { onNavItemChange(MAIN_MEALS_ROUTE) },
-                modifier = Modifier
-                    .padding(
-                        bottom = paddingValues.calculateBottomPadding(),
-                        top = paddingValues.calculateTopPadding()
-                    )
-                    .fillMaxSize(),
-                navItem = selectedRoute,
-                navController = navController,
-            )
-            DisposableEffect(key1 = isNetworkOn) {
-
-                if (!isNetworkOn) {
-                    scope.launch {
-                        snackBarHostState
-                            .showSnackbar(
-                                message = internetConnectionError,
-                                duration = SnackbarDuration.Indefinite,
-                            )
-                    }
-                }
-                onDispose {
-                    scope.launch {
-                        snackBarHostState.currentSnackbarData?.dismiss()
-                    }
-                }
-            }
-        },
         topBar = {
-            TopBar(
-                onActionClick = {
-                    // If on ingredients screen, navigate to basket
-                    if (selectedRoute == MAIN_COMPOSE_ROUTE) {
-                        navController.navigate("basket")
-                    } else if (selectedRoute == MAIN_MEALS_ROUTE) {
-                        navController.navigate(Screen.SavedMealsScreen.route)
-                    } else {
-                        onMenuClick()
-                    }
-                },
-                onResetChat = onResetChat,
-                title = getNavItemByName(selectedRoute)?.title,
-                description = getNavItemByName(selectedRoute)?.description,
-                name = selectedRoute,
-                username = username,
-                ingredientsSize = ingredientsCount,
-                isLimitReached = isLimitReached
-            )
+            if (selectedRoute !in TABS_WITH_OWN_HEADER) {
+                val item = getNavItemByName(selectedRoute)
+                TopBar(
+                    name = selectedRoute,
+                    title = item?.title,
+                    description = item?.description,
+                    onMenuClick = onMenuClick,
+                    onSavedClick = { navController.navigate(Screen.SavedMealsScreen.route) },
+                    onResetChat = onResetChat,
+                    username = username,
+                    isLimitReached = isLimitReached
+                )
+            }
         },
         bottomBar = {
             BottomNavBar(
                 navItems = navItems,
                 navItem = selectedRoute,
-                onNavItemSelect = {
-                    onNavItemChange(it)
-                },
+                badges = badges,
+                onNavItemSelect = onNavItemChange,
             )
+        },
+        content = { paddingValues ->
+            AnimatedContent(
+                targetState = selectedRoute,
+                transitionSpec = { fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(120)) },
+                label = "tab",
+                modifier = Modifier
+                    .padding(paddingValues)
+                    .fillMaxSize(),
+            ) { route ->
+                MainScreenNavigation(
+                    modifier = Modifier.fillMaxSize(),
+                    navItem = route,
+                    navController = navController,
+                    onOpenTab = onNavItemChange,
+                )
+            }
+            DisposableEffect(key1 = isNetworkOn) {
+                if (!isNetworkOn) {
+                    scope.launch {
+                        snackBarHostState.showSnackbar(
+                            message = internetConnectionError,
+                            duration = SnackbarDuration.Indefinite,
+                        )
+                    }
+                }
+                onDispose {
+                    scope.launch { snackBarHostState.currentSnackbarData?.dismiss() }
+                }
+            }
         },
     )
 }
@@ -232,31 +216,15 @@ fun MainScreenScaffold(
 @Composable
 fun MainScreenNavigation(
     modifier: Modifier,
-    onOpenMeals: () -> Unit = {},
     navItem: String? = null,
     navController: NavController,
+    onOpenTab: (String) -> Unit = {},
 ) {
     when (navItem) {
-        MAIN_MEALS_ROUTE ->
-            MealsScreen(
-                modifier = modifier,
-                navController = navController,
-            )
-        MAIN_COMPOSE_ROUTE ->
-            IngredientsScreen(
-                modifier = modifier,
-                navController = navController,
-            )
-        MAIN_CHAT_ROUTE -> {
-            ChatScreen(
-                modifier = modifier
-            )
-        }
-        else ->
-            HomeScreen(
-                modifier = modifier,
-                navController = navController,
-                onOpenMeals = onOpenMeals,
-            )
+        MAIN_MEALS_ROUTE -> MealsScreen(modifier = modifier, navController = navController)
+        MAIN_PLAN_ROUTE -> MealPlannerScreen(navController = navController, modifier = modifier, asTab = true)
+        MAIN_PANTRY_ROUTE -> BasketScreen(navController = navController, modifier = modifier, asTab = true)
+        MAIN_CHAT_ROUTE -> ChatScreen(modifier = modifier)
+        else -> HomeScreen(modifier = modifier, navController = navController, onOpenTab = onOpenTab)
     }
 }

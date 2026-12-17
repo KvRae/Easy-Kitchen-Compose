@@ -21,6 +21,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Kitchen
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.SoupKitchen
 import androidx.compose.material.icons.rounded.Timer
@@ -58,31 +62,6 @@ import com.kvrae.easykitchen.utils.ErrorMessageMapper
 import com.kvrae.easykitchen.utils.rememberNetworkConnectivity
 import com.kvrae.easykitchen.utils.stripMarkdown
 import org.koin.androidx.compose.koinViewModel
-
-@Composable
-fun QuickTipItem(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f))
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        androidx.compose.material3.Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp)
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
 
 @Composable
 fun ChatScreen(
@@ -155,7 +134,16 @@ fun ChatScreen(
 
             // Handle Empty State
             viewModel.chatMessages.isEmpty() && chatState !is ChatState.Loading -> {
-                EmptyChatPlaceHolder()
+                val chefContext by viewModel.chefContext.collectAsState()
+                val personalize by viewModel.personalize.collectAsState()
+                EmptyChatPlaceHolder(
+                    enabled = isInputEnabled,
+                    usesPantry = chefContext != null && personalize,
+                    onSuggestion = { text ->
+                        viewModel.userMessage = text
+                        viewModel.sendMessage()
+                    }
+                )
             }
 
             // Handle Messages Display (including when there's an error but messages exist)
@@ -196,10 +184,7 @@ fun ChatScreen(
         if (!(isLimitReached && viewModel.chatMessages.isEmpty())) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                tonalElevation = 8.dp,
-                shadowElevation = 16.dp,
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                color = MaterialTheme.colorScheme.surface
             ) {
                 Column {
                 val chefContext by viewModel.chefContext.collectAsState()
@@ -227,7 +212,7 @@ fun ChatScreen(
                 Row(
                     modifier = Modifier
                         .navigationBarsPadding()
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -242,7 +227,7 @@ fun ChatScreen(
                         enabled = isInputEnabled,
                         placeholder = {
                             Text(
-                                text = "Message your Chef...",
+                                text = "Ask your chef…",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
@@ -251,12 +236,9 @@ fun ChatScreen(
                             .weight(1f)
                             .clip(RoundedCornerShape(28.dp)),
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
-                                alpha = 0.15f
-                            ),
-                            unfocusedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
-                                alpha = 0.1f
-                            ),
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
                             disabledIndicatorColor = Color.Transparent,
@@ -305,70 +287,104 @@ fun ChatScreen(
     }
 }
 
+/** A ready-made question: tapping it sends it straight to the chef. */
+private data class Suggestion(val icon: androidx.compose.ui.graphics.vector.ImageVector, val text: String)
+
 @Composable
-private fun ColumnScope.EmptyChatPlaceHolder() {
+private fun ColumnScope.EmptyChatPlaceHolder(
+    enabled: Boolean,
+    usesPantry: Boolean,
+    onSuggestion: (String) -> Unit,
+) {
+    val suggestions = remember(usesPantry) {
+        listOfNotNull(
+            if (usesPantry) Suggestion(Icons.Rounded.Kitchen, "What can I cook with what's in my pantry?")
+            else Suggestion(Icons.Rounded.Lightbulb, "Give me an easy dinner idea for tonight"),
+            Suggestion(Icons.Rounded.Timer, "A tasty meal I can make in 20 minutes"),
+            Suggestion(Icons.Rounded.SwapHoriz, "What can I use instead of eggs in baking?"),
+            Suggestion(Icons.Rounded.SoupKitchen, "How do I keep pasta from sticking?"),
+        )
+    }
     Column(
         modifier = Modifier
             .weight(1f)
-            .fillMaxWidth(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    )
-    {
-        // Placeholder Icon
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         Box(
             modifier = Modifier
                 .size(64.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                .clip(CircleShape)
+                .background(
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                    )
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Rounded.RestaurantMenu,
-                contentDescription = "Chef",
+                painter = androidx.compose.ui.res.painterResource(com.kvrae.easykitchen.R.drawable.chef_hat_filled),
+                contentDescription = null,
                 modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onPrimary
             )
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Empty State Title
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Start Cooking Adventure",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.ExtraBold,
+            text = "What are we cooking?",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Empty State Description
         Text(
-            text = "Ask your AI Chef Assistant anything about recipes, cooking tips, or meal ideas!",
+            text = if (usesPantry) "I know your diet and what's in your pantry. Ask me anything, or start with one of these."
+            else "Ask about recipes, swaps or techniques, or start with one of these.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp),
-            textAlign = TextAlign.Center
         )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Quick Tips
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            QuickTipItem(androidx.compose.material.icons.Icons.Rounded.Lightbulb, "Ask about recipe ideas")
-            QuickTipItem(androidx.compose.material.icons.Icons.Rounded.Timer, "Get cooking time estimates")
-            QuickTipItem(androidx.compose.material.icons.Icons.Rounded.SoupKitchen, "Learn cooking techniques")
+        Spacer(modifier = Modifier.height(6.dp))
+        suggestions.forEach { suggestion ->
+            SuggestionCard(suggestion, enabled = enabled, onClick = { onSuggestion(suggestion.text) })
         }
+    }
+}
+
+@Composable
+private fun SuggestionCard(suggestion: Suggestion, enabled: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(suggestion.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+        }
+        Text(
+            suggestion.text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            Icons.AutoMirrored.Rounded.Send,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 

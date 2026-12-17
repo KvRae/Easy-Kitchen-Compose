@@ -58,11 +58,13 @@ const val MEAL_PLANNER_ROUTE = "meal_planner"
 const val DIET_PROFILE_ROUTE = "diet_profile"
 const val COOK_MODE_ROUTE = "cook"
 const val COOK_JOURNAL_ROUTE = "journal"
+const val ADD_INGREDIENTS_ROUTE = "add_ingredients"
 // Main screen routes
 const val MAIN_HOME_ROUTE = "Home"
-const val MAIN_MEALS_ROUTE = "Meals"
-const val MAIN_COMPOSE_ROUTE = "Planner"
-const val MAIN_CHAT_ROUTE = "Chief"
+const val MAIN_MEALS_ROUTE = "Recipes"
+const val MAIN_PLAN_ROUTE = "Plan"
+const val MAIN_PANTRY_ROUTE = "Pantry"
+const val MAIN_CHAT_ROUTE = "Chef"
 
 
 const val SEARCH_BAR_LAYOUT_ROUTE = "search"
@@ -108,6 +110,8 @@ sealed class Screen(
     data object CookModeScreen : Screen(COOK_MODE_ROUTE)
 
     data object CookJournalScreen : Screen(COOK_JOURNAL_ROUTE)
+
+    data object AddIngredientsScreen : Screen(ADD_INGREDIENTS_ROUTE)
 }
 
 // setting the navigation composable
@@ -245,6 +249,9 @@ fun Navigation() {
         }
         composable(Screen.BasketScreen.route) {
             BasketScreen(navController = navController)
+        }
+        composable(Screen.AddIngredientsScreen.route) {
+            com.kvrae.easykitchen.presentation.ingrendient.AddIngredientsScreen(navController = navController)
         }
         composable(
             route = "${Screen.FoodScanScreen.route}?source={source}",
