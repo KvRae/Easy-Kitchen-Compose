@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
 import com.kvrae.easykitchen.domain.usecases.GeminiChatUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMessageLimitStatusUseCase
@@ -19,6 +20,8 @@ import com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
 import com.kvrae.easykitchen.domain.util.DateProvider
+import com.kvrae.easykitchen.utils.ErrorMessageMapper
+import com.kvrae.easykitchen.utils.UiText
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -70,7 +73,7 @@ class ChatViewModel(
             try {
                 _chatState.value = ChatState.Idle
                 if (userMessage.isBlank()) {
-                    _chatState.value = ChatState.Error("Please enter a message")
+                    _chatState.value = ChatState.Error(UiText.Res(R.string.account_chat_error_empty_message))
                     return@launch
                 }
 
@@ -78,7 +81,7 @@ class ChatViewModel(
                 _messageLimitStatus.value = limitStatus
                 if (limitStatus is MessageLimitStatus.LimitReached) {
                     _chatState.value = ChatState.Error(
-                        "You have reached the daily limit of ${limitStatus.maxPerDay} messages. Try again tomorrow."
+                        UiText.Plural(R.plurals.account_chat_limit_reached, limitStatus.maxPerDay)
                     )
                     return@launch
                 }
@@ -98,18 +101,25 @@ class ChatViewModel(
                         chatMessages.add(Message(Role.ASSISTANT, result))
                     },
                     onFailure = { error ->
-                        val errorMsg = error.message ?: "Unable to get a response from Chef"
-                        _chatState.value = ChatState.Error(errorMsg)
+                        _chatState.value = errorState(error.message, R.string.account_chat_error_no_answer)
                         // Don't add error messages to chat history to keep it clean
                     }
                 )
 
             } catch (e: Exception) {
-                val errorMsg = e.message ?: "An unexpected error occurred. Please try again."
-                _chatState.value = ChatState.Error(errorMsg)
+                _chatState.value = errorState(e.message, R.string.account_error_unexpected)
             }
 
         }
+    }
+
+    /** Turns a raw error into a translated message, remembering whether it was a network problem. */
+    private fun errorState(rawMessage: String?, fallback: Int): ChatState.Error {
+        if (rawMessage.isNullOrBlank()) return ChatState.Error(UiText.Res(fallback))
+        val isNetworkError = rawMessage.contains("connection", ignoreCase = true) ||
+                rawMessage.contains("timeout", ignoreCase = true) ||
+                rawMessage.contains("offline", ignoreCase = true)
+        return ChatState.Error(ErrorMessageMapper.mapErrorMessage(rawMessage), isNetworkError)
     }
 
     fun clearMessages() {
@@ -123,7 +133,7 @@ sealed class ChatState {
     data object Idle : ChatState()
     data object Loading : ChatState()
     data class Success(val response: String) : ChatState()
-    data class Error(val message: String) : ChatState()
+    data class Error(val message: UiText, val isNetworkError: Boolean = false) : ChatState()
 }
 
 data class Message(

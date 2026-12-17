@@ -32,6 +32,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.unit.sp
 import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
 import com.kvrae.easykitchen.presentation.miscellaneous.components.PasswordInput
@@ -46,8 +49,9 @@ fun PasswordFPScreen(
     var passwordValue by remember { mutableStateOf("") }
     var confirmPasswordValue by remember { mutableStateOf("") }
     var isVisible by remember { mutableStateOf(false) }
-    var passwordError by remember { mutableStateOf<String?>(null) }
-    var confirmPasswordError by remember { mutableStateOf<String?>(null) }
+    var passwordError by remember { mutableStateOf<Int?>(null) }
+    var confirmPasswordError by remember { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
 
     val resetState by viewModel.passwordResetState.collectAsState()
 
@@ -62,7 +66,7 @@ fun PasswordFPScreen(
             }
 
             is PasswordResetState.Error -> {
-                onError((resetState as PasswordResetState.Error).message)
+                onError((resetState as PasswordResetState.Error).message.asString(context))
             }
 
             else -> {}
@@ -104,14 +108,14 @@ fun PasswordFPScreen(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Lock,
-                contentDescription = "Password reset icon",
+                contentDescription = stringResource(R.string.account_fp_password_icon_description),
                 modifier = Modifier.size(60.dp),
                 tint = MaterialTheme.colorScheme.onBackground
             )
         }
 
         Text(
-            text = "Create New Password",
+            text = stringResource(R.string.account_fp_password_title),
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp
@@ -124,7 +128,7 @@ fun PasswordFPScreen(
         )
 
         Text(
-            text = "Enter a strong password to secure your account. Make sure it's at least 8 characters long.",
+            text = stringResource(R.string.account_fp_password_description),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 lineHeight = 20.sp
@@ -145,39 +149,39 @@ fun PasswordFPScreen(
         ) {
             PasswordInput(
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = "Enter your password",
-                label = "New Password",
+                placeholder = stringResource(R.string.account_password_placeholder),
+                label = stringResource(R.string.account_fp_password_new_label),
                 value = passwordValue,
                 onValueChange = { newValue ->
                     passwordValue = newValue
                     passwordError = if (newValue.isNotBlank() && newValue.length < 8) {
-                        "Password must be at least 8 characters"
+                        R.string.account_password_too_short
                     } else {
                         null
                     }
                 },
                 leadingIcon = Icons.Rounded.Lock,
                 isError = passwordError != null,
-                errorText = passwordError ?: "",
+                errorText = passwordError?.let { stringResource(it) } ?: "",
                 enabled = !isLoading
             )
 
             PasswordInput(
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = "Confirm your password",
-                label = "Confirm Password",
+                placeholder = stringResource(R.string.account_fp_password_confirm_placeholder),
+                label = stringResource(R.string.account_confirm_password_label),
                 value = confirmPasswordValue,
                 onValueChange = { newValue ->
                     confirmPasswordValue = newValue
                     confirmPasswordError = if (newValue.isNotBlank() && newValue != passwordValue) {
-                        "Passwords do not match"
+                        R.string.account_passwords_do_not_match
                     } else {
                         null
                     }
                 },
                 leadingIcon = Icons.Rounded.Lock,
                 isError = confirmPasswordError != null,
-                errorText = confirmPasswordError ?: "",
+                errorText = confirmPasswordError?.let { stringResource(it) } ?: "",
                 enabled = !isLoading
             )
         }
@@ -189,7 +193,7 @@ fun PasswordFPScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .alpha(contentAlpha),
-            text = if (isLoading) "Resetting..." else "Reset Password",
+            text = if (isLoading) stringResource(R.string.account_fp_password_resetting) else stringResource(R.string.account_fp_password_reset),
             onClick = {
                 if (isButtonEnabled) {
                     viewModel.resetPassword(passwordValue)
@@ -199,7 +203,7 @@ fun PasswordFPScreen(
         )
 
         Text(
-            text = "Your password must be strong and unique",
+            text = stringResource(R.string.account_fp_password_hint),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             textAlign = TextAlign.Center,

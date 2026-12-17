@@ -43,6 +43,8 @@ fun GoogleAuthButton(
     val viewModel = koinViewModel<GoogleAuthViewModel>()
     val googleAuthState by viewModel.googleAuthState.collectAsState()
     val clientId = stringResource(R.string.default_web_client_id)
+    // The activity context carries the in-app language, so errors match it.
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(googleAuthState) {
         when (googleAuthState) {
@@ -51,7 +53,7 @@ fun GoogleAuthButton(
                 viewModel.resetGoogleAuthState()
             }
             is GoogleAuthState.Error -> {
-                onSignInError((googleAuthState as GoogleAuthState.Error).message)
+                onSignInError((googleAuthState as GoogleAuthState.Error).message.asString(context))
                 viewModel.resetGoogleAuthState()
             }
             else -> {}
@@ -84,7 +86,7 @@ fun GoogleAuthButton(
             // Google Icon
             Icon(
                 painter = painterResource(R.drawable.ic_google),
-                contentDescription = "Google Logo",
+                contentDescription = stringResource(R.string.shell_google_logo),
                 modifier = Modifier.size(20.dp),
                 tint = Color.Unspecified
             )
@@ -93,7 +95,7 @@ fun GoogleAuthButton(
 
             // Text
             Text(
-                text = "Continue with Google",
+                text = stringResource(R.string.shell_continue_google),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface

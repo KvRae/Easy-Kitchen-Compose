@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -173,7 +174,7 @@ private fun BoxScope.OnboardingNavigationBar(
                     .fillMaxWidth()
                     .height(56.dp),
                 onClick = onGetStartedClick,
-                text = "Get Started"
+                text = stringResource(R.string.account_onboarding_get_started)
             )
         } else {
             // Other steps - Show enhanced navigation buttons
@@ -195,7 +196,7 @@ private fun BoxScope.OnboardingNavigationBar(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.account_back),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
@@ -210,7 +211,7 @@ private fun BoxScope.OnboardingNavigationBar(
                     modifier = Modifier.padding(horizontal = 8.dp)
                 ) {
                     Text(
-                        text = "Skip",
+                        text = stringResource(R.string.account_onboarding_skip),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
@@ -228,7 +229,7 @@ private fun BoxScope.OnboardingNavigationBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = "Next",
+                        contentDescription = stringResource(R.string.account_onboarding_next),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
@@ -242,9 +243,9 @@ private fun BoxScope.OnboardingNavigationBar(
 @Composable
 private fun OnboardingStep1(modifier: Modifier = Modifier) {
     OnboardingStepContent(
-        title = "Welcome to Easy Kitchen",
-        subtitle = "Your Personal Culinary Companion",
-        description = "Discover delicious recipes and unleash your culinary creativity with our comprehensive meal collection",
+        title = stringResource(R.string.account_onboarding_1_title),
+        subtitle = stringResource(R.string.account_onboarding_1_subtitle),
+        description = stringResource(R.string.account_onboarding_1_description),
         lottieRawRes = R.raw.food_choosen,
         modifier = modifier
     )
@@ -253,9 +254,9 @@ private fun OnboardingStep1(modifier: Modifier = Modifier) {
 @Composable
 private fun OnboardingStep2(modifier: Modifier = Modifier) {
     OnboardingStepContent(
-        title = "Smart Cooking Guide",
-        subtitle = "AI Chef at Your Service",
-        description = "Let our AI chef assistant guide you step-by-step through every recipe with detailed instructions and helpful tips",
+        title = stringResource(R.string.account_onboarding_2_title),
+        subtitle = stringResource(R.string.account_onboarding_2_subtitle),
+        description = stringResource(R.string.account_onboarding_2_description),
         lottieRawRes = R.raw.cooking,
         modifier = modifier
     )
@@ -264,9 +265,9 @@ private fun OnboardingStep2(modifier: Modifier = Modifier) {
 @Composable
 private fun OnboardingStep3(modifier: Modifier = Modifier) {
     OnboardingStepContent(
-        title = "Create with What You Have",
-        subtitle = "Smart Ingredient Discovery",
-        description = "Select ingredients from your pantry and discover amazing recipes you can cook right now",
+        title = stringResource(R.string.account_onboarding_3_title),
+        subtitle = stringResource(R.string.account_onboarding_3_subtitle),
+        description = stringResource(R.string.account_onboarding_3_description),
         lottieRawRes = R.raw.ingredients,
         modifier = modifier
     )

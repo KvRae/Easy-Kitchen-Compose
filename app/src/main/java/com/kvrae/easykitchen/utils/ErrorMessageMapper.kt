@@ -1,14 +1,16 @@
 package com.kvrae.easykitchen.utils
 
+import com.kvrae.easykitchen.R
+
 /**
  * Maps raw error messages from various sources (Gemini API, network, etc.)
- * to user-friendly error messages
+ * to user-friendly, translated error messages.
  */
 object ErrorMessageMapper {
 
-    fun mapErrorMessage(rawMessage: String?): String {
+    fun mapErrorMessage(rawMessage: String?): UiText {
         if (rawMessage.isNullOrBlank()) {
-            return "Unable to complete your request. Please try again."
+            return UiText.Res(R.string.account_error_request_failed)
         }
 
         val lowerMessage = rawMessage.lowercase()
@@ -17,61 +19,61 @@ object ErrorMessageMapper {
             // Network/Connection errors
             lowerMessage.contains("timeout") ||
                     lowerMessage.contains("timed out") ->
-                "Connection timed out. Please check your internet and try again."
+                UiText.Res(R.string.account_error_timeout)
 
             lowerMessage.contains("unreachable") ||
                     lowerMessage.contains("offline") ||
                     lowerMessage.contains("socket") ->
-                "Unable to connect. Please check your internet connection."
+                UiText.Res(R.string.account_error_unable_to_connect)
 
             lowerMessage.contains("connection refused") ||
-                    lowerMessage.contains("server is temporarily unavailable") ->
-                "Service is temporarily unavailable. Please try again in a moment."
+                    lowerMessage.contains("temporarily unavailable") ->
+                UiText.Res(R.string.account_error_service_unavailable)
 
             lowerMessage.contains("network", ignoreCase = true) ||
                     lowerMessage.contains("connection", ignoreCase = true) ->
-                "Network error. Please check your connection and try again."
+                UiText.Res(R.string.account_error_network)
 
             // Gemini API / AI Chef specific errors
             lowerMessage.contains("api key") ||
                     lowerMessage.contains("unauthorized") ||
                     lowerMessage.contains("authentication failed") ||
-                    lowerMessage.contains("not configured properly") ||
+                    lowerMessage.contains("not configured") ||
                     lowerMessage.contains("invalid key") ->
-                "AI Chef service is temporarily unavailable. Please try again later."
+                UiText.Res(R.string.account_chat_error_chef_unavailable)
 
             lowerMessage.contains("quota") ||
                     lowerMessage.contains("rate limit") ||
                     lowerMessage.contains("busy right now") ->
-                "AI Chef is busy. Please wait a moment and try again."
+                UiText.Res(R.string.account_chat_error_chef_busy)
 
             lowerMessage.contains("resource exhausted") ->
-                "Service is experiencing high demand. Please try again shortly."
+                UiText.Res(R.string.account_chat_error_high_demand)
 
             lowerMessage.contains("invalid argument") ||
                     lowerMessage.contains("malformed") ->
-                "Invalid request. Please try rephrasing your message."
+                UiText.Res(R.string.account_chat_error_invalid_request)
 
             lowerMessage.contains("safety") ||
                     lowerMessage.contains("blocked") ||
                     lowerMessage.contains("couldn't be processed") ->
-                "Your message couldn't be processed. Please try a different question."
+                UiText.Res(R.string.account_chat_error_not_processed)
 
             lowerMessage.contains("no response") ||
                     lowerMessage.contains("empty response") ||
                     lowerMessage.contains("couldn't generate a response") ->
-                "Chef couldn't respond. Please try rephrasing your question."
+                UiText.Res(R.string.account_chat_error_no_response)
 
             lowerMessage.contains("failed to prepare request body") ||
                     lowerMessage.contains("request body") ->
-                "Failed to send message. Please try again."
+                UiText.Res(R.string.account_chat_error_send_failed)
 
             lowerMessage.contains("taking a break") ->
-                "Chef is taking a break. Please try again in a moment."
+                UiText.Res(R.string.account_chat_error_taking_break)
 
             lowerMessage.contains("daily limit") ||
                     lowerMessage.contains("limit reached") ->
-                rawMessage // Keep limit messages as-is
+                UiText.Raw(rawMessage) // Keep limit messages as-is
 
             // Generic/Unknown errors
             else -> {
@@ -81,9 +83,9 @@ object ErrorMessageMapper {
                 val containsTechnicalTerms = technicalTerms.any { lowerMessage.contains(it) }
 
                 if (!containsTechnicalTerms && rawMessage.length < 100) {
-                    rawMessage
+                    UiText.Raw(rawMessage)
                 } else {
-                    "Unable to complete your request. Please try again."
+                    UiText.Res(R.string.account_error_request_failed)
                 }
             }
         }

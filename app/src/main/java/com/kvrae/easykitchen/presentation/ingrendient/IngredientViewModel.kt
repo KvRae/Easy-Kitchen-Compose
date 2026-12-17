@@ -3,6 +3,8 @@ package com.kvrae.easykitchen.presentation.ingrendient
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.data.remote.dto.IngredientResponse
 import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.domain.usecases.AddToPantryUseCase
@@ -69,9 +71,9 @@ class IngredientViewModel(
 
                     if (ingredients.isEmpty()) {
                         _ingredientsState.value =
-                            IngredientState.Error("No ingredients available at the moment. Please try again later.")
+                            IngredientState.Error(UiText.Res(R.string.kitchen_ingredients_none_available))
                         _filteredIngredientsState.value =
-                            IngredientState.Error("No ingredients available at the moment. Please try again later.")
+                            IngredientState.Error(UiText.Res(R.string.kitchen_ingredients_none_available))
                     } else {
                         isDataLoaded = true
                         _ingredientsState.value = IngredientState.Success(ingredients)
@@ -82,25 +84,25 @@ class IngredientViewModel(
                     val exception = result.exceptionOrNull()
                     val errorMessage = when {
                         exception?.message?.contains("timeout", ignoreCase = true) == true ->
-                            "Connection timeout. Please check your internet and try again."
+                            UiText.Res(R.string.kitchen_error_timeout)
 
                         exception?.message?.contains(
                             "Unable to resolve host",
                             ignoreCase = true
                         ) == true ->
-                            "No internet connection. Please check your network settings."
+                            UiText.Res(R.string.kitchen_error_no_internet)
 
                         exception?.message?.contains("500", ignoreCase = true) == true ->
-                            "Server is temporarily unavailable. Please try again later."
+                            UiText.Res(R.string.kitchen_error_server)
 
                         exception?.message?.contains(
                             "unexpected format",
                             ignoreCase = true
                         ) == true ->
-                            "Unable to load ingredients. Please try again later."
+                            UiText.Res(R.string.kitchen_ingredients_load_error)
 
                         else ->
-                            "Unable to load ingredients. Please check your connection and try again."
+                            UiText.Res(R.string.kitchen_ingredients_load_error_connection)
                     }
 
                     // If we have data, don't show error screen, just stay on current state
@@ -115,13 +117,13 @@ class IngredientViewModel(
                 if (!isDataLoaded) {
                     val errorMessage = when {
                         e.message?.contains("timeout", ignoreCase = true) == true ->
-                            "Connection timeout. Please check your internet and try again."
+                            UiText.Res(R.string.kitchen_error_timeout)
 
                         e.message?.contains("Unable to resolve host", ignoreCase = true) == true ->
-                            "No internet connection. Please check your network settings."
+                            UiText.Res(R.string.kitchen_error_no_internet)
 
                         else ->
-                            "An unexpected error occurred. Please try again."
+                            UiText.Res(R.string.kitchen_error_unexpected)
                     }
                     val error = IngredientState.Error(errorMessage)
                     _ingredientsState.value = error
@@ -197,5 +199,5 @@ class IngredientViewModel(
 sealed class IngredientState {
     data object Loading : IngredientState()
     data class Success(val ingredients: List<IngredientResponse>) : IngredientState()
-    data class Error(val message: String) : IngredientState()
+    data class Error(val message: UiText) : IngredientState()
 }

@@ -86,7 +86,10 @@ class FoodScanViewModelTest {
         coEvery { scanRepo.scan(any(), any()) } returns Result.failure(Exception("Too many scans right now."))
         val vm = vm()
         vm.analyze(byteArrayOf(1), ScanSource.FRIDGE, emptyList())
-        assertEquals(ScanState.Error("Too many scans right now."), vm.state.value)
+        assertEquals(
+            ScanState.Error(com.kvrae.easykitchen.utils.UiText.Raw("Too many scans right now.")),
+            vm.state.value
+        )
     }
 
     @Test

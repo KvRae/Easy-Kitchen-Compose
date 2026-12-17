@@ -1,6 +1,9 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.utils.UiText
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
@@ -52,7 +55,7 @@ sealed interface RecipePickerState {
     data object Idle : RecipePickerState
     data object Loading : RecipePickerState
     data class Loaded(val meals: List<MealResponse>) : RecipePickerState
-    data class Error(val message: String) : RecipePickerState
+    data class Error(val message: UiText) : RecipePickerState
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -114,8 +117,8 @@ class MealPlannerViewModel(
     private val _pickerState = MutableStateFlow<RecipePickerState>(RecipePickerState.Idle)
     val pickerState: StateFlow<RecipePickerState> = _pickerState.asStateFlow()
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
-    val messages: Flow<String> = _messages.receiveAsFlow()
+    private val _messages = Channel<UiText>(Channel.BUFFERED)
+    val messages: Flow<UiText> = _messages.receiveAsFlow()
 
     fun previousWeek() = _weekStart.update { it.minusWeeks(1) }
     fun nextWeek() = _weekStart.update { it.plusWeeks(1) }
@@ -134,7 +137,9 @@ class MealPlannerViewModel(
                         meals.filter { !it.idResponse.isNullOrBlank() && checkMealDiet.isCompatible(it, profile) }
                     )
                 },
-                onFailure = { RecipePickerState.Error(it.message ?: "Couldn't load recipes") }
+                onFailure = { RecipePickerState.Error(
+                        it.message?.let { msg -> UiText.Raw(msg) } ?: UiText.Res(R.string.kitchen_plan_recipes_error)
+                    ) }
             )
         }
     }
@@ -155,8 +160,8 @@ class MealPlannerViewModel(
                 measures = meal.measures,
             )
             _messages.send(
-                if (added) "Added to ${date.dayOfWeek.displayName()} ${slot.label.lowercase()}"
-                else "Already planned for that meal"
+                if (added) UiText.Res(slot.addedRes, date.dayOfWeek.displayName())
+                else UiText.Res(R.string.kitchen_plan_already_planned)
             )
         }
     }
@@ -184,7 +189,7 @@ class MealPlannerViewModel(
         if (bought.isEmpty()) return
         viewModelScope.launch {
             moveBoughtToPantry(bought.map { it.name })
-            _messages.send("Moved ${bought.size} item${if (bought.size == 1) "" else "s"} to your pantry")
+            _messages.send(UiText.Plural(R.plurals.kitchen_plan_moved_to_pantry, bought.size))
         }
     }
 
@@ -200,9 +205,21 @@ class MealPlannerViewModel(
 fun DayOfWeek.displayName(): String =
     getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
 
+/** "Added to Monday dinner" in a form that reads naturally in each language. */
+private val MealSlot.addedRes: Int
+    get() = when (this) {
+        MealSlot.BREAKFAST -> R.string.kitchen_plan_added_breakfast
+        MealSlot.LUNCH -> R.string.kitchen_plan_added_lunch
+        MealSlot.DINNER -> R.string.kitchen_plan_added_dinner
+    }
+
 /** Plain-text version of the list, for sharing to notes / messaging apps. */
-fun List<ShoppingListItem>.toShareText(weekStart: LocalDate): String = buildString {
-    appendLine("Shopping list – week of $weekStart")
+fun List<ShoppingListItem>.toShareText(weekStart: LocalDate, context: Context): String = buildString {
+    val date = weekStart.format(
+        java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+            .withLocale(java.util.Locale.getDefault())
+    )
+    appendLine(context.getString(R.string.kitchen_plan_share_header, date))
     this@toShareText.filter { !it.isChecked && !it.inPantry }.forEach { item ->
         append("• ").append(item.name)
         if (item.measures.isNotEmpty()) append(" (").append(item.measures.joinToString(", ")).append(")")

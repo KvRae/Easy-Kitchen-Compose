@@ -26,6 +26,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.kvrae.easykitchen.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
@@ -81,7 +83,7 @@ fun SearchBarLayout(
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "ArrowBack Icon"
+                        contentDescription = stringResource(R.string.shell_back)
                     )
                 }
             }
@@ -99,7 +101,7 @@ fun SearchBarLayout(
                         colors = ListItemDefaults.colors(
                             backgroundColor
                         ),
-                        headlineContent = { Text(text = "Searched") }
+                        headlineContent = { Text(text = stringResource(R.string.shell_searched)) }
                     )
                 }
             }
@@ -126,7 +128,7 @@ fun SearchBarField(
             placeholder = { Text(text = placeholder.orEmpty())},
             onValueChange = {},
             leadingIcon = {
-                Icon(imageVector = Icons.Rounded.Search, contentDescription = "Search Icon")
+                Icon(imageVector = Icons.Rounded.Search, contentDescription = stringResource(R.string.shell_search))
             }
         )
         Box(
@@ -155,11 +157,11 @@ fun SearchField(
             .height(56.dp),
         value = query,
         onValueChange = onQueryChange,
-        placeholder = { Text(text = "Search ingredients...") },
+        placeholder = { Text(text = stringResource(R.string.shell_search_ingredients_hint)) },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Rounded.Search,
-                contentDescription = "Search Icon",
+                contentDescription = stringResource(R.string.shell_search),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
@@ -168,7 +170,7 @@ fun SearchField(
                 IconButton(onClick = onClearClick) {
                     Icon(
                         imageVector = Icons.Rounded.Clear,
-                        contentDescription = "Clear Search",
+                        contentDescription = stringResource(R.string.shell_clear_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

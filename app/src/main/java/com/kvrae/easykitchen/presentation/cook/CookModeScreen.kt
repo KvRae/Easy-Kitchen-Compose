@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.RingtoneManager
@@ -121,7 +123,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 navigationIcon = {
-                    IconButton(onClick = ::exit) { Icon(Icons.Rounded.Close, contentDescription = "Exit cook mode") }
+                    IconButton(onClick = ::exit) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.kitchen_cook_exit)) }
                 },
                 title = {
                     Column {
@@ -134,7 +136,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                         )
                         if (steps.isNotEmpty()) {
                             Text(
-                                "Step ${pagerState.currentPage + 1} of ${steps.size}",
+                                stringResource(R.string.kitchen_cook_step_of, pagerState.currentPage + 1, steps.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -145,7 +147,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                     TextButton(onClick = { showIngredients = true }) {
                         Icon(Icons.AutoMirrored.Rounded.List, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Ingredients")
+                        Text(stringResource(R.string.kitchen_cook_ingredients))
                     }
                 }
             )
@@ -170,7 +172,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Back")
+                        Text(stringResource(R.string.kitchen_cook_back))
                     }
                     Button(
                         onClick = {
@@ -184,7 +186,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                             .height(56.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text(if (isLast) "Finish" else "Next")
+                        Text(stringResource(if (isLast) R.string.kitchen_cook_finish else R.string.kitchen_cook_next))
                         Spacer(Modifier.width(8.dp))
                         Icon(
                             if (isLast) Icons.Rounded.Done else Icons.AutoMirrored.Rounded.ArrowForward,
@@ -202,7 +204,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
         ) {
             if (steps.isEmpty()) {
                 Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                    Text("This recipe has no instructions to step through.", style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.kitchen_cook_no_steps), style = MaterialTheme.typography.bodyLarge)
                 }
                 return@Column
             }
@@ -240,7 +242,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                     index = page,
                     step = steps[page],
                     onStartTimer = { detected ->
-                        viewModel.startTimer("Step ${page + 1} · ${detected.text}", detected.seconds)
+                        viewModel.startTimer(context.getString(R.string.kitchen_cook_timer_label, page + 1, detected.text), detected.seconds)
                     }
                 )
             }
@@ -257,14 +259,14 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
         com.kvrae.easykitchen.presentation.journal.LogCookedDialog(
             mealName = meal.name.orEmpty(),
             today = journalViewModel.today,
-            dismissLabel = "Skip",
+            dismissLabel = stringResource(R.string.kitchen_cook_skip),
             onDismiss = {
                 showLogCooked = false
                 navController.popBackStack()
             },
             onSave = { day, rating, note ->
                 journalViewModel.log(meal, day, rating, note)
-                android.widget.Toast.makeText(context, "Logged in your cooking journal", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.kitchen_journal_logged), android.widget.Toast.LENGTH_SHORT).show()
                 showLogCooked = false
                 navController.popBackStack()
             }
@@ -274,15 +276,15 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     if (confirmExit) {
         AlertDialog(
             onDismissRequest = { confirmExit = false },
-            title = { Text("Leave cook mode?") },
-            text = { Text("Your running timers will stop.") },
+            title = { Text(stringResource(R.string.kitchen_cook_leave_title)) },
+            text = { Text(stringResource(R.string.kitchen_cook_leave_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmExit = false
                     navController.popBackStack()
-                }) { Text("Leave") }
+                }) { Text(stringResource(R.string.kitchen_cook_leave)) }
             },
-            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Keep cooking") } }
+            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(stringResource(R.string.kitchen_cook_keep_cooking)) } }
         )
     }
 }
@@ -297,7 +299,7 @@ private fun StepPage(index: Int, step: CookStep, onStartTimer: (com.kvrae.easyki
             .padding(vertical = 16.dp)
     ) {
         Text(
-            "STEP ${index + 1}",
+            stringResource(R.string.kitchen_cook_step_number, index + 1),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -314,7 +316,7 @@ private fun StepPage(index: Int, step: CookStep, onStartTimer: (com.kvrae.easyki
                 step.timers.forEach { timer ->
                     AssistChip(
                         onClick = { onStartTimer(timer) },
-                        label = { Text("Start ${formatClock(timer.seconds * 1000L)} timer") },
+                        label = { Text(stringResource(R.string.kitchen_cook_start_timer, formatClock(timer.seconds * 1000L))) },
                         leadingIcon = { Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
                     )
                 }
@@ -345,7 +347,7 @@ private fun TimerCard(
                 modifier = Modifier.width(150.dp)
             )
             Text(
-                if (done) "Done!" else formatClock(timer.remainingMillis),
+                if (done) stringResource(R.string.kitchen_cook_timer_done) else formatClock(timer.remainingMillis),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -354,13 +356,13 @@ private fun TimerCard(
                     IconButton(onClick = if (timer.isRunning) onPause else onResume, modifier = Modifier.size(36.dp)) {
                         Icon(
                             if (timer.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (timer.isRunning) "Pause" else "Resume"
+                            contentDescription = stringResource(if (timer.isRunning) R.string.kitchen_cook_pause else R.string.kitchen_cook_resume)
                         )
                     }
                 }
-                TextButton(onClick = onAddMinute) { Text("+1 min") }
+                TextButton(onClick = onAddMinute) { Text(stringResource(R.string.kitchen_cook_add_minute)) }
                 IconButton(onClick = onCancel, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = if (done) "Dismiss" else "Cancel timer")
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(if (done) R.string.kitchen_cook_dismiss else R.string.kitchen_cook_cancel_timer))
                 }
             }
         }
@@ -371,9 +373,9 @@ private fun TimerCard(
 private fun IngredientsChecklist(meal: MealDetail, checked: Set<Int>, onToggle: (Int) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
         item {
-            Text("Ingredients", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.kitchen_cook_ingredients), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
-                "Tick them off as you go",
+                stringResource(R.string.kitchen_cook_tick_off),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -30,9 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.asMealDetail
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.components.MealImageCoveredCard
@@ -93,7 +95,7 @@ fun SearchScreen(
                 }
             } else {
                 NoDataScreen(
-                    message = "No meals found for \"$searchQuery\"\n\nTry searching for different keywords like meal name, category, or area.",
+                    message = stringResource(R.string.recipes_search_no_results, searchQuery),
                     icon = Icons.Rounded.Search
                 )
             }
@@ -123,7 +125,7 @@ private fun SearchHeader(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.recipes_back),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
@@ -139,7 +141,7 @@ private fun SearchHeader(
                 .clip(RoundedCornerShape(28.dp)),
             placeholder = {
                 Text(
-                    text = "Search meals, categories, areas...",
+                    text = stringResource(R.string.recipes_search_placeholder),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -147,7 +149,7 @@ private fun SearchHeader(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.Search,
-                    contentDescription = "Search",
+                    contentDescription = stringResource(R.string.recipes_search),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -176,7 +178,7 @@ private fun EmptySearchState() {
     ) {
         Icon(
             imageVector = Icons.Rounded.Search,
-            contentDescription = "Search",
+            contentDescription = stringResource(R.string.recipes_search),
             modifier = Modifier
                 .size(80.dp)
                 .padding(bottom = 16.dp),
@@ -184,7 +186,7 @@ private fun EmptySearchState() {
         )
 
         Text(
-            text = "Start Searching",
+            text = stringResource(R.string.recipes_start_searching),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -192,7 +194,7 @@ private fun EmptySearchState() {
         )
 
         Text(
-            text = "Search for meals by name, category, or area of origin",
+            text = stringResource(R.string.recipes_start_searching_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp)

@@ -39,11 +39,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.diet.DietFilterBanner
+import com.kvrae.easykitchen.presentation.diet.summaryText
 import com.kvrae.easykitchen.presentation.meals.components.FilterBottomSheet
 import com.kvrae.easykitchen.presentation.meals.components.MealSearchBar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeTile
@@ -89,7 +93,7 @@ fun MealsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item(key = "all") {
-                    CategoryChip("All", selected = currentFilter.categories.isEmpty()) {
+                    CategoryChip(stringResource(R.string.recipes_all), selected = currentFilter.categories.isEmpty()) {
                         viewModel.applyFilter(currentFilter.copy(categories = emptySet()))
                     }
                 }
@@ -106,7 +110,7 @@ fun MealsScreen(
 
         if (dietProfile.isActive) {
             DietFilterBanner(
-                summary = dietProfile.summary(),
+                summary = dietProfile.summaryText(),
                 enabled = dietFilterEnabled,
                 hiddenCount = hiddenByDiet,
                 onToggle = viewModel::setDietFilterEnabled,
@@ -125,7 +129,7 @@ fun MealsScreen(
                 is MealState.Error -> if (hasFilters) {
                     NoMatches(onClear = viewModel::clearFilters)
                 } else {
-                    NoDataScreen(message = state.message)
+                    NoDataScreen(message = state.message.asString())
                 }
                 is MealState.Success -> LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
@@ -137,12 +141,12 @@ fun MealsScreen(
                     item(key = "count", span = { GridItemSpan(maxLineSpan) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                if (state.data.size == 1) "1 recipe" else "${state.data.size} recipes",
+                                pluralStringResource(R.plurals.recipes_count, state.data.size, state.data.size),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f)
                             )
-                            if (hasFilters) TextButton(onClick = viewModel::clearFilters) { Text("Clear") }
+                            if (hasFilters) TextButton(onClick = viewModel::clearFilters) { Text(stringResource(R.string.recipes_clear)) }
                         }
                     }
                     items(state.data, key = { it.idResponse ?: it.hashCode() }) { meal ->
@@ -207,14 +211,14 @@ private fun NoMatches(onClear: () -> Unit) {
             modifier = Modifier.size(72.dp)
         )
         Spacer(Modifier.height(12.dp))
-        Text("No recipes match", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.recipes_no_match_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(
-            "Try another word or category, or clear your filters.",
+            stringResource(R.string.recipes_no_match_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onClear) { Text("Clear filters") }
+        Button(onClick = onClear) { Text(stringResource(R.string.recipes_clear_filters)) }
     }
 }

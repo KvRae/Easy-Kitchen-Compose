@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.data.local.entity.ShoppingExtra
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
@@ -12,6 +13,7 @@ import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
 import com.kvrae.easykitchen.domain.usecases.GetRecipeInfoUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.utils.UiText
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -78,7 +80,7 @@ class RecipeInfoViewModelPantryTest {
     @Test
     fun `adds only missing, non-blank ingredients to the shopping list`() = runTest(dispatcher) {
         val vm = vm()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<UiText>()
         backgroundScope.launch { vm.atHome.collect {} }
         backgroundScope.launch { vm.messages.collect { messages += it } }
         vm.load(curry)
@@ -89,20 +91,20 @@ class RecipeInfoViewModelPantryTest {
 
         assertEquals(listOf("Coconut milk", "Onion"), added.captured.map { it.name })
         assertEquals("Curry", added.captured.first().forMeal)
-        assertEquals("Added 2 ingredients to your shopping list", messages.last())
+        assertEquals(UiText.Plural(R.plurals.recipes_added_ingredients, 2), messages.last())
     }
 
     @Test
     fun `nothing to add when everything is at home`() = runTest(dispatcher) {
         pantry.value = listOf("Chicken", "Coconut milk", "Onion").map { PantryItem(key = it.lowercase(), name = it) }
         val vm = vm()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<UiText>()
         backgroundScope.launch { vm.atHome.collect {} }
         backgroundScope.launch { vm.messages.collect { messages += it } }
         vm.load(curry)
 
         vm.addMissingToShoppingList(curry)
         coVerify(exactly = 0) { pantryRepo.addShoppingExtras(any()) }
-        assertEquals("You already have everything", messages.last())
+        assertEquals(UiText.Res(R.string.recipes_already_have_everything), messages.last())
     }
 }

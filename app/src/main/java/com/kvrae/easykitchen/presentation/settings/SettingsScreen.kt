@@ -50,12 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.BuildConfig
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import com.kvrae.easykitchen.utils.AppLanguage
 import com.kvrae.easykitchen.utils.Screen
@@ -86,7 +88,7 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { ScreenHeader(title = "Settings", onBack = { navController.popBackStack() }) }
+        topBar = { ScreenHeader(title = stringResource(R.string.account_settings_title), onBack = { navController.popBackStack() }) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -98,15 +100,15 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
         ) {
             ProfileCard(username, email)
 
-            Section("Appearance") {
+            Section(stringResource(R.string.account_settings_appearance)) {
                 Row(
                     Modifier.padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     listOf(
-                        Triple(ThemeMode.SYSTEM, Icons.Rounded.BrightnessAuto, "Auto"),
-                        Triple(ThemeMode.LIGHT, Icons.Rounded.LightMode, "Light"),
-                        Triple(ThemeMode.DARK, Icons.Rounded.DarkMode, "Dark"),
+                        Triple(ThemeMode.SYSTEM, Icons.Rounded.BrightnessAuto, stringResource(R.string.account_settings_theme_auto)),
+                        Triple(ThemeMode.LIGHT, Icons.Rounded.LightMode, stringResource(R.string.account_settings_theme_light)),
+                        Triple(ThemeMode.DARK, Icons.Rounded.DarkMode, stringResource(R.string.account_settings_theme_dark)),
                     ).forEach { (mode, icon, label) ->
                         ThemeOption(
                             icon = icon,
@@ -119,7 +121,7 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                 }
             }
 
-            Section("Language", icon = Icons.Rounded.Translate) {
+            Section(stringResource(R.string.account_settings_language), icon = Icons.Rounded.Translate) {
                 AppLanguage.entries.forEach { option ->
                     Row(
                         Modifier
@@ -130,23 +132,23 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(option.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Text(option.displayName(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         RadioButton(selected = option == language, onClick = null)
                     }
                 }
             }
 
-            Section("Cooking") {
+            Section(stringResource(R.string.account_settings_cooking)) {
                 LinkRow(
                     icon = Icons.Rounded.Eco,
-                    title = "Diet & allergies",
-                    subtitle = "Hide recipes that don't suit you",
+                    title = stringResource(R.string.account_settings_diet_title),
+                    subtitle = stringResource(R.string.account_settings_diet_subtitle),
                     onClick = { navController.navigate(Screen.DietProfileScreen.route) }
                 )
                 LinkRow(
                     icon = Icons.Rounded.LocalFireDepartment,
-                    title = "Cooking journal",
-                    subtitle = "Your streak and every dish you've made",
+                    title = stringResource(R.string.account_settings_journal_title),
+                    subtitle = stringResource(R.string.account_settings_journal_subtitle),
                     onClick = { navController.navigate(Screen.CookJournalScreen.route) }
                 )
                 Row(
@@ -161,9 +163,9 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                 ) {
                     IconTile(Icons.Rounded.WbSunny)
                     Column(Modifier.weight(1f)) {
-                        Text("Keep screen on", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.account_settings_keep_screen_on), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Text(
-                            "While you follow steps in cook mode",
+                            stringResource(R.string.account_settings_keep_screen_on_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -172,7 +174,7 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                 }
             }
 
-            Section("About") {
+            Section(stringResource(R.string.account_settings_about)) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -181,7 +183,7 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     IconTile(Icons.Rounded.Info)
-                    Text("Version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.account_settings_version), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     Text(BuildConfig.VERSION_NAME, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -195,7 +197,7 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
             ) {
                 Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.size(8.dp))
-                Text("Log out", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.account_settings_log_out), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -229,7 +231,7 @@ private fun ProfileCard(username: String, email: String) {
         }
         Column(Modifier.weight(1f)) {
             Text(
-                username.ifBlank { "Home cook" },
+                username.ifBlank { stringResource(R.string.account_settings_home_cook) },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,

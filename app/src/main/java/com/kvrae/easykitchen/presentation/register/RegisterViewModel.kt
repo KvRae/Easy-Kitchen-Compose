@@ -3,7 +3,9 @@ package com.kvrae.easykitchen.presentation.register
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.domain.usecases.RegisterUseCase
+import com.kvrae.easykitchen.utils.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -25,11 +27,11 @@ class RegisterViewModel(
         val fConfirm = confirmPassword.value
 
         if (fUsername.isEmpty() || fEmail.isEmpty() || fPassword.isEmpty() || fConfirm.isEmpty()) {
-            _registerState.value = RegisterState.Error("Please fill in all fields")
+            _registerState.value = RegisterState.Error(UiText.Res(R.string.account_register_fill_all_fields))
             return
         }
         if (fPassword != fConfirm) {
-            _registerState.value = RegisterState.Error("Passwords do not match")
+            _registerState.value = RegisterState.Error(UiText.Res(R.string.account_passwords_do_not_match))
             return
         }
 
@@ -38,13 +40,17 @@ class RegisterViewModel(
             val result = registerUseCase(fUsername, fEmail, fPassword)
             _registerState.value = when {
                 result.isSuccess -> {
-                    RegisterState.Success(result.getOrNull()?.message ?: "Unknown error")
+                    RegisterState.Success(result.getOrNull()?.message.orEmpty())
                 }
                 result.isFailure -> {
-                    RegisterState.Error(result.exceptionOrNull()?.message ?: "Unknown error")
+                    val message = result.exceptionOrNull()?.message
+                    RegisterState.Error(
+                        if (message.isNullOrBlank()) UiText.Res(R.string.account_error_generic)
+                        else UiText.Raw(message)
+                    )
                 }
                 else -> {
-                    RegisterState.Error("Unknown error")
+                    RegisterState.Error(UiText.Res(R.string.account_error_generic))
                 }
             }
         }
@@ -56,6 +62,6 @@ sealed class RegisterState {
     data object Idle : RegisterState()
     data object Loading : RegisterState()
     data class Success(val message: String) : RegisterState()
-    data class Error(val message: String) : RegisterState()
+    data class Error(val message: UiText) : RegisterState()
 
 }

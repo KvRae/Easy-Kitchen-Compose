@@ -62,7 +62,7 @@ class CookJournalViewModelTest {
     @Test
     fun `logging builds history, stats and a streak message`() = runTest(dispatcher) {
         val vm = vm()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<com.kvrae.easykitchen.utils.UiText>()
         backgroundScope.launch { vm.messages.collect { messages += it } }
         backgroundScope.launch { vm.stats.collect {} }
 
@@ -81,7 +81,10 @@ class CookJournalViewModelTest {
         assertEquals(4.0, history.averageRating!!, 0.001)
 
         assertEquals(2, vm.stats.value.currentStreak)
-        assertEquals("Logged! 2-day cooking streak", messages.last())
+        assertEquals(
+            com.kvrae.easykitchen.utils.UiText.Plural(com.kvrae.easykitchen.R.plurals.kitchen_journal_logged_streak, 2),
+            messages.last()
+        )
     }
 
     @Test

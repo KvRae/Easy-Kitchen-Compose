@@ -182,7 +182,7 @@ class MealPlannerViewModelTest {
     @Test
     fun `adding a duplicate reports it`() = runTest(dispatcher) {
         val vm = viewModel()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<com.kvrae.easykitchen.utils.UiText>()
         backgroundScope.launch { vm.messages.collect { messages += it } }
 
         val meal = com.kvrae.easykitchen.data.remote.dto.MealDetail(id = "1", name = "Curry")
@@ -192,7 +192,10 @@ class MealPlannerViewModelTest {
 
         assertEquals(1, repo.meals.value.size)
         assertEquals(2, messages.size)
-        assertEquals("Already planned for that meal", messages[1])
+        assertEquals(
+            com.kvrae.easykitchen.utils.UiText.Res(com.kvrae.easykitchen.R.string.kitchen_plan_already_planned),
+            messages[1]
+        )
     }
 
     @Test

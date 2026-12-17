@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.diet
 
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import androidx.compose.foundation.layout.Arrangement
@@ -56,11 +58,11 @@ fun DietProfileScreen(navController: NavController, modifier: Modifier = Modifie
         modifier = modifier,
         topBar = {
             ScreenHeader(
-                title = "Diet & allergies",
-                subtitle = profile.summary().ifEmpty { "Showing all recipes" },
+                title = stringResource(R.string.kitchen_diet_title),
+                subtitle = profile.summaryText().ifEmpty { stringResource(R.string.kitchen_diet_showing_all) },
                 onBack = { navController.popBackStack() }
             ) {
-                if (profile.isActive) TextButton(onClick = viewModel::reset) { Text("Reset") }
+                if (profile.isActive) TextButton(onClick = viewModel::reset) { Text(stringResource(R.string.kitchen_diet_reset)) }
             }
         }
     ) { padding ->
@@ -72,23 +74,23 @@ fun DietProfileScreen(navController: NavController, modifier: Modifier = Modifie
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SectionTitle("Diet")
+            SectionTitle(stringResource(R.string.kitchen_diet_section_diet))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DietType.entries.forEach { diet ->
-                    SelectChip(label = diet.label, selected = profile.diet == diet) { viewModel.setDiet(diet) }
+                    SelectChip(label = stringResource(diet.labelRes), selected = profile.diet == diet) { viewModel.setDiet(diet) }
                 }
             }
 
             Spacer(Modifier.height(4.dp))
-            SectionTitle("Avoid")
+            SectionTitle(stringResource(R.string.kitchen_diet_section_avoid))
             Text(
-                "Recipes containing these are hidden or flagged.",
+                stringResource(R.string.kitchen_diet_avoid_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Avoid.entries.forEach { avoid ->
-                    SelectChip(label = avoid.label, selected = avoid in profile.avoid) { viewModel.toggleAvoid(avoid) }
+                    SelectChip(label = stringResource(avoid.labelRes), selected = avoid in profile.avoid) { viewModel.toggleAvoid(avoid) }
                 }
             }
 
@@ -97,9 +99,9 @@ fun DietProfileScreen(navController: NavController, modifier: Modifier = Modifie
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Halal", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.kitchen_diet_halal), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Avoids pork and alcohol",
+                        stringResource(R.string.kitchen_diet_halal_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -116,8 +118,7 @@ fun DietProfileScreen(navController: NavController, modifier: Modifier = Modifie
                     Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.size(12.dp))
                     Text(
-                        "Checks are based on ingredient names and done on your phone. They're a helpful " +
-                            "guide, not a guarantee. Always check labels if you have a serious allergy.",
+                        stringResource(R.string.kitchen_diet_disclaimer),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

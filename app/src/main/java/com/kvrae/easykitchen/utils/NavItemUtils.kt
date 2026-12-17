@@ -1,6 +1,7 @@
 package com.kvrae.easykitchen.utils
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Kitchen
@@ -26,15 +27,17 @@ fun NavIcon.painter(): Painter = when (this) {
 }
 
 /**
- * A bottom-bar tab. [name] is both its id and its label; [title]/[description] head the screen
- * when the main top bar is shown (Plan and Pantry draw their own header).
+ * A bottom-bar tab. [name] is its id (used for navigation, never shown); [labelRes] is the tab
+ * label; [titleRes]/[descriptionRes] head the screen when the main top bar is shown (Plan and
+ * Pantry draw their own header).
  */
 data class NavItem(
     val name: String,
     val selectedIcon: NavIcon,
     val icon: NavIcon,
-    val title: String = name,
-    val description: String = ""
+    @StringRes val labelRes: Int,
+    @StringRes val titleRes: Int = labelRes,
+    @StringRes val descriptionRes: Int? = null,
 )
 
 val navItems = listOf(
@@ -42,34 +45,39 @@ val navItems = listOf(
         MAIN_HOME_ROUTE,
         NavIcon.Res(R.drawable.restaurant_filled),
         NavIcon.Res(R.drawable.restaurant_outline),
-        "Hello there!",
-        "What are we cooking today?"
+        R.string.shell_tab_home,
+        R.string.shell_home_title,
+        R.string.shell_home_subtitle
     ),
     NavItem(
         MAIN_MEALS_ROUTE,
         NavIcon.Res(R.drawable.book_filled),
         NavIcon.Res(R.drawable.book_outlined),
-        "Recipes",
-        "Find your next favourite dish"
+        R.string.shell_tab_recipes,
+        R.string.shell_recipes_title,
+        R.string.shell_recipes_subtitle
     ),
     NavItem(
         MAIN_PLAN_ROUTE,
         NavIcon.Vector(Icons.Rounded.CalendarMonth),
         NavIcon.Vector(Icons.Outlined.CalendarMonth),
-        "Meal plan",
+        R.string.shell_tab_plan,
+        R.string.shell_plan_title,
     ),
     NavItem(
         MAIN_PANTRY_ROUTE,
         NavIcon.Vector(Icons.Rounded.Kitchen),
         NavIcon.Vector(Icons.Outlined.Kitchen),
-        "My pantry",
+        R.string.shell_tab_pantry,
+        R.string.shell_pantry_title,
     ),
     NavItem(
         MAIN_CHAT_ROUTE,
         NavIcon.Res(R.drawable.chef_hat_filled),
         NavIcon.Res(R.drawable.chef_hat_outlined),
-        "Your AI chef",
-        "Ask anything about cooking"
+        R.string.shell_tab_chef,
+        R.string.shell_chef_title,
+        R.string.shell_chef_subtitle
     )
 )
 

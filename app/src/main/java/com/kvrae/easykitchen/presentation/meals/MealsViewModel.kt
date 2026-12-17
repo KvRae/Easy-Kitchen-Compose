@@ -3,6 +3,7 @@ package com.kvrae.easykitchen.presentation.meals
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.toSavedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.data.remote.dto.asDto
@@ -17,6 +18,7 @@ import com.kvrae.easykitchen.domain.usecases.isCompatible
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveMealUseCase
+import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.utils.getMealCategoryByTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -120,7 +122,9 @@ class MealsViewModel(
                 onFailure = { error ->
                     _meals.value = emptyList()
                     _filteredMeals.value = emptyList()
-                    _mealState.value = MealState.Error(error.message ?: "Failed to load data")
+                    _mealState.value = MealState.Error(
+                        error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
+                    )
                 }
             )
         }
@@ -187,7 +191,7 @@ class MealsViewModel(
 
             _filteredMeals.value = filtered
             _mealState.value = if (filtered.isEmpty()) {
-                MealState.Error("No meals found matching your filters")
+                MealState.Error(UiText.Res(R.string.recipes_error_no_filter_results))
             } else {
                 MealState.Success(filtered)
             }
@@ -262,5 +266,5 @@ class MealsViewModel(
 sealed class MealState {
     data object Loading: MealState()
     data class Success(val data : List<MealResponse>): MealState()
-    data class Error(val message: String): MealState()
+    data class Error(val message: UiText): MealState()
 }

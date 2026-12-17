@@ -5,11 +5,12 @@ import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 
 private const val TAG = "TermsAndConditionsText"
@@ -29,40 +30,24 @@ fun TermsAndConditionsText(
     onTermsClick: () -> Unit = {},
     contentAlpha: Float = 1f
 ) {
+    // One sentence per language, with the two links found inside it (word order differs).
+    val terms = stringResource(R.string.shell_terms)
+    val privacy = stringResource(R.string.shell_privacy)
+    val sentence = stringResource(R.string.shell_terms_agreement, terms, privacy)
+    val linkStyle = SpanStyle(
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.SemiBold
+    )
     val annotatedString = buildAnnotatedString {
-        append("By signing up, you agree to our ")
-
-        // Terms & Conditions link
-        pushStringAnnotation(
-            tag = "TERMS",
-            annotation = "terms"
-        )
-        withStyle(
-            style = SpanStyle(
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold
-            )
-        ) {
-            append("Terms & Conditions")
+        append(sentence)
+        listOf(terms to "TERMS", privacy to "PRIVACY").forEach { (link, tag) ->
+            val start = sentence.indexOf(link)
+            if (start >= 0) {
+                val end = start + link.length
+                addStyle(linkStyle, start, end)
+                addStringAnnotation(tag = tag, annotation = tag.lowercase(), start = start, end = end)
+            }
         }
-        pop()
-
-        append(" and ")
-
-        // Privacy Policy link
-        pushStringAnnotation(
-            tag = "PRIVACY",
-            annotation = "privacy"
-        )
-        withStyle(
-            style = SpanStyle(
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold
-            )
-        ) {
-            append("Privacy Policy")
-        }
-        pop()
     }
 
     ClickableText(

@@ -13,6 +13,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import com.kvrae.easykitchen.domain.util.ShareCardContent
+import com.kvrae.easykitchen.domain.util.ShareLabels
 
 /** Draws a 1080×1350 (4:5, feed-friendly) recipe card with plain Canvas calls; no view on screen needed. */
 object ShareCardRenderer {
@@ -28,7 +29,7 @@ object ShareCardRenderer {
     private const val MUTED = 0xFF7A6455.toInt()
     private const val SAFFRON = 0xFFF2A541.toInt()
 
-    fun render(content: ShareCardContent, photo: Bitmap?): Bitmap {
+    fun render(content: ShareCardContent, photo: Bitmap?, labels: ShareLabels = ShareLabels()): Bitmap {
         val bmp = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(CREAM)
@@ -68,7 +69,7 @@ object ShareCardRenderer {
             val p = text(32f, INK)
             val lineH = 46f
             val colW = (WIDTH - 2 * PAD - 32f) / 2f
-            val lines = content.ingredients + if (content.moreIngredients > 0) listOf("+ ${content.moreIngredients} more") else emptyList()
+            val lines = content.ingredients + if (content.moreIngredients > 0) listOf(labels.more.format(content.moreIngredients)) else emptyList()
             val perCol = ((lines.size + 1) / 2).coerceAtLeast(1)
             val rowsThatFit = ((footerTop - 24f - y) / lineH).toInt().coerceAtLeast(0)
             lines.forEachIndexed { i, line ->
@@ -77,7 +78,7 @@ object ShareCardRenderer {
                 if (row >= rowsThatFit) return@forEachIndexed
                 val x = PAD + col * (colW + 32f)
                 val label = TextUtils.ellipsize("• $line", p, colW, TextUtils.TruncateAt.END).toString()
-                c.drawText(label, x, y + row * lineH + 32f, p.apply { color = if (line.startsWith("+ ")) MUTED else INK })
+                c.drawText(label, x, y + row * lineH + 32f, p.apply { color = if (i >= content.ingredients.size) MUTED else INK })
             }
         }
 
@@ -86,7 +87,7 @@ object ShareCardRenderer {
         val brand = text(40f, 0xFFFFFFFF.toInt(), bold = true)
         c.drawText("Easy Kitchen", PAD, footerTop + 68f, brand)
         val tag = text(28f, 0xFFFFFFFF.toInt()).apply { textAlign = Paint.Align.RIGHT }
-        c.drawText("Cook it tonight", WIDTH - PAD, footerTop + 66f, tag)
+        c.drawText(labels.tagline, WIDTH - PAD, footerTop + 66f, tag)
         return bmp
     }
 

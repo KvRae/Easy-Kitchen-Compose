@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.domain.model.MealSlot
@@ -40,10 +41,10 @@ class HomeDashboardTest {
 
     @Test
     fun `greeting changes through the day`() {
-        assertEquals("Good morning", HomeGreeting.forHour(7))
-        assertEquals("Good afternoon", HomeGreeting.forHour(14))
-        assertEquals("Good evening", HomeGreeting.forHour(20))
-        assertEquals("Late-night cravings", HomeGreeting.forHour(2))
+        assertEquals(R.string.shell_greeting_morning, HomeGreeting.forHour(7))
+        assertEquals(R.string.shell_greeting_afternoon, HomeGreeting.forHour(14))
+        assertEquals(R.string.shell_greeting_evening, HomeGreeting.forHour(20))
+        assertEquals(R.string.shell_greeting_late, HomeGreeting.forHour(2))
     }
 }
 

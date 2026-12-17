@@ -106,9 +106,10 @@ fun LoginScreen(
             }
 
             is LoginState.Error -> {
+                val errorMessage = loginState.message.asString()
                 LaunchedEffect(loginState.message) {
                     snackbarHostState.showSnackbar(
-                        message = loginState.message,
+                        message = errorMessage,
                         withDismissAction = true
                     )
                     loginViewModel.resetLoginState()
@@ -157,7 +158,7 @@ fun LoginUILayout(
         )
 
         Text(
-            text = "Welcome Back",
+            text = stringResource(R.string.account_login_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -165,7 +166,7 @@ fun LoginUILayout(
         )
 
         Text(
-            text = "Login to your account to continue",
+            text = stringResource(R.string.account_login_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
@@ -176,8 +177,8 @@ fun LoginUILayout(
         TextInput(
             value = username,
             onValueChange = { loginViewModel.userName.value = it },
-            placeholder = "Username or Email",
-            label = "Username or Email",
+            placeholder = stringResource(R.string.account_login_username_label),
+            label = stringResource(R.string.account_login_username_label),
             leadingIcon = Icons.Rounded.Email,
             modifier = Modifier.alpha(contentAlpha)
         )
@@ -187,8 +188,8 @@ fun LoginUILayout(
         PasswordInput(
             value = password,
             onValueChange = { loginViewModel.password.value = it },
-            placeholder = "Enter your password",
-            label = "Password",
+            placeholder = stringResource(R.string.account_password_placeholder),
+            label = stringResource(R.string.account_password_label),
             leadingIcon = Icons.Rounded.Lock,
             modifier = Modifier.alpha(contentAlpha)
         )
@@ -237,7 +238,7 @@ fun LoginUILayout(
                 color = MaterialTheme.colorScheme.outlineVariant
             )
             Text(
-                text = " OR ",
+                text = stringResource(R.string.account_login_or),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(horizontal = 16.dp)

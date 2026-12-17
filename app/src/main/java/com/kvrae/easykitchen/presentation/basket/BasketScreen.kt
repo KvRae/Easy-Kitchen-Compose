@@ -64,6 +64,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -123,20 +126,20 @@ fun BasketScreen(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
         topBar = {
             ScreenHeader(
-                title = "My pantry",
-                subtitle = if (items.isEmpty()) "What's in your kitchen?"
-                else "${items.size} ingredient${if (items.size > 1) "s" else ""} at home",
+                title = stringResource(R.string.kitchen_pantry_title),
+                subtitle = if (items.isEmpty()) stringResource(R.string.kitchen_pantry_subtitle_empty)
+                else pluralStringResource(R.plurals.kitchen_pantry_count, items.size, items.size),
                 onBack = if (asTab) null else ({ navController.popBackStack() }),
             ) {
-                    HeaderAction(Icons.Rounded.Add, contentDescription = "Add ingredients", onClick = {
+                    HeaderAction(Icons.Rounded.Add, contentDescription = stringResource(R.string.kitchen_pantry_add_ingredients), onClick = {
                         navController.navigate(ADD_INGREDIENTS_ROUTE)
                     })
                     Box {
                         var showScanMenu by remember { mutableStateOf(false) }
-                        HeaderAction(Icons.Rounded.CameraAlt, contentDescription = "Scan", onClick = { showScanMenu = true })
+                        HeaderAction(Icons.Rounded.CameraAlt, contentDescription = stringResource(R.string.kitchen_pantry_scan), onClick = { showScanMenu = true })
                         DropdownMenu(expanded = showScanMenu, onDismissRequest = { showScanMenu = false }) {
                             DropdownMenuItem(
-                                text = { Text("Scan your fridge") },
+                                text = { Text(stringResource(R.string.kitchen_scan_fridge)) },
                                 leadingIcon = { Icon(Icons.Rounded.Kitchen, contentDescription = null) },
                                 onClick = {
                                     showScanMenu = false
@@ -144,7 +147,7 @@ fun BasketScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Scan a receipt") },
+                                text = { Text(stringResource(R.string.kitchen_scan_receipt)) },
                                 leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null) },
                                 onClick = {
                                     showScanMenu = false
@@ -154,7 +157,7 @@ fun BasketScreen(
                         }
                     }
                     if (items.isNotEmpty()) {
-                        HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = "Empty pantry", onClick = { confirmClear = true })
+                        HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.kitchen_pantry_empty_action), onClick = { confirmClear = true })
                     }
             }
         }
@@ -213,14 +216,14 @@ fun BasketScreen(
     if (confirmClear) {
         CustomAlertDialogWithContent(
             onDismiss = { confirmClear = false },
-            title = "Empty your pantry?",
-            confirmText = "Empty",
-            dismissText = "Cancel",
+            title = stringResource(R.string.kitchen_pantry_clear_title),
+            confirmText = stringResource(R.string.kitchen_pantry_clear_confirm),
+            dismissText = stringResource(R.string.kitchen_cancel),
             onConfirm = {
                 viewModel.clearBasket()
                 confirmClear = false
             },
-            content = { Text("All ${items.size} ingredients will be removed.") }
+            content = { Text(pluralStringResource(R.plurals.kitchen_pantry_clear_body, items.size, items.size)) }
         )
     }
 }
@@ -242,7 +245,7 @@ private fun UseSoonCard(items: List<PantryItem>, onFindRecipes: () -> Unit) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Use soon",
+                    stringResource(R.string.kitchen_pantry_use_soon),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -256,7 +259,7 @@ private fun UseSoonCard(items: List<PantryItem>, onFindRecipes: () -> Unit) {
             )
             Spacer(Modifier.height(12.dp))
             FilledTonalButton(onClick = onFindRecipes, shape = RoundedCornerShape(12.dp)) {
-                Text("Recipes that use them")
+                Text(stringResource(R.string.kitchen_pantry_recipes_that_use_them))
             }
         }
     }
@@ -300,7 +303,7 @@ private fun PantryItemCard(
             ExpiryChip(date = item.expiryDate(), today = today, onClick = onExpiryClick)
         }
         IconButton(onClick = onRemove) {
-            Icon(Icons.Rounded.Close, contentDescription = "Remove ${item.name}")
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.kitchen_remove_item, item.name))
         }
     }
 }
@@ -309,13 +312,17 @@ private fun PantryItemCard(
 private fun ExpiryChip(date: LocalDate?, today: LocalDate, onClick: () -> Unit) {
     val days = date?.let { ChronoUnit.DAYS.between(today, it) }
     val (label, color) = when {
-        days == null -> "Add use-by date" to MaterialTheme.colorScheme.onSurfaceVariant
-        days < 0 -> "Expired ${-days} day${if (days == -1L) "" else "s"} ago" to MaterialTheme.colorScheme.error
-        days == 0L -> "Use today" to MaterialTheme.colorScheme.error
-        days == 1L -> "Use by tomorrow" to MaterialTheme.colorScheme.tertiary
-        days <= USE_SOON_DAYS -> "Use within $days days" to MaterialTheme.colorScheme.tertiary
-        else -> "Use by ${date.dayOfMonth} ${date.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)}" to
-            MaterialTheme.colorScheme.onSurfaceVariant
+        days == null -> stringResource(R.string.kitchen_expiry_add) to MaterialTheme.colorScheme.onSurfaceVariant
+        days < 0 -> pluralStringResource(R.plurals.kitchen_expiry_expired, (-days).toInt(), (-days).toInt()) to
+            MaterialTheme.colorScheme.error
+        days == 0L -> stringResource(R.string.kitchen_expiry_today) to MaterialTheme.colorScheme.error
+        days == 1L -> stringResource(R.string.kitchen_expiry_tomorrow) to MaterialTheme.colorScheme.tertiary
+        days <= USE_SOON_DAYS -> pluralStringResource(R.plurals.kitchen_expiry_within, days.toInt(), days.toInt()) to
+            MaterialTheme.colorScheme.tertiary
+        else -> stringResource(
+            R.string.kitchen_expiry_use_by,
+            date?.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.getDefault())).orEmpty()
+        ) to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(
         modifier = Modifier
@@ -352,18 +359,18 @@ private fun ExpiryDatePicker(
         confirmButton = {
             TextButton(onClick = {
                 onConfirm(state.selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() })
-            }) { Text("Save") }
+            }) { Text(stringResource(R.string.kitchen_save)) }
         },
         dismissButton = {
             Row {
                 if (initial != null) {
-                    TextButton(onClick = { onConfirm(null) }) { Text("Remove date") }
+                    TextButton(onClick = { onConfirm(null) }) { Text(stringResource(R.string.kitchen_expiry_remove_date)) }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.kitchen_cancel)) }
             }
         }
     ) {
-        DatePicker(state = state, title = { Text("Use by", modifier = Modifier.padding(start = 24.dp, top = 16.dp)) })
+        DatePicker(state = state, title = { Text(stringResource(R.string.kitchen_expiry_picker_title), modifier = Modifier.padding(start = 24.dp, top = 16.dp)) })
     }
 }
 
@@ -380,7 +387,7 @@ private fun FindRecipesBar(count: Int, onFindRecipes: () -> Unit) {
         Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            "What can I cook with ${if (count == 1) "it" else "these $count"}?",
+            pluralStringResource(R.plurals.kitchen_pantry_what_can_i_cook, count, count),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold
         )
@@ -409,13 +416,13 @@ fun EmptyPantryContent(
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "Your pantry is empty",
+                text = stringResource(R.string.kitchen_pantry_empty_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Add the ingredients you have at home. They're saved, so next time you can jump straight to recipes.",
+                text = stringResource(R.string.kitchen_pantry_empty_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -424,17 +431,17 @@ fun EmptyPantryContent(
             Button(onClick = onScanClick, shape = RoundedCornerShape(12.dp)) {
                 Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Scan your fridge")
+                Text(stringResource(R.string.kitchen_scan_fridge))
             }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = onScanReceiptClick, shape = RoundedCornerShape(12.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Scan a receipt")
+                Text(stringResource(R.string.kitchen_scan_receipt))
             }
             Spacer(modifier = Modifier.height(8.dp))
             TextButton(onClick = onBackClick) {
-                Text("Pick ingredients from a list")
+                Text(stringResource(R.string.kitchen_pantry_pick_from_list))
             }
         }
     }

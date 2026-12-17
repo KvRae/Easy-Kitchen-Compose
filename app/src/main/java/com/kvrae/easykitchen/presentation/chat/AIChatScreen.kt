@@ -55,10 +55,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
-import com.kvrae.easykitchen.utils.ErrorMessageMapper
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.utils.rememberNetworkConnectivity
 import com.kvrae.easykitchen.utils.stripMarkdown
 import org.koin.androidx.compose.koinViewModel
@@ -80,8 +82,8 @@ fun ChatScreen(
 
     if (!isNetworkOn) {
         NoDataScreen(
-            message = "No internet connection",
-            subtitle = "Connect to the internet to chat with your AI Chef",
+            message = stringResource(R.string.account_chat_offline_title),
+            subtitle = stringResource(R.string.account_chat_offline_subtitle),
             icon = Icons.Rounded.SignalWifiConnectedNoInternet4
         )
         return
@@ -102,8 +104,9 @@ fun ChatScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    val maxPerDay = (messageLimitStatus as MessageLimitStatus.LimitReached).maxPerDay
                     ChatErrorPlaceHolder(
-                        message = "You've reached your daily message limit of 5. Please try again tomorrow.",
+                        message = pluralStringResource(R.plurals.account_chat_limit_reached, maxPerDay, maxPerDay),
                         isNetworkError = false
                     )
                 }
@@ -111,12 +114,7 @@ fun ChatScreen(
 
             // Handle Error State ONLY when no messages exist
             chatState is ChatState.Error && viewModel.chatMessages.isEmpty() -> {
-                val errorMessage = (chatState as ChatState.Error).message
-                val isNetworkError =
-                    errorMessage.contains("connection", ignoreCase = true) || errorMessage.contains(
-                        "timeout",
-                        ignoreCase = true
-                    ) || errorMessage.contains("offline", ignoreCase = true)
+                val error = chatState as ChatState.Error
 
                 Column(
                     modifier = Modifier
@@ -126,8 +124,8 @@ fun ChatScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     ChatErrorPlaceHolder(
-                        message = ErrorMessageMapper.mapErrorMessage(errorMessage),
-                        isNetworkError = isNetworkError
+                        message = error.message.asString(),
+                        isNetworkError = error.isNetworkError
                     )
                 }
             }
@@ -164,9 +162,7 @@ fun ChatScreen(
                     if (chatState is ChatState.Error && viewModel.chatMessages.isNotEmpty()) {
                         item {
                             ErrorMessageBanner(
-                                message = ErrorMessageMapper.mapErrorMessage(
-                                    (chatState as ChatState.Error).message
-                                )
+                                message = (chatState as ChatState.Error).message.asString()
                             )
                         }
                     }
@@ -195,7 +191,7 @@ fun ChatScreen(
                         onClick = { viewModel.setPersonalize(!personalize) },
                         label = {
                             Text(
-                                if (personalize) "Using your diet & pantry" else "Not using your diet & pantry",
+                                if (personalize) stringResource(R.string.account_chat_personalize_on) else stringResource(R.string.account_chat_personalize_off),
                                 style = MaterialTheme.typography.labelMedium
                             )
                         },
@@ -227,7 +223,7 @@ fun ChatScreen(
                         enabled = isInputEnabled,
                         placeholder = {
                             Text(
-                                text = "Ask your chef…",
+                                text = stringResource(R.string.account_chat_input_placeholder),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
@@ -268,7 +264,7 @@ fun ChatScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Send,
-                            contentDescription = "Send",
+                            contentDescription = stringResource(R.string.account_chat_send),
                             tint = if (isSendEnabled) MaterialTheme.colorScheme.onPrimary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
@@ -296,13 +292,19 @@ private fun ColumnScope.EmptyChatPlaceHolder(
     usesPantry: Boolean,
     onSuggestion: (String) -> Unit,
 ) {
-    val suggestions = remember(usesPantry) {
+    // Sent to the chef as the user's own words, so they follow the app language.
+    val pantryPrompt = stringResource(R.string.account_chat_suggestion_pantry)
+    val dinnerPrompt = stringResource(R.string.account_chat_suggestion_dinner)
+    val quickPrompt = stringResource(R.string.account_chat_suggestion_quick)
+    val eggsPrompt = stringResource(R.string.account_chat_suggestion_eggs)
+    val pastaPrompt = stringResource(R.string.account_chat_suggestion_pasta)
+    val suggestions = remember(usesPantry, pantryPrompt, dinnerPrompt, quickPrompt, eggsPrompt, pastaPrompt) {
         listOfNotNull(
-            if (usesPantry) Suggestion(Icons.Rounded.Kitchen, "What can I cook with what's in my pantry?")
-            else Suggestion(Icons.Rounded.Lightbulb, "Give me an easy dinner idea for tonight"),
-            Suggestion(Icons.Rounded.Timer, "A tasty meal I can make in 20 minutes"),
-            Suggestion(Icons.Rounded.SwapHoriz, "What can I use instead of eggs in baking?"),
-            Suggestion(Icons.Rounded.SoupKitchen, "How do I keep pasta from sticking?"),
+            if (usesPantry) Suggestion(Icons.Rounded.Kitchen, pantryPrompt)
+            else Suggestion(Icons.Rounded.Lightbulb, dinnerPrompt),
+            Suggestion(Icons.Rounded.Timer, quickPrompt),
+            Suggestion(Icons.Rounded.SwapHoriz, eggsPrompt),
+            Suggestion(Icons.Rounded.SoupKitchen, pastaPrompt),
         )
     }
     Column(
@@ -333,14 +335,14 @@ private fun ColumnScope.EmptyChatPlaceHolder(
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "What are we cooking?",
+            text = stringResource(R.string.account_chat_empty_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = if (usesPantry) "I know your diet and what's in your pantry. Ask me anything, or start with one of these."
-            else "Ask about recipes, swaps or techniques, or start with one of these.",
+            text = if (usesPantry) stringResource(R.string.account_chat_empty_subtitle_personal)
+            else stringResource(R.string.account_chat_empty_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -462,7 +464,7 @@ fun ChefTypingIndicator() {
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
         )
         Text(
-            text = " Chef is thinking...",
+            text = stringResource(R.string.account_chat_thinking),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 8.dp)
@@ -486,7 +488,7 @@ fun ErrorMessageBanner(message: String) {
         ) {
             Icon(
                 imageVector = Icons.Rounded.ErrorOutline,
-                contentDescription = "Error",
+                contentDescription = stringResource(R.string.account_error_icon_description),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(20.dp)
             )

@@ -38,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.kvrae.easykitchen.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -71,7 +73,7 @@ fun ModalDrawerSheetContent(
 
         // The tabs live in the bottom bar; the drawer only holds what isn't a tab.
         Text(
-            text = "Your kitchen",
+            text = stringResource(R.string.shell_your_kitchen),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
@@ -79,7 +81,7 @@ fun ModalDrawerSheetContent(
         )
 
         NavigationDrawerItem(
-            label = { Text(text = "Cooking journal") },
+            label = { Text(text = stringResource(R.string.shell_cooking_journal)) },
             selected = false,
             onClick = onJournalClick,
             icon = {
@@ -98,7 +100,7 @@ fun ModalDrawerSheetContent(
         )
 
         NavigationDrawerItem(
-            label = { Text(text = "Diet & allergies") },
+            label = { Text(text = stringResource(R.string.shell_diet_allergies)) },
             selected = false,
             onClick = onDietProfileClick,
             icon = {
@@ -126,12 +128,12 @@ fun ModalDrawerSheetContent(
 
         DrawerFooterItem(
             icon = Icons.Rounded.Settings,
-            label = "Settings",
+            label = stringResource(R.string.shell_settings),
             onClick = onSettingsClick
         )
         DrawerFooterItem(
             icon = Icons.Rounded.Info,
-            label = "About EasyKitchen",
+            label = stringResource(R.string.shell_about),
             onClick = {
                 openUrl(
                     uri = "https://kvrae.github.io/EasyKitchenWebsite/",
@@ -141,7 +143,7 @@ fun ModalDrawerSheetContent(
         )
         DrawerFooterItem(
             icon = Icons.AutoMirrored.Rounded.Logout,
-            label = "Disconnect",
+            label = stringResource(R.string.shell_disconnect),
             onClick = { showLogoutDialog = true },
             isDestructive = true
         )
@@ -201,7 +203,7 @@ private fun DrawerHeader() {
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = "Your Personal Sous Chef",
+            text = stringResource(R.string.shell_tagline),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -258,14 +260,14 @@ internal fun LogoutConfirmationDialog(
         },
         title = {
             Text(
-                text = "Disconnect Account",
+                text = stringResource(R.string.shell_disconnect_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Text(
-                text = "Are you sure you want to disconnect? You'll need to log in again to access your account.",
+                text = stringResource(R.string.shell_disconnect_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -278,7 +280,7 @@ internal fun LogoutConfirmationDialog(
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Disconnect")
+                Text(stringResource(R.string.shell_disconnect))
             }
         },
         dismissButton = {
@@ -286,7 +288,7 @@ internal fun LogoutConfirmationDialog(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Cancel")
+                Text(stringResource(R.string.shell_cancel))
             }
         },
         shape = RoundedCornerShape(24.dp)

@@ -60,6 +60,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +73,7 @@ import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.DietProfile
 import com.kvrae.easykitchen.domain.model.MealSlot
+import com.kvrae.easykitchen.presentation.diet.summaryText
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeCard
@@ -83,6 +86,7 @@ import com.kvrae.easykitchen.utils.MAIN_MEALS_ROUTE
 import com.kvrae.easykitchen.utils.MAIN_PANTRY_ROUTE
 import com.kvrae.easykitchen.utils.MAIN_PLAN_ROUTE
 import com.kvrae.easykitchen.utils.Screen
+import com.kvrae.easykitchen.utils.UiText
 import org.koin.androidx.compose.koinViewModel
 import java.util.Calendar
 
@@ -145,7 +149,7 @@ fun HomeScreen(
                 timeMeals = { viewModel.getMealsByTimeOfDay(it) },
             )
             is HomeState.Error -> NoDataScreen(
-                message = state.message,
+                message = state.message.asString(),
                 icon = Icons.Rounded.SearchOff,
                 onRetry = { viewModel.getData(forceRefresh = true) }
             )
@@ -170,7 +174,7 @@ private fun HomeContent(
     savedIds: Set<String>,
     actions: HomeActions,
     areaMeals: (List<MealResponse>) -> List<MealResponse>,
-    timeMeals: (List<MealResponse>) -> Pair<String, List<MealResponse>>,
+    timeMeals: (List<MealResponse>) -> Pair<UiText, List<MealResponse>>,
 ) {
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val (timeTitle, allIdeas) = remember(meals) { timeMeals(meals) }
@@ -184,6 +188,15 @@ private fun HomeContent(
         )
     }
     val pad = Modifier.padding(horizontal = 16.dp)
+    // Row titles are resolved here: mealRow() runs outside composition.
+    val timeTitleText = timeTitle.asString()
+    val cookAgainTitle = stringResource(R.string.shell_cook_again)
+    val cookAgainSubtitle = stringResource(R.string.shell_recipes_you_loved)
+    val savedTitle = stringResource(R.string.shell_saved_for_later)
+    val timeSubtitle = stringResource(R.string.shell_picked_for_time)
+    val areaTitle = area?.let { stringResource(R.string.shell_taste_of, it) }
+    val areaSubtitle = stringResource(R.string.shell_dishes_around_you)
+    val seeAll = stringResource(R.string.shell_see_all)
 
     LazyColumn(
         modifier = modifier
@@ -218,22 +231,27 @@ private fun HomeContent(
                 val stats = dashboard.stats
                 StatusChip(
                     icon = Icons.Rounded.LocalFireDepartment,
-                    title = if (stats.currentStreak > 0) "${stats.currentStreak}-day streak" else "No streak",
+                    title = if (stats.currentStreak > 0) {
+                        pluralStringResource(R.plurals.shell_streak_days, stats.currentStreak, stats.currentStreak)
+                    } else {
+                        stringResource(R.string.shell_no_streak)
+                    },
                     subtitle = when {
-                        stats.currentStreak > 0 && !stats.cookedToday -> "Cook today!"
-                        stats.currentStreak > 0 -> "Keep it up"
-                        else -> "Cook to start"
+                        stats.currentStreak > 0 && !stats.cookedToday -> stringResource(R.string.shell_cook_today)
+                        stats.currentStreak > 0 -> stringResource(R.string.shell_keep_it_up)
+                        else -> stringResource(R.string.shell_cook_to_start)
                     },
                     onClick = { actions.open(Screen.CookJournalScreen.route) }
                 )
                 StatusChip(
                     icon = Icons.Rounded.Kitchen,
-                    title = "${dashboard.pantryCount} at home",
+                    title = stringResource(R.string.shell_pantry_at_home, dashboard.pantryCount),
                     subtitle = when {
-                        dashboard.useSoon.isNotEmpty() -> "Use: ${dashboard.useSoon.first()}" +
-                            if (dashboard.useSoon.size > 1) " +${dashboard.useSoon.size - 1}" else ""
-                        dashboard.pantryCount == 0 -> "Add items"
-                        else -> "All fresh"
+                        dashboard.useSoon.size > 1 ->
+                            stringResource(R.string.shell_use_item_more, dashboard.useSoon.first(), dashboard.useSoon.size - 1)
+                        dashboard.useSoon.isNotEmpty() -> stringResource(R.string.shell_use_item, dashboard.useSoon.first())
+                        dashboard.pantryCount == 0 -> stringResource(R.string.shell_add_items)
+                        else -> stringResource(R.string.shell_all_fresh)
                     },
                     highlight = dashboard.useSoon.isNotEmpty(),
                     onClick = { actions.open(Screen.BasketScreen.route) }
@@ -246,9 +264,13 @@ private fun HomeContent(
             item(key = "pantry_header") {
                 SectionHeader(
                     icon = if (usingUp) Icons.Rounded.Eco else Icons.Rounded.Kitchen,
-                    title = if (usingUp) "Use it up" else "Cook with what you have",
-                    subtitle = if (usingUp) "Before ${dashboard.useSoon.take(2).joinToString(" and ")} go off"
-                    else "Ready now, or one or two items away",
+                    title = stringResource(if (usingUp) R.string.shell_use_it_up else R.string.shell_cook_with_what_you_have),
+                    subtitle = when {
+                        !usingUp -> stringResource(R.string.shell_ready_or_close)
+                        dashboard.useSoon.size >= 2 ->
+                            stringResource(R.string.shell_before_spoils_two, dashboard.useSoon[0], dashboard.useSoon[1])
+                        else -> stringResource(R.string.shell_before_spoils_one, dashboard.useSoon.firstOrNull().orEmpty())
+                    },
                     modifier = pad
                 )
             }
@@ -261,9 +283,16 @@ private fun HomeContent(
                             image = meal.strMealThumb,
                             meta = meal.strArea.cleanArea(),
                             badge = when {
-                                pick.usesSoon.isNotEmpty() -> CardBadge("Uses ${pick.usesSoon.first().lowercase()}", Icons.Rounded.Timer, strong = true)
-                                pick.match.missing.isEmpty() -> CardBadge("Ready", Icons.Rounded.Check, strong = true)
-                                else -> CardBadge("Missing ${pick.match.missing.size}", Icons.Rounded.ShoppingCart)
+                                pick.usesSoon.isNotEmpty() -> CardBadge(
+                                    stringResource(R.string.shell_badge_uses, pick.usesSoon.first().lowercase()),
+                                    Icons.Rounded.Timer,
+                                    strong = true
+                                )
+                                pick.match.missing.isEmpty() -> CardBadge(stringResource(R.string.shell_badge_ready), Icons.Rounded.Check, strong = true)
+                                else -> CardBadge(
+                                    stringResource(R.string.shell_badge_missing, pick.match.missing.size),
+                                    Icons.Rounded.ShoppingCart
+                                )
                             },
                             isSaved = meal.idResponse in savedIds,
                             onToggleSave = { actions.toggleSave(meal) },
@@ -288,8 +317,9 @@ private fun HomeContent(
         mealRow(
             key = "again",
             icon = Icons.Rounded.History,
-            title = "Cook again",
-            subtitle = "Recipes you loved",
+            title = cookAgainTitle,
+            subtitle = cookAgainSubtitle,
+            seeAll = seeAll,
             meals = cookAgain,
             savedIds = savedIds,
             actions = actions,
@@ -299,8 +329,9 @@ private fun HomeContent(
         mealRow(
             key = "saved",
             icon = Icons.Rounded.Favorite,
-            title = "Saved for later",
+            title = savedTitle,
             subtitle = null,
+            seeAll = seeAll,
             meals = saved,
             savedIds = savedIds,
             actions = actions,
@@ -310,20 +341,22 @@ private fun HomeContent(
         mealRow(
             key = "time",
             icon = timeIcon(hour),
-            title = timeTitle,
-            subtitle = "Picked for this time of day",
+            title = timeTitleText,
+            subtitle = timeSubtitle,
+            seeAll = seeAll,
             meals = ideas,
             savedIds = savedIds,
             actions = actions,
             onSeeAll = actions.openMeals,
         )
 
-        if (area != null) {
+        if (areaTitle != null) {
             mealRow(
                 key = "area",
                 icon = Icons.Rounded.Public,
-                title = "Taste of $area",
-                subtitle = "Dishes from around you",
+                title = areaTitle,
+                subtitle = areaSubtitle,
+                seeAll = seeAll,
                 meals = local,
                 savedIds = savedIds,
                 actions = actions,
@@ -347,6 +380,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
     icon: ImageVector,
     title: String,
     subtitle: String?,
+    seeAll: String,
     meals: List<MealResponse>,
     savedIds: Set<String>,
     actions: HomeActions,
@@ -358,7 +392,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
             icon = icon,
             title = title,
             subtitle = subtitle,
-            actionLabel = "See all",
+            actionLabel = seeAll,
             onAction = onSeeAll,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -389,14 +423,14 @@ private fun SearchPill(onClick: () -> Unit) {
             .height(56.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-            .clickable(role = Role.Button, onClickLabel = "Search recipes", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.shell_search_recipes), onClick = onClick)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            "Search recipes",
+            stringResource(R.string.shell_search_recipes),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
@@ -418,7 +452,7 @@ private fun DietNote(profile: DietProfile, onClick: () -> Unit) {
     ) {
         Icon(Icons.Rounded.Eco, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(16.dp))
         Text(
-            "Recipes for you: ${profile.summary()}",
+            stringResource(R.string.shell_diet_note, profile.summaryText()),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             maxLines = 1,
@@ -456,13 +490,19 @@ private fun TodayCard(
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "What's for ${HomeDashboard.slotForHour(hour).label.lowercase()}?",
+                    stringResource(
+                        when (HomeDashboard.slotForHour(hour)) {
+                            MealSlot.BREAKFAST -> R.string.shell_whats_for_breakfast
+                            MealSlot.LUNCH -> R.string.shell_whats_for_lunch
+                            MealSlot.DINNER -> R.string.shell_whats_for_dinner
+                        }
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    "Plan your week and get a shopping list in one tap.",
+                    stringResource(R.string.shell_plan_week_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
@@ -477,7 +517,7 @@ private fun TodayCard(
             ) {
                 Icon(
                     painterResource(R.drawable.ic_meal_calendar),
-                    contentDescription = "Plan meals",
+                    contentDescription = stringResource(R.string.shell_plan_meals),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(24.dp)
                 )
@@ -506,11 +546,17 @@ private fun TodayCard(
                 .fillMaxSize()
                 .background(Brush.verticalGradient(0.2f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f)))
         )
+        val slotName = stringResource(
+            when (MealSlot.fromName(next.slot)) {
+                MealSlot.BREAKFAST -> R.string.shell_slot_breakfast
+                MealSlot.LUNCH -> R.string.shell_slot_lunch
+                MealSlot.DINNER -> R.string.shell_slot_dinner
+            }
+        )
+        val todayLabel = stringResource(R.string.shell_today_slot, slotName.uppercase())
+        val moreLabel = if (plannedCount > 1) stringResource(R.string.shell_more_planned, plannedCount - 1) else null
         Text(
-            text = buildString {
-                append("TODAY · ").append(MealSlot.fromName(next.slot).label.uppercase())
-                if (plannedCount > 1) append("  +${plannedCount - 1} more")
-            },
+            text = if (moreLabel != null) "$todayLabel  $moreLabel" else todayLabel,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = Color.White,
@@ -540,7 +586,7 @@ private fun TodayCard(
             Button(onClick = { onCook(next) }, shape = CircleShape) {
                 Icon(painterResource(R.drawable.cook_filled), contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Cook", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.shell_cook), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -605,12 +651,12 @@ private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit
             Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (empty) "Fill your pantry in seconds" else "Add more to your pantry",
+                    stringResource(if (empty) R.string.shell_fill_pantry_fast else R.string.shell_add_more_pantry),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "Snap your fridge or a receipt and we'll suggest what to cook.",
+                    stringResource(R.string.shell_scan_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -620,12 +666,12 @@ private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit
             FilledTonalButton(onClick = onFridge, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Fridge")
+                Text(stringResource(R.string.shell_fridge))
             }
             FilledTonalButton(onClick = onReceipt, modifier = Modifier.weight(1f)) {
                 Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Receipt")
+                Text(stringResource(R.string.shell_receipt))
             }
         }
     }

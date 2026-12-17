@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import androidx.compose.foundation.background
@@ -79,12 +82,9 @@ fun CookJournalScreen(navController: NavController) {
     Scaffold(
         topBar = {
             ScreenHeader(
-                title = "Cooking journal",
-                subtitle = when (stats.totalCooked) {
-                    0 -> "Every dish you cook, remembered"
-                    1 -> "1 meal cooked"
-                    else -> "${stats.totalCooked} meals cooked"
-                },
+                title = stringResource(R.string.kitchen_journal_title),
+                subtitle = if (stats.totalCooked == 0) stringResource(R.string.kitchen_journal_subtitle_empty)
+                else pluralStringResource(R.plurals.kitchen_journal_meals_cooked, stats.totalCooked, stats.totalCooked),
                 onBack = { navController.popBackStack() }
             )
         }
@@ -106,7 +106,7 @@ fun CookJournalScreen(navController: NavController) {
                     Text(
                         text = month?.let {
                             "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
-                        } ?: "Earlier",
+                        } ?: stringResource(R.string.kitchen_journal_earlier),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 12.dp)
@@ -126,15 +126,15 @@ fun CookJournalScreen(navController: NavController) {
     toDelete?.let { log ->
         AlertDialog(
             onDismissRequest = { toDelete = null },
-            title = { Text("Remove this entry?") },
-            text = { Text("${log.mealName} on ${log.cookedOn} will be removed from your journal.") },
+            title = { Text(stringResource(R.string.kitchen_journal_remove_title)) },
+            text = { Text(stringResource(R.string.kitchen_journal_remove_body, log.mealName, log.cookedOn)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.delete(log.id)
                     toDelete = null
-                }) { Text("Remove") }
+                }) { Text(stringResource(R.string.kitchen_remove)) }
             },
-            dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.kitchen_cancel)) } }
         )
     }
 }
@@ -157,16 +157,16 @@ private fun StreakCard(stats: CookingStats) {
             Spacer(Modifier.width(16.dp))
             Column {
                 Text(
-                    text = if (stats.currentStreak == 1) "1-day streak" else "${stats.currentStreak}-day streak",
+                    text = pluralStringResource(R.plurals.kitchen_journal_streak, stats.currentStreak, stats.currentStreak),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
                     text = when {
-                        stats.currentStreak == 0 -> "Cook something today to start a streak"
-                        !stats.cookedToday -> "Cook today to keep it going"
-                        else -> "Best: ${stats.longestStreak} day${if (stats.longestStreak == 1) "" else "s"}"
+                        stats.currentStreak == 0 -> stringResource(R.string.kitchen_journal_streak_start)
+                        !stats.cookedToday -> stringResource(R.string.kitchen_journal_streak_keep)
+                        else -> pluralStringResource(R.plurals.kitchen_journal_streak_best, stats.longestStreak, stats.longestStreak)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
@@ -179,10 +179,10 @@ private fun StreakCard(stats: CookingStats) {
 @Composable
 private fun StatTiles(stats: CookingStats) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile("Meals", stats.totalCooked.toString(), Modifier.weight(1f))
-        StatTile("This week", stats.cookedThisWeek.toString(), Modifier.weight(1f))
-        StatTile("Recipes", stats.distinctRecipes.toString(), Modifier.weight(1f))
-        StatTile("Avg rating", stats.averageRating?.let { "%.1f".format(it) } ?: "–", Modifier.weight(1f))
+        StatTile(stringResource(R.string.kitchen_journal_stat_meals), stats.totalCooked.toString(), Modifier.weight(1f))
+        StatTile(stringResource(R.string.kitchen_plan_this_week), stats.cookedThisWeek.toString(), Modifier.weight(1f))
+        StatTile(stringResource(R.string.kitchen_journal_stat_recipes), stats.distinctRecipes.toString(), Modifier.weight(1f))
+        StatTile(stringResource(R.string.kitchen_journal_stat_avg_rating), stats.averageRating?.let { "%.1f".format(it) } ?: "–", Modifier.weight(1f))
     }
 }
 
@@ -206,13 +206,13 @@ private fun CuisinesCard(stats: CookingStats) {
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) {
         Column(Modifier.padding(16.dp)) {
             Text(
-                "${stats.cuisines.size} cuisine${if (stats.cuisines.size == 1) "" else "s"} explored",
+                pluralStringResource(R.plurals.kitchen_journal_cuisines_explored, stats.cuisines.size, stats.cuisines.size),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
             stats.favourite?.let { (name, times) ->
                 Text(
-                    "Favourite: $name (cooked $times×)",
+                    stringResource(R.string.kitchen_journal_favourite, name, times),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -273,7 +273,7 @@ private fun LogRow(log: CookLog, onClick: () -> Unit, onDelete: () -> Unit) {
             }
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Rounded.Close, contentDescription = "Remove entry", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.kitchen_journal_remove_entry), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -289,10 +289,10 @@ private fun EmptyJournal(modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(96.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
         Spacer(Modifier.height(16.dp))
-        Text("Your journal is empty", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.kitchen_journal_empty_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Tap \"I cooked this\" on a recipe, or finish cook mode, to log a meal and start a streak.",
+            stringResource(R.string.kitchen_journal_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
