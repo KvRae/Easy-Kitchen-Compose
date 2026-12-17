@@ -42,6 +42,7 @@ class RecipeInfoViewModelPantryTest {
     }
     private val infoRepo = mockk<RecipeInfoRepository> {
         coEvery { getInfo(any(), any()) } returns Result.failure(Exception("offline"))
+        coEvery { getCached(any()) } returns null
     }
     private val dietRepo = mockk<DietProfileRepository> {
         every { profile } returns MutableStateFlow(DietProfile())

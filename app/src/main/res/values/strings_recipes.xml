@@ -150,4 +150,26 @@
     <string name="recipes_share_footer">Shared from Easy Kitchen</string>
     <string name="recipes_share_more">+ %1$d more</string>
     <string name="recipes_share_tagline">Cook it tonight</string>
+    <!-- Details restyle -->
+    <string name="recipes_stat_hands_on">Hands-on</string>
+    <string name="recipes_stat_kcal_serving">kcal / serving</string>
+    <string name="recipes_time_note_resting">%1$s in total, incl. marinating or resting</string>
+    <string name="recipes_time_note_waiting">Mostly waiting time</string>
+    <string name="recipes_cooked_short">Cooked</string>
+    <string name="recipes_method">Method</string>
+    <string name="recipes_fewer_servings">Fewer servings</string>
+    <string name="recipes_more_servings">More servings</string>
+    <string name="recipes_all_done">All done. Enjoy your meal!</string>
+    <string name="recipes_up_next">UP NEXT</string>
+    <plurals name="recipes_servings_count">
+        <item quantity="one">%1$d serving</item>
+        <item quantity="other">%1$d servings</item>
+    </plurals>
+    <plurals name="recipes_none_in_pantry">
+        <item quantity="one">%1$d ingredient · none in your pantry yet</item>
+        <item quantity="other">%1$d ingredients · none in your pantry yet</item>
+    </plurals>
+    <string name="recipes_estimate_title">Time, level &amp; calories</string>
+    <string name="recipes_estimate_subtitle">Estimate this recipe with AI</string>
+    <string name="recipes_estimate_action">Estimate</string>
 </resources>

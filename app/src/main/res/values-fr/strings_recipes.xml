@@ -158,4 +158,28 @@
     <string name="recipes_share_footer">Partagé depuis Easy Kitchen</string>
     <string name="recipes_share_more">+ %1$d de plus</string>
     <string name="recipes_share_tagline">À cuisiner ce soir</string>
+    <!-- Details restyle -->
+    <string name="recipes_stat_hands_on">En cuisine</string>
+    <string name="recipes_stat_kcal_serving">kcal / portion</string>
+    <string name="recipes_time_note_resting">%1$s au total, marinade ou repos compris</string>
+    <string name="recipes_time_note_waiting">Surtout du temps d\'attente</string>
+    <string name="recipes_cooked_short">Cuisiné</string>
+    <string name="recipes_method">Préparation</string>
+    <string name="recipes_fewer_servings">Moins de portions</string>
+    <string name="recipes_more_servings">Plus de portions</string>
+    <string name="recipes_all_done">C\'est prêt. Bon appétit !</string>
+    <string name="recipes_up_next">ENSUITE</string>
+    <plurals name="recipes_servings_count">
+        <item quantity="one">%1$d portion</item>
+        <item quantity="many">%1$d portions</item>
+        <item quantity="other">%1$d portions</item>
+    </plurals>
+    <plurals name="recipes_none_in_pantry">
+        <item quantity="one">%1$d ingrédient · rien dans votre garde-manger</item>
+        <item quantity="many">%1$d ingrédients · rien dans votre garde-manger</item>
+        <item quantity="other">%1$d ingrédients · rien dans votre garde-manger</item>
+    </plurals>
+    <string name="recipes_estimate_title">Temps, difficulté et calories</string>
+    <string name="recipes_estimate_subtitle">Estimer cette recette avec l\'IA</string>
+    <string name="recipes_estimate_action">Estimer</string>
 </resources>
