@@ -15,11 +15,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AddShoppingCart
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.style.TextOverflow
+import com.kvrae.easykitchen.domain.model.MealMatch
+import com.kvrae.easykitchen.domain.model.PantryMatchResult
+import com.kvrae.easykitchen.domain.usecases.MatchMealsToPantryUseCase
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -51,6 +63,10 @@ fun FilteredMealsScreen(
     modifier: Modifier = Modifier
 ) {
     val viewModel = koinViewModel<FilteredMealsViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) {
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+    }
     val filteredMealsState by viewModel.filteredMealsState.collectAsState()
     val exactMatches by viewModel.exactMatches.collectAsState()
     val partialMatches by viewModel.partialMatches.collectAsState()
@@ -72,6 +88,7 @@ fun FilteredMealsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .systemBarsPadding(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -119,6 +136,15 @@ fun FilteredMealsScreen(
                         message = (filteredMealsState as FilteredMealsState.Error).message
                     )
                 }
+            }
+
+            is FilteredMealsState.PantryMatches -> {
+                PantryMatchesContent(
+                    modifier = Modifier.padding(paddingValues),
+                    result = (filteredMealsState as FilteredMealsState.PantryMatches).result,
+                    onMealClick = { mealId -> navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/$mealId") },
+                    onAddMissing = viewModel::addMissingToShoppingList,
+                )
             }
 
             is FilteredMealsState.Success -> {
@@ -251,6 +277,112 @@ fun FilteredMealsContent(
                     )
                 }
             }
+        }
+    }
+}
+
+private data class MatchSection(
+    val key: String,
+    val title: String,
+    val subtitle: String,
+    val matches: List<MealMatch>,
+)
+
+@Composable
+private fun PantryMatchesContent(
+    result: PantryMatchResult,
+    onMealClick: (String) -> Unit,
+    onAddMissing: (MealMatch) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val mealsViewModel = koinViewModel<MealsViewModel>()
+    val savedMealIds by mealsViewModel.savedMealIds.collectAsState()
+    val sections = listOf(
+        MatchSection("ready", "Ready to cook", "You have everything you need", result.readyToCook),
+        MatchSection(
+            "almost",
+            "Almost there",
+            "Missing just 1–${MatchMealsToPantryUseCase.ALMOST_THERE_MAX} ingredients",
+            result.almostThere
+        ),
+        MatchSection("more", "More ideas", "Uses some of your ingredients", result.moreIdeas),
+    ).filter { it.matches.isNotEmpty() }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface),
+        contentPadding = PaddingValues(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        sections.forEach { section ->
+            item(key = "header_${section.key}") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Text(
+                        text = section.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "${section.subtitle} (${section.matches.size})",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            items(
+                count = section.matches.size,
+                key = { index -> "${section.key}_${section.matches[index].meal.idResponse ?: index}" }
+            ) { index ->
+                val match = section.matches[index]
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
+                ) {
+                    MealImageCoveredCard(
+                        meal = match.meal.asMealDetail(),
+                        onMealClick = { onMealClick(match.meal.idResponse ?: "") },
+                        onFavoriteClick = { mealsViewModel.toggleFavorite(match.meal) },
+                        isFavorite = savedMealIds.contains(match.meal.idResponse)
+                    )
+                    if (match.missing.isNotEmpty()) {
+                        MissingIngredientsRow(match = match, onAddMissing = { onAddMissing(match) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MissingIngredientsRow(match: MealMatch, onAddMissing: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))
+            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "Missing: " + match.missing.joinToString(", "),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onAddMissing) {
+            Icon(Icons.Rounded.AddShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text("Add to list")
         }
     }
 }

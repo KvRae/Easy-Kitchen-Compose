@@ -4,12 +4,27 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.data.remote.dto.IngredientResponse
+import com.kvrae.easykitchen.data.local.entity.PantryItem
+import com.kvrae.easykitchen.domain.usecases.AddToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ClearPantryUseCase
 import com.kvrae.easykitchen.domain.usecases.GetIngredientsUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.usecases.RemoveFromPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.SetPantryExpiryUseCase
+import com.kvrae.easykitchen.domain.util.IngredientMatcher
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class IngredientViewModel(private val getIngredientsUseCase: GetIngredientsUseCase) : ViewModel() {
+class IngredientViewModel(
+    private val getIngredientsUseCase: GetIngredientsUseCase,
+    observePantry: ObservePantryUseCase,
+    private val addToPantry: AddToPantryUseCase,
+    private val removeFromPantry: RemoveFromPantryUseCase,
+    private val clearPantry: ClearPantryUseCase,
+    private val setPantryExpiry: SetPantryExpiryUseCase,
+) : ViewModel() {
     private val _ingredientsState = MutableStateFlow<IngredientState>(IngredientState.Loading)
     val ingredientsState: StateFlow<IngredientState> = _ingredientsState
 
@@ -20,18 +35,28 @@ class IngredientViewModel(private val getIngredientsUseCase: GetIngredientsUseCa
         MutableStateFlow<IngredientState>(IngredientState.Loading)
     val filteredIngredientsState: StateFlow<IngredientState> = _filteredIngredientsState
 
-    private val ingredientsBasket = mutableStateListOf<IngredientResponse>()
+    /** Pantry keys, as snapshot state so ingredient cards recompose when they change. */
+    private val pantryKeys = mutableStateListOf<String>()
 
     private val _basketCount = MutableStateFlow(0)
     val basketCount: StateFlow<Int> = _basketCount
 
-    private val _basketItems = MutableStateFlow<List<IngredientResponse>>(emptyList())
-    val basketItems: StateFlow<List<IngredientResponse>> = _basketItems
+    /** The user's pantry (persisted). Kept under the "basket" name used across the screens. */
+    private val _basketItems = MutableStateFlow<List<PantryItem>>(emptyList())
+    val basketItems: StateFlow<List<PantryItem>> = _basketItems
 
     private var isDataLoaded = false
 
     init {
         getIngredients()
+        viewModelScope.launch {
+            observePantry().collect { items ->
+                _basketItems.value = items
+                _basketCount.value = items.size
+                pantryKeys.clear()
+                pantryKeys.addAll(items.map { it.key })
+            }
+        }
     }
 
     fun getIngredients() {
@@ -138,26 +163,35 @@ class IngredientViewModel(private val getIngredientsUseCase: GetIngredientsUseCa
 
 
     fun updateIngredientInBasket(ingredient: IngredientResponse) {
-        if (ingredientsBasket.any { it.idResponse == ingredient.idResponse }) {
-            ingredientsBasket.removeAll { it.idResponse == ingredient.idResponse }
-        } else {
-            ingredientsBasket.add(ingredient)
+        val name = ingredient.strIngredient ?: return
+        val key = IngredientMatcher.normalize(name)
+        viewModelScope.launch {
+            if (key in pantryKeys) {
+                removeFromPantry(key)
+            } else {
+                addToPantry(name, ingredient.idResponse, ingredient.strDescription)
+            }
         }
-        _basketCount.value = ingredientsBasket.size
-        _basketItems.value = ingredientsBasket.toList()
+    }
+
+    fun removeFromBasket(key: String) {
+        viewModelScope.launch { removeFromPantry(key) }
+    }
+
+    fun clearBasket() {
+        viewModelScope.launch { clearPantry() }
+    }
+
+    fun setExpiry(key: String, date: LocalDate?) {
+        viewModelScope.launch { setPantryExpiry(key, date) }
     }
 
     fun isIngredientInBasket(ingredient: IngredientResponse): Boolean {
-        return ingredientsBasket.any { it.idResponse == ingredient.idResponse }
+        val name = ingredient.strIngredient ?: return false
+        return IngredientMatcher.normalize(name) in pantryKeys
     }
 
-    fun getSelectedIngredientNames(): List<String> {
-        return ingredientsBasket.mapNotNull { it.strIngredient }
-    }
-
-    fun getBasketIngredients(): List<IngredientResponse> {
-        return ingredientsBasket.toList()
-    }
+    fun getSelectedIngredientNames(): List<String> = _basketItems.value.map { it.name }
 }
 
 sealed class IngredientState {

@@ -13,6 +13,10 @@ import com.kvrae.easykitchen.domain.usecases.BuildShoppingListUseCase
 import com.kvrae.easykitchen.domain.usecases.ClearShoppingChecksUseCase
 import com.kvrae.easykitchen.domain.usecases.ClearWeekPlanUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
+import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveShoppingExtrasUseCase
+import com.kvrae.easykitchen.domain.usecases.RemoveShoppingExtraUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveMealPlanUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveShoppingCheckedUseCase
 import com.kvrae.easykitchen.domain.usecases.RemovePlannedMealUseCase
@@ -59,6 +63,10 @@ class MealPlannerViewModel(
     private val buildShoppingList: BuildShoppingListUseCase,
     private val getMeals: GetMealsUseCase,
     dateProvider: DateProvider,
+    observeShoppingExtras: ObserveShoppingExtrasUseCase,
+    observePantry: ObservePantryUseCase,
+    private val removeShoppingExtra: RemoveShoppingExtraUseCase,
+    private val moveBoughtToPantry: MoveBoughtToPantryUseCase,
 ) : ViewModel() {
 
     val today: LocalDate = LocalDate.parse(dateProvider.todayKey())
@@ -88,8 +96,13 @@ class MealPlannerViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val shoppingList: StateFlow<List<ShoppingListItem>> =
-        combine(weekMeals, observeShoppingChecked()) { meals, checked ->
-            buildShoppingList(meals, checked)
+        combine(
+            weekMeals,
+            observeShoppingChecked(),
+            observeShoppingExtras(),
+            observePantry(),
+        ) { meals, checked, extras, pantry ->
+            buildShoppingList(meals, checked, extras, pantry.map { it.name })
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _pickerState = MutableStateFlow<RecipePickerState>(RecipePickerState.Idle)
@@ -150,6 +163,20 @@ class MealPlannerViewModel(
         viewModelScope.launch { toggleShoppingItem(item.key, !item.isChecked) }
     }
 
+    fun removeExtra(item: ShoppingListItem) {
+        viewModelScope.launch { removeShoppingExtra(item.key) }
+    }
+
+    /** Puts every checked (bought) item into the pantry and clears it from the list. */
+    fun moveCheckedToPantry() {
+        val bought = shoppingList.value.filter { it.isChecked }
+        if (bought.isEmpty()) return
+        viewModelScope.launch {
+            moveBoughtToPantry(bought.map { it.name })
+            _messages.send("Moved ${bought.size} item${if (bought.size == 1) "" else "s"} to your pantry")
+        }
+    }
+
     fun clearChecks() {
         viewModelScope.launch { clearShoppingChecks() }
     }
@@ -165,7 +192,7 @@ fun DayOfWeek.displayName(): String =
 /** Plain-text version of the list, for sharing to notes / messaging apps. */
 fun List<ShoppingListItem>.toShareText(weekStart: LocalDate): String = buildString {
     appendLine("🛒 Shopping list – week of $weekStart")
-    this@toShareText.filter { !it.isChecked }.forEach { item ->
+    this@toShareText.filter { !it.isChecked && !it.inPantry }.forEach { item ->
         append("• ").append(item.name)
         if (item.measures.isNotEmpty()) append(" (").append(item.measures.joinToString(", ")).append(")")
         appendLine()

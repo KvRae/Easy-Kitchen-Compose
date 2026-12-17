@@ -17,4 +17,8 @@ data class ShoppingListItem(
     val measures: List<String>,
     val mealNames: List<String>,
     val isChecked: Boolean,
+    /** Already covered by something in the pantry. */
+    val inPantry: Boolean = false,
+    /** Added by hand (not only from the meal plan), so it can be removed from the list. */
+    val isExtra: Boolean = false,
 )

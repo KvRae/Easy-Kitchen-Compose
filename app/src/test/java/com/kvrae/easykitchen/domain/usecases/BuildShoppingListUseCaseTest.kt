@@ -69,3 +69,41 @@ class BuildShoppingListUseCaseTest {
         assertEquals(listOf("Pasta"), result.single().mealNames)
     }
 }
+
+class BuildShoppingListWithPantryTest {
+    private val useCase = BuildShoppingListUseCase()
+
+    @Test
+    fun `hand-added items merge with plan items and keep their recipe`() {
+        val planned = PlannedMeal(
+            date = "2026-12-14", slot = "DINNER", mealId = "1", name = "Curry",
+            ingredients = listOf("Garlic"), measures = listOf("2 cloves")
+        )
+        val result = useCase(
+            plannedMeals = listOf(planned),
+            checkedKeys = emptySet(),
+            extras = listOf(
+                com.kvrae.easykitchen.data.local.entity.ShoppingExtra("garlic", "garlic", "Pasta"),
+                com.kvrae.easykitchen.data.local.entity.ShoppingExtra("lemon", "Lemon", "Pasta"),
+            ),
+        )
+
+        val garlic = result.single { it.key == "garlic" }
+        assertEquals(listOf("Curry", "Pasta"), garlic.mealNames)
+        assertTrue(garlic.isExtra)
+        assertTrue(result.single { it.key == "lemon" }.isExtra)
+    }
+
+    @Test
+    fun `items covered by the pantry are flagged and sorted after items to buy`() {
+        val planned = PlannedMeal(
+            date = "2026-12-14", slot = "DINNER", mealId = "1", name = "Stir fry",
+            ingredients = listOf("Chicken Breast", "Soy Sauce")
+        )
+        val result = useCase(listOf(planned), emptySet(), pantryNames = listOf("Chicken"))
+
+        assertEquals(listOf("soy sauce", "chicken breast"), result.map { it.key })
+        assertTrue(result.last().inPantry)
+        assertFalse(result.first().inPantry)
+    }
+}

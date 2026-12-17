@@ -13,7 +13,14 @@ import com.kvrae.easykitchen.domain.usecases.ObserveShoppingCheckedUseCase
 import com.kvrae.easykitchen.domain.usecases.RemovePlannedMealUseCase
 import com.kvrae.easykitchen.domain.usecases.ToggleShoppingItemUseCase
 import com.kvrae.easykitchen.domain.util.DateProvider
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
+import com.kvrae.easykitchen.data.repository.PantryRepository
+import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveShoppingExtrasUseCase
+import com.kvrae.easykitchen.domain.usecases.RemoveShoppingExtraUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -73,6 +80,10 @@ class MealPlannerViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private lateinit var repo: FakeRepository
+    private val pantryRepo = mockk<PantryRepository>(relaxed = true) {
+        every { observePantry() } returns flowOf(emptyList())
+        every { observeShoppingExtras() } returns flowOf(emptyList())
+    }
 
     @Before
     fun setUp() {
@@ -99,6 +110,10 @@ class MealPlannerViewModelTest {
         object : DateProvider {
             override fun todayKey() = today
         },
+        ObserveShoppingExtrasUseCase(pantryRepo),
+        ObservePantryUseCase(pantryRepo),
+        RemoveShoppingExtraUseCase(pantryRepo),
+        MoveBoughtToPantryUseCase(pantryRepo),
     )
 
     private fun planned(date: String, slot: MealSlot, id: String, ingredients: List<String> = emptyList()) =
@@ -174,5 +189,19 @@ class MealPlannerViewModelTest {
         assertEquals(1, repo.meals.value.size)
         assertEquals(2, messages.size)
         assertEquals("Already planned for that meal", messages[1])
+    }
+
+    @Test
+    fun `checked items are moved to the pantry`() = runTest(dispatcher) {
+        repo.meals.value = listOf(planned("2026-12-15", MealSlot.LUNCH, "salad", listOf("Lettuce", "Tomato")))
+        repo.checked.value = setOf("lettuce")
+        val vm = viewModel()
+        backgroundScope.launch { vm.shoppingList.collect {} }
+        vm.shoppingList.first { it.isNotEmpty() }
+
+        vm.moveCheckedToPantry()
+        advanceUntilIdle()
+
+        io.mockk.coVerify { pantryRepo.moveBoughtToPantry(match { items -> items.map { it.key } == listOf("lettuce") }) }
     }
 }

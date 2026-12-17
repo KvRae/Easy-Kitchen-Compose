@@ -66,7 +66,18 @@ import com.kvrae.easykitchen.domain.usecases.ToggleShoppingItemUseCase
 import com.kvrae.easykitchen.domain.usecases.ClearSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.DeleteSavedMealUseCase
 import com.kvrae.easykitchen.domain.usecases.FilterMealsByAreaUseCase
-import com.kvrae.easykitchen.domain.usecases.FilterMealsByIngredientsUseCase
+import com.kvrae.easykitchen.domain.usecases.MatchMealsToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.usecases.AddToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.RemoveFromPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ClearPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.SetPantryExpiryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveShoppingExtrasUseCase
+import com.kvrae.easykitchen.domain.usecases.AddToShoppingListUseCase
+import com.kvrae.easykitchen.domain.usecases.RemoveShoppingExtraUseCase
+import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
+import com.kvrae.easykitchen.data.repository.PantryRepository
+import com.kvrae.easykitchen.data.repository.PantryRepositoryImpl
 import com.kvrae.easykitchen.domain.usecases.ForgetPasswordUseCase
 import com.kvrae.easykitchen.domain.usecases.GeminiChatUseCase
 import com.kvrae.easykitchen.domain.usecases.GetCategoryUseCase
@@ -174,6 +185,7 @@ val dataModule = module {
     single { SavedMealRepository(get()) }
 
     single<MealPlanRepository> { MealPlanRepositoryImpl(get()) }
+    single<PantryRepository> { PantryRepositoryImpl(get(), get(), get()) }
 
     single<AuthRepository> { AuthRepositoryImpl(get()) }
 
@@ -215,7 +227,16 @@ val domainModule = module {
     factory { GetMealsUseCase(get()) }
     factory { GetUserLocationUseCase(get()) }
     factory { FilterMealsByAreaUseCase() }
-    factory { FilterMealsByIngredientsUseCase() }
+    factory { MatchMealsToPantryUseCase() }
+    factory { ObservePantryUseCase(get()) }
+    factory { AddToPantryUseCase(get()) }
+    factory { RemoveFromPantryUseCase(get()) }
+    factory { ClearPantryUseCase(get()) }
+    factory { SetPantryExpiryUseCase(get()) }
+    factory { ObserveShoppingExtrasUseCase(get()) }
+    factory { AddToShoppingListUseCase(get()) }
+    factory { RemoveShoppingExtraUseCase(get()) }
+    factory { MoveBoughtToPantryUseCase(get()) }
     factory { BuildGoogleCredentialRequestUseCase() }
     factory { HandleGoogleCredentialResultUseCase(get()) }
     factory { GeminiChatUseCase(get()) }
@@ -243,8 +264,8 @@ val presentationModule = module {
     viewModel { SplashViewModel(get<PingServerUseCase>(), get<UserPreferencesRepository>()) }
     viewModel { OnboardingViewModel(get<UserPreferencesRepository>()) }
     viewModel { MealsViewModel(get(), get(), get(), get()) }
-    single { IngredientViewModel(get()) }
-    viewModel { FilteredMealsViewModel(get(), get()) }
+    single { IngredientViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { FilteredMealsViewModel(get(), get(), get()) }
     viewModel { LoginViewModel(
         get<LoginUseCase>(),
         get<UserPreferencesManager>()
@@ -274,7 +295,12 @@ val presentationModule = module {
         )
     }
     viewModel { SavedMealsViewModel(get(), get(), get()) }
-    viewModel { MealPlannerViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel {
+        MealPlannerViewModel(
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get()
+        )
+    }
     viewModel {
         ForgetPasswordViewModel(
             get<ForgetPasswordUseCase>(),
@@ -291,4 +317,5 @@ val databaseModule = module {
     single { get<EasyKitchenDb>().ingredientDao }
     single { get<EasyKitchenDb>().categoryDao }
     single { get<EasyKitchenDb>().mealPlanDao }
+    single { get<EasyKitchenDb>().pantryDao }
 }

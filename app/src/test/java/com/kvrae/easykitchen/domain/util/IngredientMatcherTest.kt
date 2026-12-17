@@ -1,0 +1,34 @@
+package com.kvrae.easykitchen.domain.util
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class IngredientMatcherTest {
+    @Test
+    fun `whole word matches either way`() {
+        assertTrue(IngredientMatcher.matches("Chicken", "Chicken Breast"))
+        assertTrue(IngredientMatcher.matches("chicken breast", "Chicken"))
+        assertTrue(IngredientMatcher.matches("  Olive  Oil ", "olive oil"))
+    }
+
+    @Test
+    fun `partial words do not match`() {
+        assertFalse(IngredientMatcher.matches("Egg", "Eggplant"))
+        assertFalse(IngredientMatcher.matches("Oil", "Boiling water"))
+    }
+
+    @Test
+    fun `simple plurals match`() {
+        assertTrue(IngredientMatcher.matches("Eggs", "Egg"))
+        assertTrue(IngredientMatcher.matches("Tomatoes", "tomato"))
+        assertTrue(IngredientMatcher.matches("Onion", "Red Onions"))
+    }
+
+    @Test
+    fun `staples are recognised`() {
+        assertTrue(IngredientMatcher.isStaple(" Salt "))
+        assertTrue(IngredientMatcher.isStaple("Water"))
+        assertFalse(IngredientMatcher.isStaple("Butter"))
+    }
+}

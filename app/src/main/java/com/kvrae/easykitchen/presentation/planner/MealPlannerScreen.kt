@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
@@ -133,6 +134,9 @@ fun MealPlannerScreen(
                     }
                     if (selectedTab == 1 && shoppingList.isNotEmpty()) {
                         if (shoppingList.any { it.isChecked }) {
+                            IconButton(onClick = viewModel::moveCheckedToPantry) {
+                                Icon(Icons.Rounded.Kitchen, contentDescription = "Move bought items to pantry")
+                            }
                             IconButton(onClick = viewModel::clearChecks) {
                                 Icon(Icons.Rounded.RestartAlt, contentDescription = "Uncheck all")
                             }
@@ -169,7 +173,7 @@ fun MealPlannerScreen(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
                     text = {
-                        val remaining = shoppingList.count { !it.isChecked }
+                        val remaining = shoppingList.count { !it.isChecked && !it.inPantry }
                         Text(if (remaining > 0) "Shopping list ($remaining)" else "Shopping list")
                     }
                 )
@@ -186,7 +190,7 @@ fun MealPlannerScreen(
                     onRemove = { viewModel.removeMeal(it.id) },
                 )
             } else {
-                ShoppingList(items = shoppingList, onToggle = viewModel::toggleItem)
+                ShoppingList(items = shoppingList, onToggle = viewModel::toggleItem, onRemove = viewModel::removeExtra)
             }
         }
     }
@@ -397,11 +401,15 @@ private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: ()
 }
 
 @Composable
-private fun ShoppingList(items: List<ShoppingListItem>, onToggle: (ShoppingListItem) -> Unit) {
+private fun ShoppingList(
+    items: List<ShoppingListItem>,
+    onToggle: (ShoppingListItem) -> Unit,
+    onRemove: (ShoppingListItem) -> Unit,
+) {
     if (items.isEmpty()) {
         EmptyMessage(
             title = "Nothing to buy yet",
-            body = "Plan some meals for this week and their ingredients will show up here."
+            body = "Plan some meals for this week, or add missing ingredients from Pantry Match, and they will show up here."
         )
         return
     }
@@ -421,16 +429,23 @@ private fun ShoppingList(items: List<ShoppingListItem>, onToggle: (ShoppingListI
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
-                        color = if (item.isChecked) MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (item.isChecked || item.inPantry) MaterialTheme.colorScheme.onSurfaceVariant
                         else MaterialTheme.colorScheme.onSurface
                     )
-                    Text(
-                        text = "For " + item.mealNames.joinToString(", "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    val subtitle = listOfNotNull(
+                        "Already in your pantry".takeIf { item.inPantry },
+                        item.mealNames.takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "For ")
+                    ).joinToString(" · ")
+                    if (subtitle.isNotEmpty()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (item.inPantry) MaterialTheme.colorScheme.tertiary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
                 if (item.measures.isNotEmpty()) {
                     Text(
@@ -444,6 +459,16 @@ private fun ShoppingList(items: List<ShoppingListItem>, onToggle: (ShoppingListI
                             .padding(start = 8.dp)
                             .width(110.dp)
                     )
+                }
+                if (item.isExtra) {
+                    IconButton(onClick = { onRemove(item) }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = "Remove ${item.name} from list",
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
