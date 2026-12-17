@@ -227,4 +227,20 @@
         <item quantity="one">%1$d cuisine explored</item>
         <item quantity="other">%1$d cuisines explored</item>
     </plurals>
+    <!-- Ask the chef in cook mode -->
+    <string name="kitchen_cook_chef_button">Ask the chef</string>
+    <string name="kitchen_cook_chef_title">Ask the chef</string>
+    <string name="kitchen_cook_chef_subtitle">About step %1$d · %2$s</string>
+    <string name="kitchen_cook_chef_intro">Stuck or unsure? The chef knows this recipe and the step you\'re on.</string>
+    <string name="kitchen_cook_chef_placeholder">Ask about this step…</string>
+    <string name="kitchen_cook_chef_thinking">The chef is thinking…</string>
+    <string name="kitchen_cook_chef_send">Send</string>
+    <string name="kitchen_cook_chef_q_swap">What can I use instead?</string>
+    <string name="kitchen_cook_chef_q_done">How do I know it\'s done?</string>
+    <string name="kitchen_cook_chef_q_fix">Something went wrong, help</string>
+    <string name="kitchen_cook_chef_q_ahead">Can I prepare this ahead?</string>
+    <plurals name="kitchen_cook_chef_left">
+        <item quantity="one">%1$d question left today</item>
+        <item quantity="other">%1$d questions left today</item>
+    </plurals>
 </resources>

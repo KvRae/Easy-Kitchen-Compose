@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.ui.res.stringResource
 import com.kvrae.easykitchen.R
 import android.content.Context
@@ -103,6 +107,10 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     var showIngredients by rememberSaveable { mutableStateOf(false) }
     var confirmExit by remember { mutableStateOf(false) }
     var showLogCooked by remember { mutableStateOf(false) }
+    var showChef by rememberSaveable { mutableStateOf(false) }
+    val chefViewModel = koinViewModel<CookChefViewModel>()
+    val chefExchanges by chefViewModel.exchanges.collectAsState()
+    val chefLimit by chefViewModel.limit.collectAsState()
     val journalViewModel = koinViewModel<com.kvrae.easykitchen.presentation.journal.CookJournalViewModel>()
     val context = LocalContext.current
 
@@ -241,11 +249,30 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 StepPage(
                     index = page,
                     step = steps[page],
+                    onAskChef = {
+                        chefViewModel.refreshLimit()
+                        showChef = true
+                    },
                     onStartTimer = { detected ->
                         viewModel.startTimer(context.getString(R.string.kitchen_cook_timer_label, page + 1, detected.text), detected.seconds)
                     }
                 )
             }
+        }
+    }
+
+    if (showChef) {
+        ModalBottomSheet(
+            onDismissRequest = { showChef = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            val stepIndex = pagerState.currentPage
+            AskChefSheet(
+                stepNumber = stepIndex + 1,
+                exchanges = chefExchanges,
+                limit = chefLimit,
+                onAsk = { question -> chefViewModel.ask(meal, steps.map { it.text }, stepIndex, question) }
+            )
         }
     }
 
@@ -291,7 +318,12 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StepPage(index: Int, step: CookStep, onStartTimer: (com.kvrae.easykitchen.domain.util.DetectedTimer) -> Unit) {
+private fun StepPage(
+    index: Int,
+    step: CookStep,
+    onAskChef: () -> Unit,
+    onStartTimer: (com.kvrae.easykitchen.domain.util.DetectedTimer) -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -321,6 +353,12 @@ private fun StepPage(index: Int, step: CookStep, onStartTimer: (com.kvrae.easyki
                     )
                 }
             }
+        }
+        Spacer(Modifier.height(28.dp))
+        FilledTonalButton(onClick = onAskChef, shape = CircleShape) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.kitchen_cook_chef_button), fontWeight = FontWeight.SemiBold)
         }
     }
 }

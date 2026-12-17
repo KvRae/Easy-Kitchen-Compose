@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase
+import com.kvrae.easykitchen.domain.model.CHEF_MESSAGES_PER_DAY
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
 import com.kvrae.easykitchen.domain.util.DateProvider
@@ -50,7 +51,7 @@ class ChatViewModel(
     private val _chatState = MutableStateFlow<ChatState>(ChatState.Idle)
     val chatState: StateFlow<ChatState> = _chatState
 
-    private val maxDailyMessages = 5
+    private val maxDailyMessages = CHEF_MESSAGES_PER_DAY
 
     private val _messageLimitStatus = MutableStateFlow<MessageLimitStatus>(
         MessageLimitStatus.Allowed(remaining = maxDailyMessages, maxPerDay = maxDailyMessages)

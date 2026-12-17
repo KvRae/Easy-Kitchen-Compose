@@ -287,4 +287,24 @@
         <item quantity="many">%1$d مطبخًا مُستكشفًا</item>
         <item quantity="other">%1$d مطبخ مُستكشف</item>
     </plurals>
+    <!-- Ask the chef in cook mode -->
+    <string name="kitchen_cook_chef_button">اسأل الطاهي</string>
+    <string name="kitchen_cook_chef_title">اسأل الطاهي</string>
+    <string name="kitchen_cook_chef_subtitle">الخطوة %1$d · %2$s</string>
+    <string name="kitchen_cook_chef_intro">محتار؟ الطاهي يعرف هذه الوصفة والخطوة التي وصلت إليها.</string>
+    <string name="kitchen_cook_chef_placeholder">اسأل عن هذه الخطوة…</string>
+    <string name="kitchen_cook_chef_thinking">الطاهي يفكّر…</string>
+    <string name="kitchen_cook_chef_send">إرسال</string>
+    <string name="kitchen_cook_chef_q_swap">بماذا أستبدل مكوّنًا؟</string>
+    <string name="kitchen_cook_chef_q_done">كيف أعرف أنه نضج؟</string>
+    <string name="kitchen_cook_chef_q_fix">حدث خطأ، ساعدني</string>
+    <string name="kitchen_cook_chef_q_ahead">هل يمكنني تحضيره مسبقًا؟</string>
+    <plurals name="kitchen_cook_chef_left">
+        <item quantity="zero">لم يتبقَّ أي سؤال اليوم</item>
+        <item quantity="one">بقي سؤال واحد اليوم</item>
+        <item quantity="two">بقي سؤالان اليوم</item>
+        <item quantity="few">بقيت %1$d أسئلة اليوم</item>
+        <item quantity="many">بقي %1$d سؤالًا اليوم</item>
+        <item quantity="other">بقي %1$d سؤال اليوم</item>
+    </plurals>
 </resources>
