@@ -9,7 +9,15 @@ import com.kvrae.easykitchen.domain.model.FoodFlag
  */
 object DietAnalyzer {
 
-    private class Rule(val keywords: List<String>, val exceptions: List<String> = emptyList())
+    private class Rule(keywords: List<String>, exceptions: List<String> = emptyList()) {
+        // Tokenized once: matching runs for every ingredient of every recipe in a list.
+        val keywordWords = keywords.map(IngredientMatcher::words)
+        val exceptionWords = exceptions.map(IngredientMatcher::words)
+    }
+
+    /** Ingredient names repeat a lot across recipes ("Onion", "Salt"), so results are remembered. */
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Set<FoodFlag>>()
+    private const val MAX_CACHE = 5_000
 
     private val MEAT_WORDS = listOf(
         "beef", "chicken", "lamb", "mutton", "veal", "turkey", "duck", "goose", "goat", "venison",
@@ -109,10 +117,17 @@ object DietAnalyzer {
     )
 
     /** Flags for one ingredient name. */
-    fun flagsFor(ingredient: String): Set<FoodFlag> = rules.filter { (_, rule) ->
-        rule.keywords.any { IngredientMatcher.containsPhrase(ingredient, it) } &&
-            rule.exceptions.none { IngredientMatcher.containsPhrase(ingredient, it) }
-    }.keys
+    fun flagsFor(ingredient: String): Set<FoodFlag> {
+        val key = IngredientMatcher.normalize(ingredient)
+        cache[key]?.let { return it }
+        val words = IngredientMatcher.words(ingredient)
+        val flags = rules.filter { (_, rule) ->
+            rule.keywordWords.any { IngredientMatcher.containsWords(words, it) } &&
+                rule.exceptionWords.none { IngredientMatcher.containsWords(words, it) }
+        }.keys
+        if (cache.size < MAX_CACHE) cache[key] = flags
+        return flags
+    }
 
     /** All flags for a recipe, with the ingredients behind each. */
     fun analyze(ingredients: List<String>): Map<FoodFlag, List<String>> {

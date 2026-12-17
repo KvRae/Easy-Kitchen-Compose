@@ -256,6 +256,7 @@ val domainModule = module {
     factory { ObserveDietProfileUseCase(get()) }
     factory { SaveDietProfileUseCase(get()) }
     factory { CheckMealDietUseCase() }
+    factory { com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase() }
     factory { com.kvrae.easykitchen.domain.usecases.ObserveCookLogUseCase(get()) }
     factory { com.kvrae.easykitchen.domain.usecases.LogCookedMealUseCase(get()) }
     factory { com.kvrae.easykitchen.domain.usecases.DeleteCookLogUseCase(get()) }
@@ -334,7 +335,11 @@ val presentationModule = module {
         ChatViewModel(
             get<GeminiChatUseCase>(),
             get<TryConsumeMessageUseCase>(),
-            get<GetMessageLimitStatusUseCase>()
+            get<GetMessageLimitStatusUseCase>(),
+            get<ObserveDietProfileUseCase>(),
+            get<ObservePantryUseCase>(),
+            get<com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase>(),
+            get<DateProvider>(),
         )
     }
     viewModel { SavedMealsViewModel(get(), get(), get()) }
@@ -350,7 +355,7 @@ val presentationModule = module {
     viewModel {
         com.kvrae.easykitchen.presentation.journal.CookJournalViewModel(get(), get(), get(), get(), get(), get())
     }
-    viewModel { RecipeInfoViewModel(get(), get(), get()) }
+    viewModel { RecipeInfoViewModel(get(), get(), get(), get(), get()) }
     viewModel {
         ForgetPasswordViewModel(
             get<ForgetPasswordUseCase>(),
