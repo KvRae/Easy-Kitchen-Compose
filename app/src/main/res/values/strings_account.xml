@@ -76,15 +76,6 @@
     <string name="account_onboarding_get_started">Get started</string>
     <string name="account_onboarding_skip">Skip</string>
     <string name="account_onboarding_next">Next</string>
-    <string name="account_onboarding_1_title">Welcome to Easy Kitchen</string>
-    <string name="account_onboarding_1_subtitle">Your personal culinary companion</string>
-    <string name="account_onboarding_1_description">Discover delicious recipes and unleash your culinary creativity with our comprehensive meal collection</string>
-    <string name="account_onboarding_2_title">Smart cooking guide</string>
-    <string name="account_onboarding_2_subtitle">An AI chef at your service</string>
-    <string name="account_onboarding_2_description">Let our AI chef guide you step by step through every recipe with detailed instructions and helpful tips</string>
-    <string name="account_onboarding_3_title">Cook with what you have</string>
-    <string name="account_onboarding_3_subtitle">Smart ingredient discovery</string>
-    <string name="account_onboarding_3_description">Select ingredients from your pantry and discover amazing recipes you can cook right now</string>
     <string name="account_settings_title">Settings</string>
     <string name="account_settings_appearance">Appearance</string>
     <string name="account_settings_theme_auto">Auto</string>
@@ -132,4 +123,27 @@
         <item quantity="one">You\'ve reached your daily limit of %1$d message. Try again tomorrow.</item>
         <item quantity="other">You\'ve reached your daily limit of %1$d messages. Try again tomorrow.</item>
     </plurals>
+    <!-- Onboarding tour -->
+    <string name="account_onb_pantry_title">Cook with what you have</string>
+    <string name="account_onb_pantry_body">Keep track of your pantry, scan your fridge and find recipes you can make tonight.</string>
+    <string name="account_onb_plan_title">Plan the week in minutes</string>
+    <string name="account_onb_plan_body">Put recipes on your week, and the shopping list fills itself with what is missing.</string>
+    <string name="account_onb_chef_title">A chef in your pocket</string>
+    <string name="account_onb_chef_body">Ask the AI chef anything, and see recipes that fit your diet, with time and calorie estimates.</string>
+    <string name="account_onb_cook_title">Cook step by step</string>
+    <string name="account_onb_cook_body">A hands-free cook mode with timers, and a journal of everything you have cooked.</string>
+    <string name="account_onb_setup_title">Make it yours</string>
+    <string name="account_onb_setup_body">Pick your language and look. You can change both later in Settings.</string>
+    <string name="account_onb_chip_fridge_scan">Fridge scan</string>
+    <string name="account_onb_chip_use_soon">Use soon</string>
+    <string name="account_onb_chip_tonight">Ideas for tonight</string>
+    <string name="account_onb_chip_week">Weekly plan</string>
+    <string name="account_onb_chip_shopping">Shopping list</string>
+    <string name="account_onb_chip_receipt">Receipt scan</string>
+    <string name="account_onb_chip_ask">Ask the chef</string>
+    <string name="account_onb_chip_diet">Diet profile</string>
+    <string name="account_onb_chip_calories">Calories</string>
+    <string name="account_onb_chip_cook_mode">Cook mode</string>
+    <string name="account_onb_chip_timers">Timers</string>
+    <string name="account_onb_chip_journal">Journal</string>
 </resources>
