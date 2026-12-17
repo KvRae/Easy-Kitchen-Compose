@@ -56,6 +56,17 @@ fun MealsScreen(
             onFilterClick = { showFilterSheet = true },
             hasActiveFilters = mealsViewModel.hasActiveFilters()
         )
+        val dietProfile by mealsViewModel.dietProfile.collectAsState()
+        val dietFilterEnabled by mealsViewModel.dietFilterEnabled.collectAsState()
+        val hiddenByDiet by mealsViewModel.hiddenByDiet.collectAsState()
+        if (dietProfile.isActive) {
+            com.kvrae.easykitchen.presentation.diet.DietFilterBanner(
+                summary = dietProfile.summary(),
+                enabled = dietFilterEnabled,
+                hiddenCount = hiddenByDiet,
+                onToggle = mealsViewModel::setDietFilterEnabled,
+            )
+        }
     PullToRefreshBox(
         isRefreshing = isRefreshing,
         state = refreshingState,

@@ -77,6 +77,18 @@ import com.kvrae.easykitchen.domain.usecases.AddToShoppingListUseCase
 import com.kvrae.easykitchen.domain.usecases.RemoveShoppingExtraUseCase
 import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
 import com.kvrae.easykitchen.data.repository.PantryRepository
+import com.kvrae.easykitchen.data.repository.DietProfileRepository
+import com.kvrae.easykitchen.data.repository.DietProfileRepositoryImpl
+import com.kvrae.easykitchen.data.repository.RecipeInfoRepository
+import com.kvrae.easykitchen.data.repository.RecipeInfoRepositoryImpl
+import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRemoteDataSource
+import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRemoteDataSourceImpl
+import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
+import com.kvrae.easykitchen.domain.usecases.GetRecipeInfoUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.SaveDietProfileUseCase
+import com.kvrae.easykitchen.presentation.diet.DietProfileViewModel
+import com.kvrae.easykitchen.presentation.meal_detail.RecipeInfoViewModel
 import com.kvrae.easykitchen.data.repository.PantryRepositoryImpl
 import com.kvrae.easykitchen.domain.usecases.ForgetPasswordUseCase
 import com.kvrae.easykitchen.domain.usecases.GeminiChatUseCase
@@ -186,6 +198,9 @@ val dataModule = module {
 
     single<MealPlanRepository> { MealPlanRepositoryImpl(get()) }
     single<PantryRepository> { PantryRepositoryImpl(get(), get(), get()) }
+    single<RecipeInfoRemoteDataSource> { RecipeInfoRemoteDataSourceImpl() }
+    single<RecipeInfoRepository> { RecipeInfoRepositoryImpl(get(), get()) }
+    single<DietProfileRepository> { DietProfileRepositoryImpl(get()) }
 
     single<AuthRepository> { AuthRepositoryImpl(get()) }
 
@@ -228,6 +243,10 @@ val domainModule = module {
     factory { GetUserLocationUseCase(get()) }
     factory { FilterMealsByAreaUseCase() }
     factory { MatchMealsToPantryUseCase() }
+    factory { GetRecipeInfoUseCase(get()) }
+    factory { ObserveDietProfileUseCase(get()) }
+    factory { SaveDietProfileUseCase(get()) }
+    factory { CheckMealDietUseCase() }
     factory { ObservePantryUseCase(get()) }
     factory { AddToPantryUseCase(get()) }
     factory { RemoveFromPantryUseCase(get()) }
@@ -263,9 +282,9 @@ val domainModule = module {
 val presentationModule = module {
     viewModel { SplashViewModel(get<PingServerUseCase>(), get<UserPreferencesRepository>()) }
     viewModel { OnboardingViewModel(get<UserPreferencesRepository>()) }
-    viewModel { MealsViewModel(get(), get(), get(), get()) }
+    viewModel { MealsViewModel(get(), get(), get(), get(), get(), get()) }
     single { IngredientViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { FilteredMealsViewModel(get(), get(), get()) }
+    viewModel { FilteredMealsViewModel(get(), get(), get(), get(), get()) }
     viewModel { LoginViewModel(
         get<LoginUseCase>(),
         get<UserPreferencesManager>()
@@ -298,9 +317,11 @@ val presentationModule = module {
     viewModel {
         MealPlannerViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
-            get(), get(), get(), get()
+            get(), get(), get(), get(), get(), get()
         )
     }
+    viewModel { DietProfileViewModel(get(), get()) }
+    viewModel { RecipeInfoViewModel(get(), get(), get()) }
     viewModel {
         ForgetPasswordViewModel(
             get<ForgetPasswordUseCase>(),
@@ -318,4 +339,5 @@ val databaseModule = module {
     single { get<EasyKitchenDb>().categoryDao }
     single { get<EasyKitchenDb>().mealPlanDao }
     single { get<EasyKitchenDb>().pantryDao }
+    single { get<EasyKitchenDb>().recipeInfoDao }
 }

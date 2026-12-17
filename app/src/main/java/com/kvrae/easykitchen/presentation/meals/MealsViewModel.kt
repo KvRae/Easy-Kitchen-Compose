@@ -9,7 +9,11 @@ import com.kvrae.easykitchen.data.remote.dto.asDto
 import com.kvrae.easykitchen.domain.model.FilterOptions
 import com.kvrae.easykitchen.domain.model.MealFilter
 import com.kvrae.easykitchen.domain.model.SortOption
+import com.kvrae.easykitchen.domain.model.DietProfile
+import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
 import com.kvrae.easykitchen.domain.usecases.DeleteSavedMealUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.isCompatible
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveMealUseCase
@@ -23,7 +27,36 @@ class MealsViewModel(
     private val saveMealUseCase: SaveMealUseCase,
     private val deleteSavedMealUseCase: DeleteSavedMealUseCase,
     private val getSavedMealsUseCase: GetSavedMealsUseCase,
+    observeDietProfile: ObserveDietProfileUseCase,
+    private val checkMealDiet: CheckMealDietUseCase,
 ) : ViewModel() {
+
+    private val _dietProfile = MutableStateFlow(DietProfile())
+    val dietProfile: StateFlow<DietProfile> = _dietProfile
+
+    /** Whether the Meals list hides recipes that don't fit the diet profile. */
+    private val _dietFilterEnabled = MutableStateFlow(true)
+    val dietFilterEnabled: StateFlow<Boolean> = _dietFilterEnabled
+
+    /** How many recipes the diet filter is currently hiding. */
+    private val _hiddenByDiet = MutableStateFlow(0)
+    val hiddenByDiet: StateFlow<Int> = _hiddenByDiet
+
+    /** Diet compatibility per meal id, computed once per profile (keyword checks over ~20 ingredients). */
+    private var compatibilityCache: Pair<DietProfile, MutableMap<String, Boolean>> = DietProfile() to mutableMapOf()
+
+    private fun fitsDiet(meal: MealResponse): Boolean {
+        val profile = _dietProfile.value
+        if (!profile.isActive) return true
+        if (compatibilityCache.first != profile) compatibilityCache = profile to mutableMapOf()
+        val key = meal.idResponse ?: return checkMealDiet.isCompatible(meal, profile)
+        return compatibilityCache.second.getOrPut(key) { checkMealDiet.isCompatible(meal, profile) }
+    }
+
+    fun setDietFilterEnabled(enabled: Boolean) {
+        _dietFilterEnabled.value = enabled
+        applyFilter(_currentFilter.value)
+    }
 
     private val _mealState = MutableStateFlow<MealState>(MealState.Loading)
     val mealState : StateFlow<MealState> = _mealState
@@ -54,6 +87,12 @@ class MealsViewModel(
     init {
         fetchMeals()
         refreshSavedMeals()
+        viewModelScope.launch {
+            observeDietProfile().collect { profile ->
+                _dietProfile.value = profile
+                applyFilter(_currentFilter.value)
+            }
+        }
     }
 
     private fun refreshSavedMeals() {
@@ -122,6 +161,15 @@ class MealsViewModel(
                 }
             }
 
+            // Apply diet profile
+            if (_dietFilterEnabled.value && _dietProfile.value.isActive) {
+                val before = filtered.size
+                filtered = filtered.filter { fitsDiet(it) }
+                _hiddenByDiet.value = before - filtered.size
+            } else {
+                _hiddenByDiet.value = 0
+            }
+
             // Apply sorting
             filtered = when (filter.sortBy) {
                 SortOption.NAME_ASC -> filtered.sortedBy { it.strMeal }
@@ -141,9 +189,7 @@ class MealsViewModel(
 
     fun clearFilters() {
         viewModelScope.launch {
-            _currentFilter.value = MealFilter()
-            _filteredMeals.value = _meals.value
-            _mealState.value = MealState.Success(_meals.value)
+            applyFilter(MealFilter())
         }
     }
 

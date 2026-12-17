@@ -20,6 +20,13 @@ object IngredientMatcher {
         return a.containsRun(b) || b.containsRun(a)
     }
 
+    /** True if [phrase] appears in [ingredient] as whole words ("soy" in "Soy Sauce", not in "Soybean"). */
+    fun containsPhrase(ingredient: String, phrase: String): Boolean {
+        val words = words(ingredient)
+        val target = words(phrase)
+        return target.isNotEmpty() && words.containsRun(target)
+    }
+
     fun hasIngredient(pantry: Collection<String>, need: String): Boolean =
         pantry.any { matches(it, need) }
 

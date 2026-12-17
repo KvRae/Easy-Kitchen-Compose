@@ -28,7 +28,16 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.foundation.horizontalScroll
+import com.kvrae.easykitchen.domain.model.DietCheck
+import com.kvrae.easykitchen.domain.model.DietProfile
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarHost
@@ -84,6 +93,11 @@ fun MealDetailsScreen(
     val isFavorite = savedMealIds.contains(meal.id)
 
     val plannerViewModel = koinViewModel<MealPlannerViewModel>()
+    val recipeInfoViewModel = koinViewModel<RecipeInfoViewModel>()
+    val recipeInfo by recipeInfoViewModel.info.collectAsState()
+    val dietCheck by recipeInfoViewModel.dietCheck.collectAsState()
+    val dietProfile by recipeInfoViewModel.profile.collectAsState()
+    LaunchedEffect(meal.id) { recipeInfoViewModel.load(meal) }
     var showAddToPlan by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
@@ -149,7 +163,7 @@ fun MealDetailsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 28.dp),
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -161,11 +175,21 @@ fun MealDetailsScreen(
                         icon = Icons.Rounded.Restaurant,
                         text = meal.category.orEmpty()
                     )
-                    InfoChip(
-                        icon = Icons.Rounded.Schedule,
-                        text = "N/A"
+                    RecipeInfoChips(
+                        state = recipeInfo,
+                        onRetry = { recipeInfoViewModel.load(meal, force = true) }
                     )
                 }
+                if (recipeInfo is RecipeInfoState.Loaded) {
+                    Text(
+                        text = "Time, difficulty and calories are AI estimates",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+                DietBanner(check = dietCheck, profile = dietProfile)
+                Spacer(modifier = Modifier.height(24.dp))
 
                 // Ingredients & Instructions Section Card
                 Column(
@@ -537,13 +561,78 @@ fun MealDetailsScreen(
 }
 
 @Composable
+private fun RecipeInfoChips(state: RecipeInfoState, onRetry: () -> Unit) {
+    when (state) {
+        RecipeInfoState.Loading -> InfoChip(icon = Icons.Rounded.Schedule, text = "Estimating…")
+        is RecipeInfoState.Error -> InfoChip(icon = Icons.Rounded.Refresh, text = "Time N/A · retry", onClick = onRetry)
+        is RecipeInfoState.Loaded -> {
+            val info = state.info
+            info.totalMinutes?.let { InfoChip(icon = Icons.Rounded.Schedule, text = formatMinutes(it)) }
+            info.difficulty?.let { InfoChip(icon = Icons.Rounded.SignalCellularAlt, text = it) }
+            info.servings?.let { InfoChip(icon = Icons.Rounded.Group, text = "Serves $it") }
+            info.caloriesPerServing?.let { InfoChip(icon = Icons.Rounded.LocalFireDepartment, text = "~$it kcal") }
+        }
+    }
+}
+
+private fun formatMinutes(total: Int): String = when {
+    total < 60 -> "$total min"
+    total % 60 == 0 -> "${total / 60} h"
+    else -> "${total / 60} h ${total % 60} min"
+}
+
+@Composable
+private fun DietBanner(check: DietCheck?, profile: DietProfile) {
+    if (check == null || !profile.isActive) return
+    val ok = check.isCompatible
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                if (ok) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                else MaterialTheme.colorScheme.errorContainer
+            )
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
+            contentDescription = null,
+            tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.size(20.dp)
+        )
+        Column {
+            Text(
+                text = if (ok) "Fits your diet" else "Doesn't fit your diet",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onErrorContainer
+            )
+            Text(
+                text = if (ok) profile.summary()
+                else check.conflicts.entries.joinToString("\n") { (flag, items) ->
+                    "${flag.label}: ${items.joinToString(", ")}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onErrorContainer
+            )
+        }
+    }
+}
+
+@Composable
 private fun InfoChip(
     icon: ImageVector,
-    text: String
+    text: String,
+    onClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(14.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

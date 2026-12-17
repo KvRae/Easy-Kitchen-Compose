@@ -96,6 +96,10 @@ fun MainScreen(
                         scope.launch { drawerState.close() }
                         onLogout()
                     },
+                    onDietProfileClick = {
+                        scope.launch { drawerState.close() }
+                        navController.navigate(Screen.DietProfileScreen.route)
+                    },
                     onMealPlannerClick = {
                         scope.launch { drawerState.close() }
                         navController.navigate(Screen.MealPlannerScreen.route)
