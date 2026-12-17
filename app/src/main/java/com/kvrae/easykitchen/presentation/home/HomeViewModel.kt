@@ -22,6 +22,13 @@ import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.isCompatible
 import kotlinx.coroutines.launch
 import kotlin.math.min
+import com.kvrae.easykitchen.domain.usecases.ComputeCookingStatsUseCase
+import com.kvrae.easykitchen.domain.usecases.MatchMealsToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveCookLogUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveMealPlanUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.util.DateProvider
+import java.time.LocalDate
 
 class HomeViewModel(
     private val mealsUseCase: GetMealsUseCase,
@@ -30,7 +37,15 @@ class HomeViewModel(
     private val filterMealsByAreaUseCase: FilterMealsByAreaUseCase,
     observeDietProfile: ObserveDietProfileUseCase,
     private val checkMealDiet: CheckMealDietUseCase,
+    observeMealPlan: ObserveMealPlanUseCase,
+    observePantry: ObservePantryUseCase,
+    observeCookLog: ObserveCookLogUseCase,
+    computeCookingStats: ComputeCookingStatsUseCase,
+    matchMealsToPantry: MatchMealsToPantryUseCase,
+    dateProvider: DateProvider,
 ) : ViewModel() {
+
+    private val today: LocalDate = LocalDate.parse(dateProvider.todayKey())
 
     /** Unfiltered result of the last load; [homeState] applies the diet profile on top. */
     private val _homeState = MutableStateFlow<HomeState>(HomeState.Loading)
@@ -44,6 +59,32 @@ class HomeViewModel(
         // Keyword checks over every recipe: keep them off the main thread.
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, HomeState.Loading)
+
+    /**
+     * Today's plan, streak, pantry status and pantry-based picks. Matching recipes against the
+     * pantry is CPU work, so it runs off the main thread like the diet filter.
+     */
+    val dashboard: StateFlow<HomeDashboard> = combine(
+        observeMealPlan(today, today),
+        observeCookLog(),
+        observePantry(),
+        homeState,
+        observeDietProfile(),
+    ) { plan, logs, pantry, state, profile ->
+        val meals = (state as? HomeState.Success)?.meals.orEmpty()
+        val matches = if (pantry.isEmpty() || meals.isEmpty()) null
+        else matchMealsToPantry(meals, pantry.map { it.name })
+        HomeDashboard(
+            todayPlan = plan,
+            stats = computeCookingStats(logs, today),
+            pantryCount = pantry.size,
+            useSoon = HomeDashboard.useSoon(pantry, today),
+            pantryPicks = matches?.let { (it.readyToCook + it.almostThere).take(HomeDashboard.MAX_PANTRY_PICKS) }.orEmpty(),
+            dietProfile = profile,
+        )
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeDashboard())
 
     private val _userLocation = MutableStateFlow<UserLocation?>(null)
     val userLocation: StateFlow<UserLocation?> = _userLocation

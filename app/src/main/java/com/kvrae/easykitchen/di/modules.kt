@@ -315,6 +315,12 @@ val presentationModule = module {
             get<FilterMealsByAreaUseCase>(),
             get<ObserveDietProfileUseCase>(),
             get<CheckMealDietUseCase>(),
+            get<ObserveMealPlanUseCase>(),
+            get<ObservePantryUseCase>(),
+            get<com.kvrae.easykitchen.domain.usecases.ObserveCookLogUseCase>(),
+            get<com.kvrae.easykitchen.domain.usecases.ComputeCookingStatsUseCase>(),
+            get<MatchMealsToPantryUseCase>(),
+            get<DateProvider>(),
         )
     }
     viewModel {

@@ -17,6 +17,14 @@ import com.kvrae.easykitchen.data.repository.LocationRepository
 import com.kvrae.easykitchen.data.repository.MealRepository
 import com.kvrae.easykitchen.domain.model.UserLocation
 import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
+import com.kvrae.easykitchen.domain.usecases.ComputeCookingStatsUseCase
+import com.kvrae.easykitchen.domain.usecases.MatchMealsToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveCookLogUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveMealPlanUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.util.DateProvider
 import io.mockk.mockkStatic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -93,6 +101,12 @@ class HomeViewModelDietTest {
         val vm = HomeViewModel(
             getMeals, getCategories, getLocation, FilterMealsByAreaUseCase(),
             ObserveDietProfileUseCase(profileRepo), CheckMealDietUseCase(),
+            ObserveMealPlanUseCase(mockk { every { observePlan(any(), any()) } returns flowOf(emptyList()) }),
+            ObservePantryUseCase(mockk { every { observePantry() } returns flowOf(emptyList()) }),
+            ObserveCookLogUseCase(mockk { every { observeAll() } returns flowOf(emptyList()) }),
+            ComputeCookingStatsUseCase(),
+            MatchMealsToPantryUseCase(),
+            object : DateProvider { override fun todayKey() = "2026-12-17" },
         )
 
         assertEquals(listOf("veg", "beef"), vm.mealIdsOnceThere(2))
