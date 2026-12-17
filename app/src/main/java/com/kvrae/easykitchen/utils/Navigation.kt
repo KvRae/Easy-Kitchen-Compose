@@ -57,6 +57,7 @@ const val SETTINGS_ROUTE = "settings"
 const val MEAL_PLANNER_ROUTE = "meal_planner"
 const val DIET_PROFILE_ROUTE = "diet_profile"
 const val COOK_MODE_ROUTE = "cook"
+const val COOK_JOURNAL_ROUTE = "journal"
 // Main screen routes
 const val MAIN_HOME_ROUTE = "Home"
 const val MAIN_MEALS_ROUTE = "Meals"
@@ -105,6 +106,8 @@ sealed class Screen(
     data object DietProfileScreen : Screen(DIET_PROFILE_ROUTE)
 
     data object CookModeScreen : Screen(COOK_MODE_ROUTE)
+
+    data object CookJournalScreen : Screen(COOK_JOURNAL_ROUTE)
 }
 
 // setting the navigation composable
@@ -214,6 +217,9 @@ fun Navigation() {
                     meal = meal.asMealDetail(),
                 )
             }
+        }
+        composable(Screen.CookJournalScreen.route) {
+            com.kvrae.easykitchen.presentation.journal.CookJournalScreen(navController = navController)
         }
         composable(Screen.SearchLayout.route) {
             SearchScreen(

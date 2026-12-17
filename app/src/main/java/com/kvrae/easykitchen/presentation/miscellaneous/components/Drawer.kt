@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -55,6 +56,7 @@ fun ModalDrawerSheetContent(
     onSettingsClick: () -> Unit,
     onMealPlannerClick: () -> Unit,
     onDietProfileClick: () -> Unit,
+    onJournalClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -115,6 +117,25 @@ fun ModalDrawerSheetContent(
             icon = {
                 Icon(
                     painter = painterResource(com.kvrae.easykitchen.R.drawable.ic_meal_calendar),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+            },
+            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+            shape = RoundedCornerShape(16.dp),
+            colors = NavigationDrawerItemDefaults.colors(
+                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        )
+
+        NavigationDrawerItem(
+            label = { Text(text = "Cooking journal") },
+            selected = false,
+            onClick = onJournalClick,
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.LocalFireDepartment,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp)
                 )

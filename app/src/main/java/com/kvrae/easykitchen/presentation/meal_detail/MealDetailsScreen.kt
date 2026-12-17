@@ -76,6 +76,9 @@ import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.presentation.planner.AddToPlanDialog
+import com.kvrae.easykitchen.presentation.journal.CookJournalViewModel
+import com.kvrae.easykitchen.presentation.journal.LogCookedDialog
+import com.kvrae.easykitchen.domain.model.RecipeCookHistory
 import com.kvrae.easykitchen.presentation.planner.MealPlannerViewModel
 import com.kvrae.easykitchen.utils.openYoutube
 import org.koin.androidx.compose.koinViewModel
@@ -93,6 +96,11 @@ fun MealDetailsScreen(
     val isFavorite = savedMealIds.contains(meal.id)
 
     val plannerViewModel = koinViewModel<MealPlannerViewModel>()
+    val journalViewModel = koinViewModel<CookJournalViewModel>()
+    val cookHistory by remember(meal.id) {
+        journalViewModel.historyFor(meal.id.orEmpty())
+    }.collectAsState(initial = null)
+    var showLogCooked by remember { mutableStateOf(false) }
     val recipeInfoViewModel = koinViewModel<RecipeInfoViewModel>()
     val recipeInfo by recipeInfoViewModel.info.collectAsState()
     val dietCheck by recipeInfoViewModel.dietCheck.collectAsState()
@@ -102,6 +110,9 @@ fun MealDetailsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         plannerViewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+    }
+    LaunchedEffect(Unit) {
+        journalViewModel.messages.collect { snackbarHostState.showSnackbar(it) }
     }
 
     var isButtonExtended by remember { mutableStateOf(false) }
@@ -211,6 +222,10 @@ fun MealDetailsScreen(
                         Text("Start cooking", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     }
                 }
+                CookedThisRow(
+                    history = cookHistory,
+                    onClick = { showLogCooked = true }
+                )
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Ingredients & Instructions Section Card
@@ -549,6 +564,17 @@ fun MealDetailsScreen(
                 }
             )
         }
+        if (showLogCooked) {
+            LogCookedDialog(
+                mealName = meal.name.orEmpty(),
+                today = journalViewModel.today,
+                onDismiss = { showLogCooked = false },
+                onSave = { day, rating, note ->
+                    journalViewModel.log(meal, day, rating, note)
+                    showLogCooked = false
+                }
+            )
+        }
         if (showAddToPlan) {
             AddToPlanDialog(
                 mealName = meal.name.orEmpty(),
@@ -580,6 +606,34 @@ fun MealDetailsScreen(
     }
 
 
+}
+
+@Composable
+private fun CookedThisRow(history: RecipeCookHistory?, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        androidx.compose.material3.OutlinedButton(onClick = onClick, shape = RoundedCornerShape(16.dp)) {
+            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("I cooked this")
+        }
+        if (history != null && history.timesCooked > 0) {
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = buildString {
+                    append("Cooked ${history.timesCooked}×")
+                    history.lastCookedOn?.let { append(" · last $it") }
+                    history.averageRating?.let { append(" · ★ %.1f".format(it)) }
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
 
 @Composable
