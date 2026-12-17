@@ -353,6 +353,17 @@ val presentationModule = module {
     viewModel { DietProfileViewModel(get(), get()) }
     viewModel { com.kvrae.easykitchen.presentation.cook.CookModeViewModel() }
     viewModel {
+        com.kvrae.easykitchen.presentation.cook.CookChefViewModel(
+            get<GeminiChatUseCase>(),
+            get<TryConsumeMessageUseCase>(),
+            get<GetMessageLimitStatusUseCase>(),
+            get<ObserveDietProfileUseCase>(),
+            get<ObservePantryUseCase>(),
+            get<com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase>(),
+            get<DateProvider>(),
+        )
+    }
+    viewModel {
         com.kvrae.easykitchen.presentation.journal.CookJournalViewModel(get(), get(), get(), get(), get(), get())
     }
     viewModel { RecipeInfoViewModel(get(), get(), get(), get(), get()) }

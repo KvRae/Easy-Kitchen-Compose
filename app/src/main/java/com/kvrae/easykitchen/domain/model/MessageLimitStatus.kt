@@ -10,3 +10,6 @@ sealed class MessageLimitStatus {
         val maxPerDay: Int
     ) : MessageLimitStatus()
 }
+
+/** AI chef questions per day, shared by the Chef tab and cook mode. */
+const val CHEF_MESSAGES_PER_DAY = 5
