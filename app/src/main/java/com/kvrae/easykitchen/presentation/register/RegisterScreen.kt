@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.register
 
+import com.kvrae.easykitchen.presentation.miscellaneous.components.EasyKitchenLogo
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
@@ -104,7 +105,6 @@ fun RegisterScreenContent(
     onLoginClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
-    val logo = if (!isSystemInDarkTheme()) R.drawable.logo_dark else R.drawable.logo_light
     var isVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -133,20 +133,10 @@ fun RegisterScreenContent(
     ) {
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Logo with decorative background
-        Column(
-            modifier = Modifier
-                .size(120.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Image(
-                painter = painterResource(logo),
-                contentDescription = "Logo",
-                modifier = Modifier.size(160.dp)
-            )
-        }
+        EasyKitchenLogo(
+            markHeight = 64.dp,
+            modifier = Modifier.padding(bottom = 24.dp)
+        )
 
         // Main Title
         Text(
