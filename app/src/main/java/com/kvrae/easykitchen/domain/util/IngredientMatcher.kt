@@ -9,7 +9,9 @@ object IngredientMatcher {
     /** Things almost every kitchen has; never reported as missing. */
     private val STAPLES = setOf("salt", "water", "pepper", "black pepper", "ice", "sea salt", "salt and pepper")
 
-    fun normalize(name: String): String = name.trim().lowercase().replace(Regex("\\s+"), " ")
+    private val WHITESPACE = Regex("\\s+")
+
+    fun normalize(name: String): String = name.trim().lowercase().replace(WHITESPACE, " ")
 
     fun isStaple(name: String): Boolean = normalize(name) in STAPLES
 
@@ -21,16 +23,18 @@ object IngredientMatcher {
     }
 
     /** True if [phrase] appears in [ingredient] as whole words ("soy" in "Soy Sauce", not in "Soybean"). */
-    fun containsPhrase(ingredient: String, phrase: String): Boolean {
-        val words = words(ingredient)
-        val target = words(phrase)
-        return target.isNotEmpty() && words.containsRun(target)
-    }
+    fun containsPhrase(ingredient: String, phrase: String): Boolean =
+        containsWords(words(ingredient), words(phrase))
+
+    /** Same as [containsPhrase] for callers that tokenized both sides once with [words]. */
+    fun containsWords(ingredientWords: List<String>, phraseWords: List<String>): Boolean =
+        phraseWords.isNotEmpty() && ingredientWords.containsRun(phraseWords)
 
     fun hasIngredient(pantry: Collection<String>, need: String): Boolean =
         pantry.any { matches(it, need) }
 
-    private fun words(name: String): List<String> =
+    /** Normalized, singularized words of [name]; the unit all matching works on. */
+    fun words(name: String): List<String> =
         normalize(name).split(' ', '-').filter { it.isNotBlank() }.map { singular(it) }
 
     private fun singular(word: String): String = when {
