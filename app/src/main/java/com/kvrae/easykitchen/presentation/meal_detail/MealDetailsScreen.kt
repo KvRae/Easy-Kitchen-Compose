@@ -30,6 +30,9 @@ import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -62,6 +66,8 @@ import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
+import com.kvrae.easykitchen.presentation.planner.AddToPlanDialog
+import com.kvrae.easykitchen.presentation.planner.MealPlannerViewModel
 import com.kvrae.easykitchen.utils.openYoutube
 import org.koin.androidx.compose.koinViewModel
 
@@ -76,6 +82,13 @@ fun MealDetailsScreen(
     val mealsViewModel = koinViewModel<MealsViewModel>()
     val savedMealIds by mealsViewModel.savedMealIds.collectAsState()
     val isFavorite = savedMealIds.contains(meal.id)
+
+    val plannerViewModel = koinViewModel<MealPlannerViewModel>()
+    var showAddToPlan by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) {
+        plannerViewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+    }
 
     var isButtonExtended by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf(0) }
@@ -348,6 +361,27 @@ fun MealDetailsScreen(
                 Spacer(modifier = Modifier.height(80.dp))
             }
         }
+        ExtendedFloatingActionButton(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(16.dp),
+            onClick = { showAddToPlan = true },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_meal_calendar),
+                    contentDescription = null
+                )
+            },
+            text = { Text("Add to plan") },
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 80.dp)
+        )
         if (!meal.youtube.isNullOrEmpty()){
             Box(
                 modifier = Modifier
@@ -466,6 +500,17 @@ fun MealDetailsScreen(
                             tint = MaterialTheme.colorScheme.tertiary
                         )
                     }
+                }
+            )
+        }
+        if (showAddToPlan) {
+            AddToPlanDialog(
+                mealName = meal.name.orEmpty(),
+                today = plannerViewModel.today,
+                onDismiss = { showAddToPlan = false },
+                onConfirm = { date, slot ->
+                    plannerViewModel.addMeal(date, slot, meal)
+                    showAddToPlan = false
                 }
             )
         }

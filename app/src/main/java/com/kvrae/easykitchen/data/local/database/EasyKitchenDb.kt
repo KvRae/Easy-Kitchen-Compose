@@ -11,16 +11,26 @@ import com.kvrae.easykitchen.data.local.converters.MealTypeConverters
 import com.kvrae.easykitchen.data.local.dao.CategoryDao
 import com.kvrae.easykitchen.data.local.dao.IngredientDao
 import com.kvrae.easykitchen.data.local.dao.MealDao
+import com.kvrae.easykitchen.data.local.dao.MealPlanDao
 import com.kvrae.easykitchen.data.local.dao.SavedMealDao
 import com.kvrae.easykitchen.data.local.entity.Category
 import com.kvrae.easykitchen.data.local.entity.Ingredient
 import com.kvrae.easykitchen.data.local.entity.Meal
+import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.data.local.entity.SavedMeal
+import com.kvrae.easykitchen.data.local.entity.ShoppingChecked
 
 
 @Database(
-    entities = [SavedMeal::class, Meal::class, Ingredient::class, Category::class],
-    version = 4,
+    entities = [
+        SavedMeal::class,
+        Meal::class,
+        Ingredient::class,
+        Category::class,
+        PlannedMeal::class,
+        ShoppingChecked::class,
+    ],
+    version = 5,
     exportSchema = false
 )
 @TypeConverters(MealTypeConverters::class)
@@ -29,6 +39,7 @@ abstract class EasyKitchenDb: RoomDatabase() {
     abstract val mealDao: MealDao
     abstract val ingredientDao: IngredientDao
     abstract val categoryDao: CategoryDao
+    abstract val mealPlanDao: MealPlanDao
 
     companion object {
         private const val DATABASE_NAME = "easy_kitchen_db"
@@ -88,6 +99,32 @@ abstract class EasyKitchenDb: RoomDatabase() {
             }
         }
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `planned_meal` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `date` TEXT NOT NULL,
+                        `slot` TEXT NOT NULL,
+                        `mealId` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `image` TEXT,
+                        `ingredients` TEXT NOT NULL,
+                        `measures` TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_planned_meal_date_slot_mealId` " +
+                        "ON `planned_meal` (`date`, `slot`, `mealId`)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `shopping_checked` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))"
+                )
+            }
+        }
+
         fun getInstance(context: Context): EasyKitchenDb {
             synchronized(this) {
                 return INSTANCE ?: databaseBuilder(
@@ -95,7 +132,7 @@ abstract class EasyKitchenDb: RoomDatabase() {
                     klass = EasyKitchenDb::class.java,
                     name = DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .fallbackToDestructiveMigration() // Force recreation if migration fails
                     .build().also { INSTANCE = it }
             }

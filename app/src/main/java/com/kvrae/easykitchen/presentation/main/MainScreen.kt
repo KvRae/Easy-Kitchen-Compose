@@ -96,6 +96,10 @@ fun MainScreen(
                         scope.launch { drawerState.close() }
                         onLogout()
                     },
+                    onMealPlannerClick = {
+                        scope.launch { drawerState.close() }
+                        navController.navigate(Screen.MealPlannerScreen.route)
+                    },
                     onSettingsClick = {
                         scope.launch { drawerState.close() }
                         navController.navigate(com.kvrae.easykitchen.utils.Screen.SettingsScreen.route)

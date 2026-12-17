@@ -42,6 +42,8 @@ import com.kvrae.easykitchen.data.repository.LoginRepository
 import com.kvrae.easykitchen.data.repository.LoginRepositoryImpl
 import com.kvrae.easykitchen.data.repository.MealRepository
 import com.kvrae.easykitchen.data.repository.MealRepositoryImpl
+import com.kvrae.easykitchen.data.repository.MealPlanRepository
+import com.kvrae.easykitchen.data.repository.MealPlanRepositoryImpl
 import com.kvrae.easykitchen.data.repository.MessageLimitRepositoryImpl
 import com.kvrae.easykitchen.data.repository.RegisterRepository
 import com.kvrae.easykitchen.data.repository.RegisterRepositoryImpl
@@ -52,7 +54,15 @@ import com.kvrae.easykitchen.data.repository.UserPreferencesRepositoryImpl
 import com.kvrae.easykitchen.data.util.SystemDateProvider
 import com.kvrae.easykitchen.domain.repository.MessageLimitRepository
 import com.kvrae.easykitchen.domain.repository.UserPreferencesRepository
+import com.kvrae.easykitchen.domain.usecases.AddMealToPlanUseCase
 import com.kvrae.easykitchen.domain.usecases.BuildGoogleCredentialRequestUseCase
+import com.kvrae.easykitchen.domain.usecases.BuildShoppingListUseCase
+import com.kvrae.easykitchen.domain.usecases.ClearShoppingChecksUseCase
+import com.kvrae.easykitchen.domain.usecases.ClearWeekPlanUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveMealPlanUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveShoppingCheckedUseCase
+import com.kvrae.easykitchen.domain.usecases.RemovePlannedMealUseCase
+import com.kvrae.easykitchen.domain.usecases.ToggleShoppingItemUseCase
 import com.kvrae.easykitchen.domain.usecases.ClearSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.DeleteSavedMealUseCase
 import com.kvrae.easykitchen.domain.usecases.FilterMealsByAreaUseCase
@@ -84,6 +94,7 @@ import com.kvrae.easykitchen.presentation.login.LoginViewModel
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.meals.SavedMealsViewModel
 import com.kvrae.easykitchen.presentation.onboarding.OnboardingViewModel
+import com.kvrae.easykitchen.presentation.planner.MealPlannerViewModel
 import com.kvrae.easykitchen.presentation.register.RegisterViewModel
 import com.kvrae.easykitchen.presentation.splash.SplashViewModel
 import com.kvrae.easykitchen.utils.UserPreferencesManager
@@ -162,6 +173,8 @@ val dataModule = module {
 
     single { SavedMealRepository(get()) }
 
+    single<MealPlanRepository> { MealPlanRepositoryImpl(get()) }
+
     single<AuthRepository> { AuthRepositoryImpl(get()) }
 
     single<GeminiRemoteDataSource> { GeminiRemoteDataSourceImpl() }
@@ -216,6 +229,14 @@ val domainModule = module {
     factory { PingServerUseCase(get()) }
     factory { GetMessageLimitStatusUseCase(get()) }
     factory { TryConsumeMessageUseCase(get()) }
+    factory { ObserveMealPlanUseCase(get()) }
+    factory { AddMealToPlanUseCase(get()) }
+    factory { RemovePlannedMealUseCase(get()) }
+    factory { ClearWeekPlanUseCase(get()) }
+    factory { ObserveShoppingCheckedUseCase(get()) }
+    factory { ToggleShoppingItemUseCase(get()) }
+    factory { ClearShoppingChecksUseCase(get()) }
+    factory { BuildShoppingListUseCase() }
 }
 
 val presentationModule = module {
@@ -253,6 +274,7 @@ val presentationModule = module {
         )
     }
     viewModel { SavedMealsViewModel(get(), get(), get()) }
+    viewModel { MealPlannerViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel {
         ForgetPasswordViewModel(
             get<ForgetPasswordUseCase>(),
@@ -268,4 +290,5 @@ val databaseModule = module {
     single { get<EasyKitchenDb>().savedMealDao }
     single { get<EasyKitchenDb>().ingredientDao }
     single { get<EasyKitchenDb>().categoryDao }
+    single { get<EasyKitchenDb>().mealPlanDao }
 }
