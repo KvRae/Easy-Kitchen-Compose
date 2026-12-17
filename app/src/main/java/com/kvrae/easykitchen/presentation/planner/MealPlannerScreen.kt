@@ -30,7 +30,10 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Share
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -88,6 +91,8 @@ private data class SlotTarget(val date: LocalDate, val slot: MealSlot)
 fun MealPlannerScreen(
     navController: NavController,
     modifier: Modifier = Modifier,
+    /** Shown as the Plan tab: no back button. */
+    asTab: Boolean = false,
 ) {
     val viewModel = koinViewModel<MealPlannerViewModel>()
     val week by viewModel.week.collectAsState()
@@ -109,59 +114,61 @@ fun MealPlannerScreen(
     Scaffold(
         modifier = modifier.background(MaterialTheme.colorScheme.surface),
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = if (asTab) androidx.compose.foundation.layout.WindowInsets(0)
+        else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = {
-                    Column {
-                        Text("Meal Planner", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(
-                            text = "$plannedCount meal${if (plannedCount == 1) "" else "s"} planned this week",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    if (selectedTab == 0 && plannedCount > 0) {
-                        IconButton(onClick = { confirmClearWeek = true }) {
-                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear week")
-                        }
-                    }
-                    if (selectedTab == 1 && shoppingList.isNotEmpty()) {
-                        IconButton(onClick = {
-                            navController.navigate("${com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE}?source=RECEIPT")
-                        }) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.ReceiptLong,
-                                contentDescription = "Scan receipt to tick off what you bought"
-                            )
-                        }
-                        if (shoppingList.any { it.isChecked }) {
-                            IconButton(onClick = viewModel::moveCheckedToPantry) {
-                                Icon(Icons.Rounded.Kitchen, contentDescription = "Move bought items to pantry")
-                            }
-                            IconButton(onClick = viewModel::clearChecks) {
-                                Icon(Icons.Rounded.RestartAlt, contentDescription = "Uncheck all")
-                            }
-                        }
-                        IconButton(onClick = {
-                            val send = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shoppingList.toShareText(weekStart))
-                            }
-                            context.startActivity(Intent.createChooser(send, "Share shopping list"))
-                        }) {
-                            Icon(Icons.Rounded.Share, contentDescription = "Share shopping list")
-                        }
-                    }
+            ScreenHeader(
+                title = "Meal plan",
+                subtitle = "$plannedCount meal${if (plannedCount == 1) "" else "s"} planned this week",
+                onBack = if (asTab) null else ({ navController.popBackStack() }),
+            ) {
+                if (selectedTab == 0 && plannedCount > 0) {
+                    HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = "Clear week", onClick = { confirmClearWeek = true })
                 }
-            )
+                if (selectedTab == 1 && shoppingList.isNotEmpty()) {
+                    // Less-used list actions go in a menu so the title keeps its room.
+                    Box {
+                        var menu by remember { mutableStateOf(false) }
+                        HeaderAction(Icons.Rounded.MoreVert, contentDescription = "Shopping list actions", onClick = { menu = true })
+                        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text("Scan receipt to tick off") },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null) },
+                                onClick = {
+                                    menu = false
+                                    navController.navigate("${com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE}?source=RECEIPT")
+                                }
+                            )
+                            if (shoppingList.any { it.isChecked }) {
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text("Move bought items to pantry") },
+                                    leadingIcon = { Icon(Icons.Rounded.Kitchen, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        viewModel.moveCheckedToPantry()
+                                    }
+                                )
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text("Uncheck all") },
+                                    leadingIcon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        viewModel.clearChecks()
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    HeaderAction(Icons.Rounded.Share, contentDescription = "Share shopping list", onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shoppingList.toShareText(weekStart))
+                        }
+                        context.startActivity(Intent.createChooser(send, "Share shopping list"))
+                    })
+                }
+            }
         }
     ) { padding ->
         Column(

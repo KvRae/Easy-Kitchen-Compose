@@ -79,6 +79,9 @@ import com.kvrae.easykitchen.presentation.miscellaneous.screens.CircularLoadingS
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.utils.COOK_MODE_ROUTE
 import com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE
+import com.kvrae.easykitchen.utils.MAIN_MEALS_ROUTE
+import com.kvrae.easykitchen.utils.MAIN_PANTRY_ROUTE
+import com.kvrae.easykitchen.utils.MAIN_PLAN_ROUTE
 import com.kvrae.easykitchen.utils.Screen
 import org.koin.androidx.compose.koinViewModel
 import java.util.Calendar
@@ -96,7 +99,7 @@ private const val SMALL_PANTRY = 5
 fun HomeScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
-    onOpenMeals: () -> Unit = {},
+    onOpenTab: (String) -> Unit = {},
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
     val mealsViewModel = koinViewModel<MealsViewModel>()
@@ -128,8 +131,15 @@ fun HomeScreen(
                     },
                     toggleSave = { meal -> mealsViewModel.toggleFavorite(meal) },
                     cook = { id -> navController.navigate("$COOK_MODE_ROUTE/$id") },
-                    openMeals = onOpenMeals,
-                    open = { route -> navController.navigate(route) },
+                    openMeals = { onOpenTab(MAIN_MEALS_ROUTE) },
+                    open = { route ->
+                        // Plan and Pantry are tabs now: switch to them rather than stacking a copy.
+                        when (route) {
+                            Screen.MealPlannerScreen.route -> onOpenTab(MAIN_PLAN_ROUTE)
+                            Screen.BasketScreen.route -> onOpenTab(MAIN_PANTRY_ROUTE)
+                            else -> navController.navigate(route)
+                        }
+                    },
                 ),
                 areaMeals = { viewModel.getMealsByLocation(it) },
                 timeMeals = { viewModel.getMealsByTimeOfDay(it) },

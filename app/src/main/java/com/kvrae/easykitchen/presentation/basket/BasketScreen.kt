@@ -25,7 +25,11 @@ import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CameraAlt
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
+import com.kvrae.easykitchen.utils.ADD_INGREDIENTS_ROUTE
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Event
@@ -86,7 +90,9 @@ private const val USE_SOON_DAYS = 3L
 @Composable
 fun BasketScreen(
     navController: NavController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Shown as the Pantry tab: no back button, insets handled by the main screen. */
+    asTab: Boolean = false,
 ) {
     val viewModel = koinViewModel<IngredientViewModel>()
     val items by viewModel.basketItems.collectAsState()
@@ -112,36 +118,22 @@ fun BasketScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .systemBarsPadding(),
+            .then(if (asTab) Modifier else Modifier.systemBarsPadding()),
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "My Pantry",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (items.isNotEmpty()) {
-                            Text(
-                                text = "${items.size} ingredient${if (items.size > 1) "s" else ""} at home",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
+            ScreenHeader(
+                title = "My pantry",
+                subtitle = if (items.isEmpty()) "What's in your kitchen?"
+                else "${items.size} ingredient${if (items.size > 1) "s" else ""} at home",
+                onBack = if (asTab) null else ({ navController.popBackStack() }),
+            ) {
+                    HeaderAction(Icons.Rounded.Add, contentDescription = "Add ingredients", onClick = {
+                        navController.navigate(ADD_INGREDIENTS_ROUTE)
+                    })
                     Box {
                         var showScanMenu by remember { mutableStateOf(false) }
-                        IconButton(onClick = { showScanMenu = true }) {
-                            Icon(Icons.Rounded.CameraAlt, contentDescription = "Scan")
-                        }
+                        HeaderAction(Icons.Rounded.CameraAlt, contentDescription = "Scan", onClick = { showScanMenu = true })
                         DropdownMenu(expanded = showScanMenu, onDismissRequest = { showScanMenu = false }) {
                             DropdownMenuItem(
                                 text = { Text("Scan your fridge") },
@@ -162,19 +154,15 @@ fun BasketScreen(
                         }
                     }
                     if (items.isNotEmpty()) {
-                        IconButton(onClick = { confirmClear = true }) {
-                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Empty pantry")
-                        }
+                        HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = "Empty pantry", onClick = { confirmClear = true })
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-            )
+            }
         }
     ) { paddingValues ->
         if (items.isEmpty()) {
             EmptyPantryContent(
                 modifier = Modifier.padding(paddingValues),
-                onBackClick = { navController.popBackStack() },
+                onBackClick = { navController.navigate(ADD_INGREDIENTS_ROUTE) },
                 onScanClick = { navController.navigate(FOOD_SCAN_ROUTE) },
                 onScanReceiptClick = { navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT") }
             )
@@ -381,37 +369,21 @@ private fun ExpiryDatePicker(
 
 @Composable
 private fun FindRecipesBar(count: Int, onFindRecipes: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    Button(
+        onClick = onFindRecipes,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .height(56.dp),
+        shape = androidx.compose.foundation.shape.CircleShape
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "What can I cook?",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "See recipes you can make with your $count ingredient${if (count > 1) "s" else ""}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = onFindRecipes, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Find Recipes", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-            }
-        }
+        Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            "What can I cook with ${if (count == 1) "it" else "these $count"}?",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
@@ -462,7 +434,7 @@ fun EmptyPantryContent(
             }
             Spacer(modifier = Modifier.height(8.dp))
             TextButton(onClick = onBackClick) {
-                Text("Browse ingredients")
+                Text("Pick ingredients from a list")
             }
         }
     }
