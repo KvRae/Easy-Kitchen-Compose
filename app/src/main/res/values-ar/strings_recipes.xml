@@ -182,4 +182,34 @@
     <string name="recipes_share_footer">تمت المشاركة من Easy Kitchen</string>
     <string name="recipes_share_more">+ %1$d أخرى</string>
     <string name="recipes_share_tagline">اطهها الليلة</string>
+    <!-- Details restyle -->
+    <string name="recipes_stat_hands_on">وقت العمل</string>
+    <string name="recipes_stat_kcal_serving">سعرة / حصة</string>
+    <string name="recipes_time_note_resting">%1$s إجمالًا، مع وقت النقع أو الراحة</string>
+    <string name="recipes_time_note_waiting">معظمه وقت انتظار</string>
+    <string name="recipes_cooked_short">طبختها</string>
+    <string name="recipes_method">طريقة التحضير</string>
+    <string name="recipes_fewer_servings">حصص أقل</string>
+    <string name="recipes_more_servings">حصص أكثر</string>
+    <string name="recipes_all_done">انتهيت. بالهناء والشفاء!</string>
+    <string name="recipes_up_next">التالي</string>
+    <plurals name="recipes_servings_count">
+        <item quantity="zero">%1$d حصة</item>
+        <item quantity="one">حصة واحدة</item>
+        <item quantity="two">حصتان</item>
+        <item quantity="few">%1$d حصص</item>
+        <item quantity="many">%1$d حصة</item>
+        <item quantity="other">%1$d حصة</item>
+    </plurals>
+    <plurals name="recipes_none_in_pantry">
+        <item quantity="zero">%1$d مكوّن · لا شيء منها في مخزنك بعد</item>
+        <item quantity="one">مكوّن واحد · ليس في مخزنك بعد</item>
+        <item quantity="two">مكوّنان · لا شيء منهما في مخزنك بعد</item>
+        <item quantity="few">%1$d مكوّنات · لا شيء منها في مخزنك بعد</item>
+        <item quantity="many">%1$d مكوّنًا · لا شيء منها في مخزنك بعد</item>
+        <item quantity="other">%1$d مكوّن · لا شيء منها في مخزنك بعد</item>
+    </plurals>
+    <string name="recipes_estimate_title">الوقت والصعوبة والسعرات</string>
+    <string name="recipes_estimate_subtitle">قدّر هذه الوصفة بالذكاء الاصطناعي</string>
+    <string name="recipes_estimate_action">قدّر</string>
 </resources>

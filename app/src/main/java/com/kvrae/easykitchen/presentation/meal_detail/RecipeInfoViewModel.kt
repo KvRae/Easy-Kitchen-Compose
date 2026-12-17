@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface RecipeInfoState {
+    /** Not estimated yet: Gemini is only called when the user asks (it has a small quota). */
+    data object NotRequested : RecipeInfoState
     data object Loading : RecipeInfoState
     data class Loaded(val info: RecipeInfo) : RecipeInfoState
     data class Error(val message: String) : RecipeInfoState
@@ -85,9 +87,20 @@ class RecipeInfoViewModel(
 
     private var loadedFor: String? = null
 
-    fun load(meal: MealDetail, force: Boolean = false) {
+    /** Shows cached estimates if this recipe was estimated before; never calls Gemini. */
+    fun load(meal: MealDetail) {
         ingredients.value = meal.ingredients
-        if (!force && loadedFor == meal.id && _info.value !is RecipeInfoState.Error) return
+        if (loadedFor == meal.id) return
+        loadedFor = meal.id
+        _info.value = RecipeInfoState.Loading
+        viewModelScope.launch {
+            _info.value = getRecipeInfo.cached(meal)?.let { RecipeInfoState.Loaded(it) } ?: RecipeInfoState.NotRequested
+        }
+    }
+
+    /** The user asked for estimates (or a retry): one Gemini call, then cached for good. */
+    fun requestEstimate(meal: MealDetail) {
+        if (_info.value is RecipeInfoState.Loading || _info.value is RecipeInfoState.Loaded) return
         loadedFor = meal.id
         _info.value = RecipeInfoState.Loading
         viewModelScope.launch {

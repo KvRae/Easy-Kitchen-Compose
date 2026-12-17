@@ -8,6 +8,9 @@ import com.kvrae.easykitchen.data.repository.RecipeInfoRepository
 import com.kvrae.easykitchen.domain.model.DietProfile
 
 class GetRecipeInfoUseCase(private val repository: RecipeInfoRepository) {
+    /** Info estimated earlier, without spending a Gemini call. */
+    suspend fun cached(meal: MealDetail): RecipeInfo? = meal.id?.let { repository.getCached(it) }
+
     suspend operator fun invoke(meal: MealDetail): Result<RecipeInfo> {
         val id = meal.id ?: return Result.failure(IllegalArgumentException("Recipe has no id"))
         return repository.getInfo(id, RecipeInfoRequest(

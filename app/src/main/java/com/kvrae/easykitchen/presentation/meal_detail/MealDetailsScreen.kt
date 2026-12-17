@@ -1,8 +1,14 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
-import androidx.compose.ui.draw.shadow
-import androidx.compose.material.icons.rounded.RestaurantMenu
+import com.kvrae.easykitchen.presentation.diet.summaryText
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.ShoppingBasket
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.RestaurantMenu
+import androidx.compose.ui.draw.shadow
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -25,7 +31,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,7 +47,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Check
@@ -96,8 +100,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -111,8 +113,17 @@ import com.kvrae.easykitchen.domain.model.DietCheck
 import com.kvrae.easykitchen.domain.model.DietProfile
 import com.kvrae.easykitchen.domain.model.RecipeCookHistory
 import com.kvrae.easykitchen.domain.util.RecipeShareText
+import com.kvrae.easykitchen.domain.util.MeasureScaler
 import com.kvrae.easykitchen.domain.util.RecipeStepParser
-import com.kvrae.easykitchen.presentation.diet.summaryText
+import com.kvrae.easykitchen.domain.util.RecipeTimeDisplay
+import com.kvrae.easykitchen.utils.INGREDIENT_IMAGE_URL
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Remove
 import com.kvrae.easykitchen.presentation.journal.CookJournalViewModel
 import com.kvrae.easykitchen.presentation.journal.LogCookedDialog
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
@@ -170,6 +181,21 @@ fun MealDetailsScreen(
     var doneSteps by rememberSaveable(meal.id) { mutableStateOf(setOf<Int>()) }
     val steps = remember(meal.instructions) { RecipeStepParser.parse(meal.instructions) }
 
+    // Servings: people when the AI told us the yield, otherwise a batch multiplier.
+    val baseServings = (recipeInfo as? RecipeInfoState.Loaded)?.info?.servings?.takeIf { it in 1..50 }
+    var servings by rememberSaveable(meal.id) { mutableStateOf<Int?>(null) }
+    var multiplierIndex by rememberSaveable(meal.id) { mutableStateOf(1) }
+    val people = servings ?: baseServings
+    val factor = if (baseServings != null && people != null) people.toDouble() / baseServings else MULTIPLIERS[multiplierIndex]
+    val servingsLabel = when {
+        people != null -> pluralStringResource(R.plurals.recipes_servings_count, people, people)
+        else -> "×" + MeasureScaler.format(MULTIPLIERS[multiplierIndex])
+    }
+    val canDecrease = if (people != null) people > 1 else multiplierIndex > 0
+    val canIncrease = if (people != null) people < 24 else multiplierIndex < MULTIPLIERS.lastIndex
+    val onDecrease = { if (people != null) servings = people - 1 else multiplierIndex -= 1 }
+    val onIncrease = { if (people != null) servings = people + 1 else multiplierIndex += 1 }
+
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
     val collapseRangePx = with(density) { (HeroHeight - 120.dp).toPx() }
@@ -211,7 +237,7 @@ fun MealDetailsScreen(
                     .fillMaxSize()
                     .verticalScroll(scrollState)
             ) {
-                Hero(meal = meal, scrollPx = scrollState.value)
+                Hero(meal = meal, scrollPx = scrollState.value, collapse = collapse)
 
                 Column(
                     modifier = Modifier
@@ -223,7 +249,7 @@ fun MealDetailsScreen(
                         .padding(top = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    StatsCard(state = recipeInfo, onRetry = { recipeInfoViewModel.load(meal, force = true) })
+                    FactsStrip(state = recipeInfo, onRequest = { recipeInfoViewModel.requestEstimate(meal) })
                     DietBanner(check = dietCheck, profile = dietProfile)
                     cookHistory?.takeIf { it.timesCooked > 0 }?.let { CookedBadge(it) }
 
@@ -238,6 +264,12 @@ fun MealDetailsScreen(
                         meal = meal,
                         atHome = atHome,
                         gathered = gathered,
+                        factor = factor,
+                        servingsLabel = servingsLabel,
+                        canDecrease = canDecrease,
+                        canIncrease = canIncrease,
+                        onDecrease = onDecrease,
+                        onIncrease = onIncrease,
                         onToggle = { i -> gathered = if (i in gathered) gathered - i else gathered + i },
                         onAddMissing = { recipeInfoViewModel.addMissingToShoppingList(meal) }
                     )
@@ -300,7 +332,7 @@ fun MealDetailsScreen(
 /* ---------------------------------------------------------------- Hero & top bar */
 
 @Composable
-private fun Hero(meal: MealDetail, scrollPx: Int) {
+private fun Hero(meal: MealDetail, scrollPx: Int, collapse: Float) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -332,15 +364,17 @@ private fun Hero(meal: MealDetail, scrollPx: Int) {
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 20.dp, end = 20.dp, bottom = SheetOverlap + 20.dp),
+                .padding(start = 20.dp, end = 20.dp, bottom = SheetOverlap + 20.dp)
+                // Gone before the top bar shows its own title, so the two never overlap.
+                .graphicsLayer { alpha = (1f - collapse * 1.6f).coerceIn(0f, 1f) },
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             val area = meal.area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
             val category = meal.category?.takeIf { it.isNotBlank() }
             if (area != null || category != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    area?.let { HeroTag(androidx.compose.material.icons.Icons.Rounded.Place, it) }
-                    category?.let { HeroTag(androidx.compose.material.icons.Icons.Rounded.RestaurantMenu, it) }
+                    area?.let { HeroTag(Icons.Rounded.Place, it) }
+                    category?.let { HeroTag(Icons.Rounded.RestaurantMenu, it) }
                 }
             }
             Text(
@@ -360,7 +394,7 @@ private fun Hero(meal: MealDetail, scrollPx: Int) {
  * reads on bright and busy photos alike.
  */
 @Composable
-private fun HeroTag(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+private fun HeroTag(icon: ImageVector, text: String) {
     Row(
         modifier = Modifier
             .shadow(elevation = 6.dp, shape = RoundedCornerShape(14.dp))
@@ -478,11 +512,13 @@ private fun RoundIconButton(
     }
 }
 
-/* ---------------------------------------------------------------- Stats */
+/* ---------------------------------------------------------------- Facts strip */
 
 @Composable
-private fun StatsCard(state: RecipeInfoState, onRetry: () -> Unit) {
+private fun FactsStrip(state: RecipeInfoState, onRequest: () -> Unit) {
+    val onRetry = onRequest
     when (state) {
+        RecipeInfoState.NotRequested -> EstimatePrompt(onRequest)
         RecipeInfoState.Loading -> {
             val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
                 initialValue = 0.35f,
@@ -490,17 +526,22 @@ private fun StatsCard(state: RecipeInfoState, onRetry: () -> Unit) {
                 animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
                 label = "pulse"
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.alpha(pulse)) {
-                repeat(4) { StatTile(icon = null, value = "", label = "", modifier = Modifier.weight(1f)) }
-            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(84.dp)
+                    .alpha(pulse)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
+            )
         }
 
         is RecipeInfoState.Error -> Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(24.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -518,38 +559,54 @@ private fun StatsCard(state: RecipeInfoState, onRetry: () -> Unit) {
 
         is RecipeInfoState.Loaded -> {
             val info = state.info
-            val tiles = listOfNotNull(
-                info.totalMinutes?.let { Triple(Icons.Rounded.Schedule, formatMinutes(it), stringResource(R.string.recipes_stat_total)) },
-                info.difficulty?.let { Triple(Icons.Rounded.SignalCellularAlt, it, stringResource(R.string.recipes_stat_level)) },
-                info.servings?.let { Triple(Icons.Rounded.Group, it.toString(), stringResource(R.string.recipes_stat_serves)) },
-                info.caloriesPerServing?.let {
+            val time = RecipeTimeDisplay.of(info.totalMinutes, info.prepMinutes, info.cookMinutes)
+            val facts = listOfNotNull(
+                time?.let {
                     Triple(
-                        Icons.Rounded.LocalFireDepartment,
-                        stringResource(R.string.recipes_stat_kcal_value, it),
-                        stringResource(R.string.recipes_stat_kcal)
+                        Icons.Rounded.Schedule,
+                        formatMinutes(it.minutes),
+                        stringResource(if (it.kind == RecipeTimeDisplay.Kind.HANDS_ON) R.string.recipes_stat_hands_on else R.string.recipes_stat_total)
                     )
                 },
+                info.difficulty?.let { Triple(Icons.Rounded.SignalCellularAlt, it, stringResource(R.string.recipes_stat_level)) },
+                info.caloriesPerServing?.let { Triple(Icons.Rounded.LocalFireDepartment, "$it", stringResource(R.string.recipes_stat_kcal_serving)) },
             )
-            if (tiles.isEmpty()) return
+            if (facts.isEmpty()) return
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    tiles.forEach { (icon, value, label) ->
-                        StatTile(icon = icon, value = value, label = label, modifier = Modifier.weight(1f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
+                        .padding(vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    facts.forEachIndexed { i, (icon, value, label) ->
+                        if (i > 0) {
+                            Box(
+                                Modifier
+                                    .width(1.dp)
+                                    .fillMaxHeight(0.7f)
+                                    .background(MaterialTheme.colorScheme.outlineVariant)
+                            )
+                        }
+                        Fact(icon, value, label, Modifier.weight(1f))
                     }
                 }
+                val note = when (val n = time?.note) {
+                    is RecipeTimeDisplay.Note.IncludesResting -> stringResource(R.string.recipes_time_note_resting, formatMinutes(n.totalMinutes))
+                    RecipeTimeDisplay.Note.MostlyWaiting -> stringResource(R.string.recipes_time_note_waiting)
+                    null -> null
+                }
                 Row(
-                    modifier = Modifier.padding(start = 4.dp),
+                    modifier = Modifier.padding(start = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(
-                        androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp)
-                    )
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                     Text(
-                        stringResource(R.string.recipes_ai_estimates),
+                        text = listOfNotNull(stringResource(R.string.recipes_ai_estimates), note).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -560,29 +617,21 @@ private fun StatsCard(state: RecipeInfoState, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun StatTile(icon: ImageVector?, value: String, label: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
-            .padding(vertical = 12.dp, horizontal = 4.dp)
-            .height(64.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Fact(icon: ImageVector, value: String, label: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
         }
+        Spacer(Modifier.height(6.dp))
+        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
-}
-
-@Composable
-private fun formatMinutes(total: Int): String = when {
-    total < 60 -> stringResource(R.string.recipes_time_min, total)
-    total % 60 == 0 -> stringResource(R.string.recipes_time_h, total / 60)
-    else -> stringResource(R.string.recipes_time_h_min_short, total / 60, total % 60)
 }
 
 /* ---------------------------------------------------------------- Diet, history, actions */
@@ -643,12 +692,7 @@ private fun CookedBadge(history: RecipeCookHistory) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Icon(
-            androidx.compose.material.icons.Icons.Rounded.LocalFireDepartment,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-            modifier = Modifier.size(18.dp)
-        )
+        Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(18.dp))
         Text(
             text = pluralStringResource(R.plurals.recipes_cooked_times, history.timesCooked, history.timesCooked).let { times ->
                 if (last != null) stringResource(R.string.recipes_cooked_last, times, last) else times
@@ -665,53 +709,99 @@ private fun CookedBadge(history: RecipeCookHistory) {
 
 @Composable
 private fun QuickActions(hasVideo: Boolean, onPlan: () -> Unit, onCooked: () -> Unit, onVideo: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        ActionTile(painterIcon = R.drawable.ic_meal_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
-        ActionTile(icon = Icons.Rounded.CheckCircle, label = stringResource(R.string.recipes_i_cooked_it), onClick = onCooked)
-        if (hasVideo) ActionTile(icon = Icons.Rounded.PlayCircle, label = stringResource(R.string.recipes_video), onClick = onVideo)
+    // Equal widths so all pills fit on one line, even on narrow screens.
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        ActionPill(painterIcon = R.drawable.ic_meal_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
+        ActionPill(icon = Icons.Rounded.CheckCircle, label = stringResource(R.string.recipes_cooked_short), onClick = onCooked)
+        if (hasVideo) ActionPill(icon = Icons.Rounded.PlayCircle, label = stringResource(R.string.recipes_video), onClick = onVideo)
     }
 }
 
 @Composable
-private fun RowScope.ActionTile(
+private fun RowScope.ActionPill(
     label: String,
     onClick: () -> Unit,
     icon: ImageVector? = null,
     painterIcon: Int? = null,
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
     ) {
-        val tint = MaterialTheme.colorScheme.primary
+        val tint = MaterialTheme.colorScheme.onPrimaryContainer
         when {
-            icon != null -> Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-            painterIcon != null -> Icon(painterResource(painterIcon), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+            icon != null -> Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+            painterIcon != null -> Icon(painterResource(painterIcon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         }
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tint, maxLines = 1)
     }
 }
 
 /* ---------------------------------------------------------------- Ingredients */
 
 @Composable
-private fun SectionHeader(title: String, trailing: String?) {
+private fun SectionHeader(icon: ImageVector, title: String, trailing: @Composable (() -> Unit)? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp),
-        verticalAlignment = Alignment.Bottom
+            .padding(top = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(10.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-        trailing?.let {
-            Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        trailing?.invoke()
+    }
+}
+
+/** Servings when the recipe's yield is known, otherwise a batch multiplier. */
+private val MULTIPLIERS = listOf(0.5, 1.0, 1.5, 2.0, 3.0, 4.0)
+
+@Composable
+private fun ServingsStepper(label: String, canDecrease: Boolean, canIncrease: Boolean, onDecrease: () -> Unit, onIncrease: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        StepperButton(Icons.Rounded.Remove, stringResource(R.string.recipes_fewer_servings), canDecrease, onDecrease)
+        AnimatedContent(targetState = label, label = "servings") { text ->
+            Text(
+                text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
         }
+        StepperButton(Icons.Rounded.Add, stringResource(R.string.recipes_more_servings), canIncrease, onIncrease)
+    }
+}
+
+@Composable
+private fun StepperButton(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            icon,
+            contentDescription = description,
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.3f),
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 
@@ -720,6 +810,12 @@ private fun IngredientsSection(
     meal: MealDetail,
     atHome: List<Boolean>,
     gathered: Set<Int>,
+    factor: Double,
+    servingsLabel: String,
+    canDecrease: Boolean,
+    canIncrease: Boolean,
+    onDecrease: () -> Unit,
+    onIncrease: () -> Unit,
     onToggle: (Int) -> Unit,
     onAddMissing: () -> Unit,
 ) {
@@ -728,15 +824,15 @@ private fun IngredientsSection(
     val haveCount = rows.count { atHome.getOrNull(it.index) == true }
     val missing = rows.size - haveCount
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader(
-            stringResource(R.string.recipes_ingredients),
-            pluralStringResource(R.plurals.recipes_items, rows.size, rows.size)
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(Icons.Rounded.ShoppingBasket, stringResource(R.string.recipes_ingredients)) {
+            ServingsStepper(servingsLabel, canDecrease, canIncrease, onDecrease, onIncrease)
+        }
         if (atHome.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val progress by animateFloatAsState(haveCount / rows.size.toFloat(), label = "pantryProgress")
                 LinearProgressIndicator(
-                    progress = { haveCount / rows.size.toFloat() },
+                    progress = { progress },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
@@ -747,7 +843,7 @@ private fun IngredientsSection(
                 Text(
                     text = when {
                         missing == 0 -> stringResource(R.string.recipes_have_all_at_home)
-                        haveCount == 0 -> stringResource(R.string.recipes_nothing_from_pantry)
+                        haveCount == 0 -> pluralStringResource(R.plurals.recipes_none_in_pantry, rows.size, rows.size)
                         else -> stringResource(R.string.recipes_home_progress, haveCount, rows.size, missing)
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -755,31 +851,30 @@ private fun IngredientsSection(
                 )
             }
         }
-        Text(
-            stringResource(R.string.recipes_tap_to_tick),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Column(
-            Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             rows.forEach { (i, name) ->
                 IngredientRow(
                     name = name.trim(),
-                    measure = meal.measures.getOrNull(i)?.trim().orEmpty(),
+                    measure = MeasureScaler.scale(meal.measures.getOrNull(i).orEmpty(), factor),
                     atHome = atHome.getOrNull(i) == true,
                     checked = i in gathered,
                     onClick = { onToggle(i) }
                 )
             }
         }
+        Text(
+            stringResource(R.string.recipes_tap_to_tick),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
         if (missing > 0 && atHome.isNotEmpty()) {
             OutlinedButton(
                 onClick = onAddMissing,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
+                shape = CircleShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
             ) {
                 Icon(Icons.Rounded.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -791,49 +886,65 @@ private fun IngredientsSection(
 
 @Composable
 private fun IngredientRow(name: String, measure: String, atHome: Boolean, checked: Boolean, onClick: () -> Unit) {
-    val fade by animateColorAsState(
+    val textColor by animateColorAsState(
         if (checked) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurface,
         label = "ingredientText"
+    )
+    val container by animateColorAsState(
+        if (checked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        label = "ingredientRow"
     )
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(container)
             .clickable(role = Role.Checkbox, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        CheckCircle(checked)
+        AsyncImage(
+            model = "$INGREDIENT_IMAGE_URL$name-Small.png",
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(6.dp)
+                .alpha(if (checked) 0.5f else 1f)
+        )
         Column(Modifier.weight(1f)) {
             Text(
                 text = name,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = fade,
-                textDecoration = if (checked) TextDecoration.LineThrough else null
+                fontWeight = FontWeight.SemiBold,
+                color = textColor,
+                textDecoration = if (checked) TextDecoration.LineThrough else null,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-            if (atHome) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Rounded.Home, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
-                    Text(stringResource(R.string.recipes_at_home), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (measure.isNotEmpty()) {
+                    Text(
+                        measure,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = if (checked) 0.5f else 1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (atHome) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Icon(Icons.Rounded.Home, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(12.dp))
+                        Text(stringResource(R.string.recipes_at_home), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                    }
                 }
             }
         }
-        if (measure.isNotEmpty()) {
-            Text(
-                text = measure,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                    .alpha(if (checked) 0.5f else 1f)
-            )
-        }
+        CheckCircle(checked)
     }
 }
 
@@ -845,7 +956,8 @@ private fun CheckCircle(checked: Boolean) {
     )
     Box(
         modifier = Modifier
-            .size(24.dp)
+            .padding(end = 4.dp)
+            .size(26.dp)
             .clip(CircleShape)
             .background(fill)
             .border(2.dp, if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape),
@@ -861,11 +973,17 @@ private fun CheckCircle(checked: Boolean) {
 
 @Composable
 private fun StepsSection(steps: List<String>, done: Set<Int>, onToggle: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            stringResource(R.string.recipes_steps),
-            if (steps.isEmpty()) null else stringResource(R.string.recipes_steps_done, done.size, steps.size)
-        )
+    Column {
+        SectionHeader(Icons.AutoMirrored.Rounded.MenuBook, stringResource(R.string.recipes_method)) {
+            if (steps.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.recipes_steps_done, done.size, steps.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         if (steps.isEmpty()) {
             Text(
                 stringResource(R.string.recipes_no_instructions),
@@ -874,46 +992,101 @@ private fun StepsSection(steps: List<String>, done: Set<Int>, onToggle: (Int) ->
             )
             return@Column
         }
+        val next = steps.indices.firstOrNull { it !in done }
         steps.forEachIndexed { i, step ->
-            val isDone = i in done
-            Row(
+            TimelineStep(
+                number = i + 1,
+                text = step,
+                isDone = i in done,
+                isNext = i == next,
+                isLast = i == steps.lastIndex,
+                onClick = { onToggle(i) }
+            )
+        }
+        if (next == null) {
+            Text(
+                stringResource(R.string.recipes_all_done),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(role = Role.Checkbox, onClick = { onToggle(i) })
-                    .padding(vertical = 6.dp, horizontal = 4.dp)
-                    .alpha(if (isDone) 0.5f else 1f),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(if (isDone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (isDone) {
-                        Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.recipes_done), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
-                    } else {
-                        Text(
-                            "${i + 1}",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-                Text(
-                    text = step,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(top = 2.dp)
-                )
-            }
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 8.dp)
+            )
         }
     }
 }
+
+@Composable
+private fun TimelineStep(number: Int, text: String, isDone: Boolean, isNext: Boolean, isLast: Boolean, onClick: () -> Unit) {
+    val dotColor by animateColorAsState(
+        when {
+            isDone -> MaterialTheme.colorScheme.primary
+            isNext -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.surfaceVariant
+        },
+        label = "dot"
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(34.dp)) {
+            Box(
+                Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(dotColor),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isDone) {
+                    Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.recipes_done), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
+                } else {
+                    Text(
+                        "$number",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isNext) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (!isLast) {
+                Box(
+                    Modifier
+                        .padding(vertical = 4.dp)
+                        .width(2.dp)
+                        .weight(1f)
+                        .clip(CircleShape)
+                        .background(if (isDone) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant)
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(bottom = if (isLast) 0.dp else 16.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(if (isNext) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else Color.Transparent)
+                .clickable(role = Role.Checkbox, onClick = onClick)
+                .padding(horizontal = if (isNext) 14.dp else 4.dp, vertical = if (isNext) 12.dp else 6.dp)
+                .alpha(if (isDone) 0.5f else 1f)
+        ) {
+            if (isNext) {
+                Text(
+                    stringResource(R.string.recipes_up_next),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            }
+            Text(text = text.trim(), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
 
 /* ---------------------------------------------------------------- Bottom bar */
 
@@ -944,6 +1117,53 @@ private fun BottomActionBar(canCook: Boolean, onStartCooking: () -> Unit, onAddT
                     fontWeight = FontWeight.Bold
                 )
             }
+        }
+    }
+}
+
+/** Minutes as "45 min", "2 h" or "1h 30", in the app language. */
+@Composable
+private fun formatMinutes(total: Int): String = when {
+    total < 60 -> stringResource(R.string.recipes_time_min, total)
+    total % 60 == 0 -> stringResource(R.string.recipes_time_h, total / 60)
+    else -> stringResource(R.string.recipes_time_h_min_short, total / 60, total % 60)
+}
+
+/** Asks before spending a Gemini call on time, difficulty and calories for this recipe. */
+@Composable
+private fun EstimatePrompt(onRequest: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
+            .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.recipes_estimate_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                stringResource(R.string.recipes_estimate_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        androidx.compose.material3.FilledTonalButton(onClick = onRequest) {
+            Text(stringResource(R.string.recipes_estimate_action), fontWeight = FontWeight.Bold)
         }
     }
 }

@@ -15,6 +15,9 @@ import kotlinx.coroutines.async
 interface RecipeInfoRepository {
     /** Cached info if present, otherwise one Gemini call whose result is cached. */
     suspend fun getInfo(mealId: String, request: RecipeInfoRequest): Result<RecipeInfo>
+
+    /** Cached info only; never calls Gemini. */
+    suspend fun getCached(mealId: String): RecipeInfo?
 }
 
 /**
@@ -35,6 +38,8 @@ class RecipeInfoRepositoryImpl(
     private val lock = Any()
     private val inFlight = mutableMapOf<String, Deferred<Result<RecipeInfo>>>()
     private val failedAt = mutableMapOf<String, Pair<Long, Throwable>>()
+
+    override suspend fun getCached(mealId: String): RecipeInfo? = dao.get(mealId, PROMPT_VERSION)
 
     override suspend fun getInfo(mealId: String, request: RecipeInfoRequest): Result<RecipeInfo> {
         dao.get(mealId, PROMPT_VERSION)?.let { return Result.success(it) }
