@@ -99,7 +99,7 @@ fun TopBar(
                     if (name == MAIN_HOME_ROUTE && username.isNotEmpty()) {
                         val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
                         Text(
-                            text = "${com.kvrae.easykitchen.presentation.home.HomeGreeting.forHour(hour)}, $username 👋",
+                            text = "${com.kvrae.easykitchen.presentation.home.HomeGreeting.forHour(hour)}, $username",
                             // One line even for long names; headlineSmall wrapped on 360dp phones.
                             style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,

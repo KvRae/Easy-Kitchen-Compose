@@ -202,7 +202,7 @@ fun DayOfWeek.displayName(): String =
 
 /** Plain-text version of the list, for sharing to notes / messaging apps. */
 fun List<ShoppingListItem>.toShareText(weekStart: LocalDate): String = buildString {
-    appendLine("🛒 Shopping list – week of $weekStart")
+    appendLine("Shopping list – week of $weekStart")
     this@toShareText.filter { !it.isChecked && !it.inPantry }.forEach { item ->
         append("• ").append(item.name)
         if (item.measures.isNotEmpty()) append(" (").append(item.measures.joinToString(", ")).append(")")

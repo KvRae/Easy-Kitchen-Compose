@@ -96,8 +96,14 @@ object ShareCardRenderer {
             c.drawRect(rect, Paint().apply {
                 shader = LinearGradient(0f, 0f, WIDTH.toFloat(), PHOTO_HEIGHT, TOMATO, SAFFRON, Shader.TileMode.CLAMP)
             })
-            val p = text(160f, 0x55FFFFFF, bold = true).apply { textAlign = Paint.Align.CENTER }
-            c.drawText("🍲", WIDTH / 2f, PHOTO_HEIGHT / 2f + 56f, p)
+            // A simple plate outline instead of an emoji, which renders differently per device.
+            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 14f
+                color = 0x55FFFFFF
+            }
+            c.drawCircle(WIDTH / 2f, PHOTO_HEIGHT / 2f, 150f, ring)
+            c.drawCircle(WIDTH / 2f, PHOTO_HEIGHT / 2f, 95f, ring)
             return
         }
         // Center-crop the photo into the header.

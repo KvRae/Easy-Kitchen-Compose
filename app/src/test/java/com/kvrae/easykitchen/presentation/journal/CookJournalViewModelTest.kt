@@ -81,7 +81,7 @@ class CookJournalViewModelTest {
         assertEquals(4.0, history.averageRating!!, 0.001)
 
         assertEquals(2, vm.stats.value.currentStreak)
-        assertEquals("Logged! 2-day cooking streak 🔥", messages.last())
+        assertEquals("Logged! 2-day cooking streak", messages.last())
     }
 
     @Test

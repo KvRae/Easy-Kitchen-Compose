@@ -168,6 +168,7 @@ fun MainScreenScaffold(
         },
         content = { paddingValues ->
             MainScreenNavigation(
+                onOpenMeals = { onNavItemChange(MAIN_MEALS_ROUTE) },
                 modifier = Modifier
                     .padding(
                         bottom = paddingValues.calculateBottomPadding(),
@@ -231,6 +232,7 @@ fun MainScreenScaffold(
 @Composable
 fun MainScreenNavigation(
     modifier: Modifier,
+    onOpenMeals: () -> Unit = {},
     navItem: String? = null,
     navController: NavController,
 ) {
@@ -254,6 +256,7 @@ fun MainScreenNavigation(
             HomeScreen(
                 modifier = modifier,
                 navController = navController,
+                onOpenMeals = onOpenMeals,
             )
     }
 }

@@ -136,7 +136,11 @@ class HomeViewModelDashboardTest {
         assertEquals(2, d.pantryCount)
         assertEquals(listOf("Paneer"), d.useSoon)
         // Ready-to-cook first, then "missing 1-2"; recipes using nothing from the pantry are left out.
-        assertEquals(listOf("veg", "almost"), d.pantryPicks.map { it.meal.idResponse })
+        // Paneer expires soon, so the recipe using it comes first and says so.
+        assertEquals(listOf("veg", "almost"), d.pantryPicks.map { it.match.meal.idResponse })
+        assertEquals(listOf("Paneer"), d.pantryPicks.first().usesSoon)
+        // One cooking without a rating isn't enough to suggest cooking it again.
+        assertEquals(emptyList<Any>(), d.cookAgain)
 
         pantry.value = emptyList()
         val empty = vm.dashboardWhen { it.pantryCount == 0 }

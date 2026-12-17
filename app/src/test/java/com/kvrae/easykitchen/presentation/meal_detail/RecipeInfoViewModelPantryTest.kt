@@ -103,6 +103,6 @@ class RecipeInfoViewModelPantryTest {
 
         vm.addMissingToShoppingList(curry)
         coVerify(exactly = 0) { pantryRepo.addShoppingExtras(any()) }
-        assertEquals("You already have everything 🎉", messages.last())
+        assertEquals("You already have everything", messages.last())
     }
 }

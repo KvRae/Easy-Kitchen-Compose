@@ -3,9 +3,32 @@ package com.kvrae.easykitchen.presentation.meals
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -16,125 +39,182 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.kvrae.easykitchen.data.remote.dto.MealResponse
-import com.kvrae.easykitchen.data.remote.dto.asMealDetail
-import com.kvrae.easykitchen.domain.model.FilterOptions
-import com.kvrae.easykitchen.domain.model.MealFilter
+import com.kvrae.easykitchen.presentation.diet.DietFilterBanner
 import com.kvrae.easykitchen.presentation.meals.components.FilterBottomSheet
 import com.kvrae.easykitchen.presentation.meals.components.MealSearchBar
-import com.kvrae.easykitchen.presentation.miscellaneous.components.MealImageCoveredCard
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeTile
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.MealsImageCoveredListLoad
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
 import org.koin.androidx.compose.koinViewModel
 
+/** Browse and search every recipe: search, one-tap categories, advanced filters, grid of tiles. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MealsScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
 ) {
-    val mealsViewModel = koinViewModel<MealsViewModel>()
-    val mealState by mealsViewModel.mealState.collectAsState()
-    val currentFilter by mealsViewModel.currentFilter.collectAsState()
-    val filterOptions by mealsViewModel.filterOptions.collectAsState()
-    var isRefreshing by remember { mutableStateOf(false) }
-    val refreshingState = rememberPullToRefreshState()
+    val viewModel = koinViewModel<MealsViewModel>()
+    val mealState by viewModel.mealState.collectAsState()
+    val currentFilter by viewModel.currentFilter.collectAsState()
+    val filterOptions by viewModel.filterOptions.collectAsState()
+    val savedIds by viewModel.savedMealIds.collectAsState()
+    val dietProfile by viewModel.dietProfile.collectAsState()
+    val dietFilterEnabled by viewModel.dietFilterEnabled.collectAsState()
+    val hiddenByDiet by viewModel.hiddenByDiet.collectAsState()
     var showFilterSheet by remember { mutableStateOf(false) }
+    val hasFilters = viewModel.hasActiveFilters()
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         MealSearchBar(
             searchQuery = currentFilter.searchQuery,
-            onSearchQueryChange = { query ->
-                mealsViewModel.updateSearchQuery(query)
-            },
+            onSearchQueryChange = viewModel::updateSearchQuery,
             onFilterClick = { showFilterSheet = true },
-            hasActiveFilters = mealsViewModel.hasActiveFilters()
+            hasActiveFilters = currentFilter.areas.isNotEmpty() || currentFilter.categories.size > 1
         )
-        val dietProfile by mealsViewModel.dietProfile.collectAsState()
-        val dietFilterEnabled by mealsViewModel.dietFilterEnabled.collectAsState()
-        val hiddenByDiet by mealsViewModel.hiddenByDiet.collectAsState()
+
+        // One-tap categories; the sheet still handles several categories, cuisines and sorting.
+        if (filterOptions.availableCategories.isNotEmpty()) {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item(key = "all") {
+                    CategoryChip("All", selected = currentFilter.categories.isEmpty()) {
+                        viewModel.applyFilter(currentFilter.copy(categories = emptySet()))
+                    }
+                }
+                items(filterOptions.availableCategories, key = { it }) { category ->
+                    val selected = category in currentFilter.categories
+                    CategoryChip(category, selected) {
+                        viewModel.applyFilter(
+                            currentFilter.copy(categories = if (selected) emptySet() else setOf(category))
+                        )
+                    }
+                }
+            }
+        }
+
         if (dietProfile.isActive) {
-            com.kvrae.easykitchen.presentation.diet.DietFilterBanner(
+            DietFilterBanner(
                 summary = dietProfile.summary(),
                 enabled = dietFilterEnabled,
                 hiddenCount = hiddenByDiet,
-                onToggle = mealsViewModel::setDietFilterEnabled,
+                onToggle = viewModel::setDietFilterEnabled,
             )
         }
-    PullToRefreshBox(
-        isRefreshing = isRefreshing,
-        state = refreshingState,
-        onRefresh = {
-            mealsViewModel.fetchMeals()
-        }
-    ) {
-        when (mealState) {
-            is MealState.Loading -> MealsImageCoveredListLoad()
-            is MealState.Error -> NoDataScreen(message = (mealState as MealState.Error).message)
-            is MealState.Success -> MealScreenContent(
-                mealList = (mealState as MealState.Success).data,
-                onMealClick = { mealId ->
-                    navController.navigate("${MEAL_DETAILS_SCREEN_ROUTE}/$mealId")
-                },
-                onFavoriteClick = { meal ->
-                    mealsViewModel.toggleFavorite(meal)
-                },
-                mealsViewModel = mealsViewModel,
-                currentFilter = currentFilter,
-                filterOptions = filterOptions,
-            )
-        }
-        }
-        if (showFilterSheet) {
-            FilterBottomSheet(
-                currentFilter = currentFilter,
-                availableCategories = filterOptions.availableCategories,
-                availableAreas = filterOptions.availableAreas,
-                onDismiss = { showFilterSheet = false },
-                onApplyFilter = { filter ->
-                    mealsViewModel.applyFilter(filter)
+
+        PullToRefreshBox(
+            isRefreshing = false,
+            state = rememberPullToRefreshState(),
+            onRefresh = viewModel::fetchMeals,
+            modifier = Modifier.weight(1f)
+        ) {
+            when (val state = mealState) {
+                is MealState.Loading -> MealsImageCoveredListLoad()
+                // Filtering down to nothing is reported as an error; show a friendly empty state instead.
+                is MealState.Error -> if (hasFilters) {
+                    NoMatches(onClear = viewModel::clearFilters)
+                } else {
+                    NoDataScreen(message = state.message)
                 }
-            )
+                is MealState.Success -> LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    item(key = "count", span = { GridItemSpan(maxLineSpan) }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                if (state.data.size == 1) "1 recipe" else "${state.data.size} recipes",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (hasFilters) TextButton(onClick = viewModel::clearFilters) { Text("Clear") }
+                        }
+                    }
+                    items(state.data, key = { it.idResponse ?: it.hashCode() }) { meal ->
+                        RecipeTile(
+                            title = meal.strMeal,
+                            image = meal.strMealThumb,
+                            area = meal.strArea,
+                            category = meal.strCategory,
+                            isSaved = meal.idResponse in savedIds,
+                            onToggleSave = { viewModel.toggleFavorite(meal) },
+                            onClick = { meal.idResponse?.let { navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/$it") } }
+                        )
+                    }
+                }
+            }
         }
+    }
+
+    if (showFilterSheet) {
+        FilterBottomSheet(
+            currentFilter = currentFilter,
+            availableCategories = filterOptions.availableCategories,
+            availableAreas = filterOptions.availableAreas,
+            onDismiss = { showFilterSheet = false },
+            onApplyFilter = viewModel::applyFilter
+        )
     }
 }
 
 @Composable
-fun MealScreenContent(
-    modifier: Modifier = Modifier,
-    mealList: List<MealResponse>,
-    onMealClick: (String) -> Unit,
-    onFavoriteClick: (MealResponse) -> Unit = {},
-    mealsViewModel: MealsViewModel,
-    currentFilter: MealFilter = mealsViewModel.currentFilter.collectAsState().value,
-    filterOptions: FilterOptions = mealsViewModel.filterOptions.collectAsState().value,
-) {
-    val savedMealIds by mealsViewModel.savedMealIds.collectAsState()
+private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
+        leadingIcon = if (selected) {
+            { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+        } else null,
+        shape = CircleShape,
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        border = null,
+    )
+}
 
-    LazyColumn(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface)
+@Composable
+private fun NoMatches(onClear: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        // Search Bar with Filter Button
-        items(
-            count = mealList.size,
-            key = { index -> mealList[index].idResponse ?: index },
-        ) { index ->
-            MealImageCoveredCard(
-                meal = mealList[index].asMealDetail(),
-                onMealClick = {
-                    onMealClick(mealList[index].asMealDetail().id ?: "")
-                },
-                onFavoriteClick = {
-                    onFavoriteClick(mealList[index])
-                },
-                isFavorite = savedMealIds.contains(mealList[index].idResponse)
-            )
-        }
-        }
+        Icon(
+            Icons.Rounded.SearchOff,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+            modifier = Modifier.size(72.dp)
+        )
+        Spacer(Modifier.height(12.dp))
+        Text("No recipes match", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            "Try another word or category, or clear your filters.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onClear) { Text("Clear filters") }
+    }
 }
