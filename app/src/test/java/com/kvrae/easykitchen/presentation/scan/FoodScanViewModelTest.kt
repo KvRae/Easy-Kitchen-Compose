@@ -6,7 +6,7 @@ import com.kvrae.easykitchen.data.repository.PantryRepository
 import com.kvrae.easykitchen.domain.model.DetectedFood
 import com.kvrae.easykitchen.domain.model.ScanConfidence
 import com.kvrae.easykitchen.domain.model.ScanSource
-import com.kvrae.easykitchen.domain.usecases.AddToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
 import com.kvrae.easykitchen.domain.usecases.PrepareScanCandidatesUseCase
 import com.kvrae.easykitchen.domain.usecases.ScanFoodUseCase
@@ -38,7 +38,7 @@ class FoodScanViewModelTest {
         ScanFoodUseCase(scanRepo),
         PrepareScanCandidatesUseCase(),
         ObservePantryUseCase(pantryRepo),
-        AddToPantryUseCase(pantryRepo),
+        MoveBoughtToPantryUseCase(pantryRepo),
     )
 
     @Before
@@ -65,7 +65,7 @@ class FoodScanViewModelTest {
         vm.toggle("Butter")
         vm.addSelected()
 
-        coVerify(exactly = 1) { pantryRepo.add(match { it.single().name == "Eggs" }) }
+        coVerify(exactly = 1) { pantryRepo.moveBoughtToPantry(match { it.single().name == "Eggs" }) }
         assertEquals(ScanState.Added(1), vm.state.value)
     }
 
@@ -87,5 +87,16 @@ class FoodScanViewModelTest {
         val vm = vm()
         vm.analyze(byteArrayOf(1), ScanSource.FRIDGE, emptyList())
         assertEquals(ScanState.Error("Too many scans right now."), vm.state.value)
+    }
+
+    @Test
+    fun `receipt scans use the receipt source`() {
+        coEvery { scanRepo.scan(any(), ScanSource.RECEIPT) } returns Result.success(
+            listOf(DetectedFood("Chicken Breast", ScanConfidence.HIGH))
+        )
+        val vm = vm()
+        vm.analyze(byteArrayOf(2), ScanSource.RECEIPT, emptyList())
+        assertEquals(1, (vm.state.value as ScanState.Review).selectedCount)
+        coVerify { scanRepo.scan(any(), ScanSource.RECEIPT) }
     }
 }

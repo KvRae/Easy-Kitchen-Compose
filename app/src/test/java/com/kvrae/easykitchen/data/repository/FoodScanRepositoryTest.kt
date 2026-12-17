@@ -59,4 +59,21 @@ class FoodScanRepositoryTest {
     fun `empty result parses`() {
         assertTrue(FoodScanRemoteDataSourceImpl.parse("{\"items\":[]}").isEmpty())
     }
+
+    @Test
+    fun `same photo scanned as a different source is a new call`() = runTest {
+        val remote = FakeRemote()
+        val repo = FoodScanRepositoryImpl(remote)
+        repo.scan(byteArrayOf(1), ScanSource.FRIDGE)
+        repo.scan(byteArrayOf(1), ScanSource.RECEIPT)
+        assertEquals(2, remote.calls)
+    }
+
+    @Test
+    fun `receipt prompt asks for translation and skips non-food`() {
+        val prompt = FoodScanRemoteDataSourceImpl.promptFor(ScanSource.RECEIPT)
+        assertTrue(prompt.contains("receipt"))
+        assertTrue(prompt.contains("Skip non-food"))
+        assertTrue(ScanSource.RECEIPT.maxImageSide > ScanSource.FRIDGE.maxImageSide)
+    }
 }

@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -92,7 +93,7 @@ fun FoodScanScreen(
         photoUri = uri
         val known = (ingredientState as? IngredientState.Success)?.ingredients?.mapNotNull { it.strIngredient }.orEmpty()
         scope.launch {
-            val bytes = runCatching { withContext(Dispatchers.IO) { ScanImageLoader.loadJpeg(context, uri) } }
+            val bytes = runCatching { withContext(Dispatchers.IO) { ScanImageLoader.loadJpeg(context, uri, source.maxImageSide) } }
             bytes.fold(
                 onSuccess = { viewModel.analyze(it, source, known) },
                 onFailure = { viewModel.onImageError(it.message ?: "Couldn't read that image.") }
@@ -207,16 +208,21 @@ fun FoodScanScreen(
 
 private fun ScanSource.title() = when (this) {
     ScanSource.FRIDGE -> "Scan your fridge"
+    ScanSource.RECEIPT -> "Scan a receipt"
 }
 
 private fun ScanSource.analyzingText() = when (this) {
     ScanSource.FRIDGE -> "Spotting ingredients…"
+    ScanSource.RECEIPT -> "Reading your receipt…"
 }
 
 private fun ScanSource.introText() = when (this) {
     ScanSource.FRIDGE ->
         "Snap your open fridge, a shelf or your shopping on the counter. We'll list the foods we can see " +
             "so you can add them to your pantry in one go."
+    ScanSource.RECEIPT ->
+        "Back from the shops? Photograph your receipt, flat and in good light. We'll pick out the food " +
+            "you bought, add it to your pantry and tick it off your shopping list."
 }
 
 @Composable
@@ -229,7 +235,7 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            Icons.Rounded.CameraAlt,
+            if (source == ScanSource.RECEIPT) Icons.AutoMirrored.Rounded.ReceiptLong else Icons.Rounded.CameraAlt,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
             modifier = Modifier.size(96.dp)

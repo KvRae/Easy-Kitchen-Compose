@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.domain.model.ScanCandidate
 import com.kvrae.easykitchen.domain.model.ScanSource
-import com.kvrae.easykitchen.domain.usecases.AddToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
 import com.kvrae.easykitchen.domain.usecases.PrepareScanCandidatesUseCase
 import com.kvrae.easykitchen.domain.usecases.ScanFoodUseCase
@@ -29,7 +29,7 @@ class FoodScanViewModel(
     private val scanFood: ScanFoodUseCase,
     private val prepareCandidates: PrepareScanCandidatesUseCase,
     private val observePantry: ObservePantryUseCase,
-    private val addToPantry: AddToPantryUseCase,
+    private val moveBoughtToPantry: MoveBoughtToPantryUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<ScanState>(ScanState.Idle)
@@ -79,7 +79,8 @@ class FoodScanViewModel(
         val toAdd = review.candidates.filter { it.selected && !it.alreadyInPantry }
         if (toAdd.isEmpty()) return
         viewModelScope.launch {
-            toAdd.forEach { addToPantry(it.name) }
+            // Adds to the pantry and takes the same items off the shopping list, in one transaction.
+            moveBoughtToPantry(toAdd.map { it.name })
             _state.value = ScanState.Added(toAdd.size)
         }
     }

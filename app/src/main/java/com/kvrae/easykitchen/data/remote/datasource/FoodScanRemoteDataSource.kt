@@ -98,6 +98,13 @@ class FoodScanRemoteDataSourceImpl : FoodScanRemoteDataSource {
                 "This is a photo of a fridge, cupboard or kitchen counter. List the distinct food ingredients " +
                     "you can see. Skip containers whose contents you can't identify, and non-food items. " +
                     "Use confidence \"low\" when you are guessing. " + FORMAT
+            ScanSource.RECEIPT ->
+                "This is a photo of a grocery receipt, possibly in a language other than English. List the " +
+                    "food and drink items that were bought, turning abbreviated or foreign receipt lines into " +
+                    "generic English grocery names (e.g. \"ORG BNLS CHKN BRST\" -> \"Chicken Breast\", " +
+                    "\"LAIT DEMI-ECR\" -> \"Milk\"). Skip non-food lines (bags, cleaning products, toiletries), " +
+                    "prices, discounts, totals and taxes. Use confidence \"low\" when an abbreviation is unclear. " +
+                    FORMAT
         }
     }
 }

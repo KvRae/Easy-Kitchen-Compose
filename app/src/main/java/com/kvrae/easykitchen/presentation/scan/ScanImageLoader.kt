@@ -10,22 +10,22 @@ import java.io.ByteArrayOutputStream
 import kotlin.math.max
 
 /**
- * Loads a photo and shrinks it before upload: the long side is capped at [MAX_SIDE] px and it's
+ * Loads a photo and shrinks it before upload: the long side is capped at [maxSide] px and it's
  * re-encoded as JPEG. A 12 MP photo becomes ~100-200 KB, which keeps the upload fast and the
  * image token cost low, while foods stay recognisable.
  */
 object ScanImageLoader {
-    const val MAX_SIDE = 1024
+    const val DEFAULT_MAX_SIDE = 1024
     private const val QUALITY = 80
 
-    fun loadJpeg(context: Context, uri: Uri): ByteArray {
+    fun loadJpeg(context: Context, uri: Uri, maxSide: Int = DEFAULT_MAX_SIDE): ByteArray {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
         require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Couldn't read that image." }
 
         var sample = 1
-        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
+        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
         val decoded = resolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
         } ?: error("Couldn't read that image.")
@@ -39,7 +39,7 @@ object ScanImageLoader {
             }
         } ?: 0f
 
-        val scale = MAX_SIDE.toFloat() / max(decoded.width, decoded.height)
+        val scale = maxSide.toFloat() / max(decoded.width, decoded.height)
         val matrix = Matrix().apply {
             if (scale < 1f) postScale(scale, scale)
             if (rotation != 0f) postRotate(rotation)

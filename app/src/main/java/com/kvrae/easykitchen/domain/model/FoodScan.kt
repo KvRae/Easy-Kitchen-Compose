@@ -1,9 +1,15 @@
 package com.kvrae.easykitchen.domain.model
 
 /** What kind of photo is being scanned; each gets its own prompt. */
-enum class ScanSource {
+enum class ScanSource(
+    /** Long side the photo is shrunk to before upload. Receipts need more pixels to stay legible. */
+    val maxImageSide: Int,
+) {
     /** Fridge, cupboard or counter: identify visible foods. */
-    FRIDGE,
+    FRIDGE(1024),
+
+    /** Grocery receipt: read the food lines. */
+    RECEIPT(2048),
 }
 
 enum class ScanConfidence { HIGH, MEDIUM, LOW }

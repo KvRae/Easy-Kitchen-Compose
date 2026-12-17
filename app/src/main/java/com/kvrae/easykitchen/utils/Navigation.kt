@@ -221,8 +221,14 @@ fun Navigation() {
         composable(Screen.BasketScreen.route) {
             BasketScreen(navController = navController)
         }
-        composable(Screen.FoodScanScreen.route) {
-            com.kvrae.easykitchen.presentation.scan.FoodScanScreen(navController = navController)
+        composable(
+            route = "${Screen.FoodScanScreen.route}?source={source}",
+            arguments = listOf(androidx.navigation.navArgument("source") { defaultValue = "FRIDGE" })
+        ) { backStackEntry ->
+            val source = backStackEntry.arguments?.getString("source")
+                ?.let { name -> com.kvrae.easykitchen.domain.model.ScanSource.entries.firstOrNull { it.name == name } }
+                ?: com.kvrae.easykitchen.domain.model.ScanSource.FRIDGE
+            com.kvrae.easykitchen.presentation.scan.FoodScanScreen(navController = navController, source = source)
         }
         composable(Screen.SavedMealsScreen.route) {
             com.kvrae.easykitchen.presentation.meals.SavedMealsScreen(navController = navController)

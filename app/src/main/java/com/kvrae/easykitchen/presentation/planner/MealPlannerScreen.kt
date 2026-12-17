@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -133,6 +134,14 @@ fun MealPlannerScreen(
                         }
                     }
                     if (selectedTab == 1 && shoppingList.isNotEmpty()) {
+                        IconButton(onClick = {
+                            navController.navigate("${com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE}?source=RECEIPT")
+                        }) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ReceiptLong,
+                                contentDescription = "Scan receipt to tick off what you bought"
+                            )
+                        }
                         if (shoppingList.any { it.isChecked }) {
                             IconButton(onClick = viewModel::moveCheckedToPantry) {
                                 Icon(Icons.Rounded.Kitchen, contentDescription = "Move bought items to pantry")
