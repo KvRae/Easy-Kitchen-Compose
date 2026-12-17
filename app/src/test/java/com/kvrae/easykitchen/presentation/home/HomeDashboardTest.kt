@@ -97,3 +97,29 @@ class HomeDashboardPicksTest {
         assertEquals(listOf("b", "a", "c"), HomeDashboard.cookAgain(logs, meals).map { it.idResponse })
     }
 }
+
+class HomeDashboardDistinctRowsTest {
+    private fun m(id: String) = com.kvrae.easykitchen.data.remote.dto.MealResponse(
+        idResponse = id, strArea = null, strCategory = null, strImageSource = null,
+        strIngredient1 = null, strIngredient2 = null, strIngredient3 = null, strIngredient4 = null,
+        strIngredient5 = null, strIngredient6 = null, strIngredient7 = null, strIngredient8 = null,
+        strIngredient9 = null, strIngredient10 = null, strIngredient11 = null, strIngredient12 = null,
+        strIngredient13 = null, strIngredient14 = null, strIngredient15 = null, strIngredient16 = null,
+        strIngredient17 = null, strIngredient18 = null, strIngredient19 = null, strIngredient20 = null,
+        strInstructions = null, strMeal = id, strMealThumb = null,
+        strMeasure1 = null, strMeasure2 = null, strMeasure3 = null, strMeasure4 = null, strMeasure5 = null,
+        strMeasure6 = null, strMeasure7 = null, strMeasure8 = null, strMeasure9 = null, strMeasure10 = null,
+        strMeasure11 = null, strMeasure12 = null, strMeasure13 = null, strMeasure14 = null, strMeasure15 = null,
+        strMeasure16 = null, strMeasure17 = null, strMeasure18 = null, strMeasure19 = null, strMeasure20 = null,
+        strSource = null, strYoutube = null,
+    )
+
+    @Test
+    fun `each recipe is kept only in the first row it appears in`() {
+        val rows = HomeDashboard.distinctRows(
+            listOf(listOf(m("a"), m("b")), listOf(m("b"), m("c")), listOf(m("a"), m("c"), m("d"))),
+            alreadyShown = setOf("x", "d")
+        )
+        assertEquals(listOf(listOf("a", "b"), listOf("c"), emptyList()), rows.map { r -> r.map { it.idResponse } })
+    }
+}

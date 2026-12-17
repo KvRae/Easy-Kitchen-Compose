@@ -163,9 +163,16 @@ private fun HomeContent(
     timeMeals: (List<MealResponse>) -> Pair<String, List<MealResponse>>,
 ) {
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
-    val (timeTitle, ideas) = remember(meals) { timeMeals(meals) }
-    val local = remember(meals, area) { if (area == null) emptyList() else areaMeals(meals) }
-    val saved = remember(meals, savedIds) { meals.filter { it.idResponse in savedIds } }
+    val (timeTitle, allIdeas) = remember(meals) { timeMeals(meals) }
+    val allLocal = remember(meals, area) { if (area == null) emptyList() else areaMeals(meals) }
+    val allSaved = remember(meals, savedIds) { meals.filter { it.idResponse in savedIds } }
+    // Each recipe appears once on Home, in the most useful row it belongs to.
+    val (cookAgain, saved, ideas, local) = remember(dashboard, allSaved, allIdeas, allLocal) {
+        HomeDashboard.distinctRows(
+            listOf(dashboard.cookAgain, allSaved, allIdeas, allLocal),
+            alreadyShown = dashboard.pantryPicks.map { it.match.meal.idResponse }.toSet()
+        )
+    }
     val pad = Modifier.padding(horizontal = 16.dp)
 
     LazyColumn(
@@ -273,7 +280,7 @@ private fun HomeContent(
             icon = Icons.Rounded.History,
             title = "Cook again",
             subtitle = "Recipes you loved",
-            meals = dashboard.cookAgain,
+            meals = cookAgain,
             savedIds = savedIds,
             actions = actions,
             onSeeAll = { actions.open(Screen.CookJournalScreen.route) },

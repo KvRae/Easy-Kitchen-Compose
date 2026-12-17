@@ -49,6 +49,15 @@ data class HomeDashboard(
                 .take(MAX_PANTRY_PICKS)
         }
 
+        /**
+         * Removes recipes already shown in an earlier row, so each recipe appears once on Home.
+         * Rows are given in screen order; [alreadyShown] holds ids shown above them.
+         */
+        fun distinctRows(rows: List<List<MealResponse>>, alreadyShown: Set<String?> = emptySet()): List<List<MealResponse>> {
+            val seen = alreadyShown.toMutableSet()
+            return rows.map { row -> row.filter { seen.add(it.idResponse) } }
+        }
+
         /** Liked recipes from the journal, best first, limited to recipes currently shown. */
         fun cookAgain(logs: List<CookLog>, meals: List<MealResponse>): List<MealResponse> {
             val byId = meals.associateBy { it.idResponse }
