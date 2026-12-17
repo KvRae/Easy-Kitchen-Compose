@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.RestaurantMenu
@@ -196,6 +197,29 @@ fun ChatScreen(
                 color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
             ) {
+                Column {
+                val chefContext by viewModel.chefContext.collectAsState()
+                val personalize by viewModel.personalize.collectAsState()
+                if (chefContext != null) {
+                    androidx.compose.material3.FilterChip(
+                        selected = personalize,
+                        onClick = { viewModel.setPersonalize(!personalize) },
+                        label = {
+                            Text(
+                                if (personalize) "Using your diet & pantry" else "Not using your diet & pantry",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        },
+                        leadingIcon = {
+                            androidx.compose.material3.Icon(
+                                Icons.Rounded.Eco,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        modifier = Modifier.padding(start = 20.dp, top = 8.dp)
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .navigationBarsPadding()
@@ -264,6 +288,7 @@ fun ChatScreen(
                             modifier = Modifier.size(20.dp)
                         )
                     }
+                }
                 }
             }
         }
