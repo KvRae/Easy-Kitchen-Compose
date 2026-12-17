@@ -21,6 +21,9 @@ import io.mockk.mockkStatic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -62,6 +65,13 @@ class HomeViewModelDietTest {
         )
     }
 
+    /** Filtering runs on Dispatchers.Default, so wait (bounded) for the expected list. */
+    private fun HomeViewModel.mealIdsOnceThere(count: Int): List<String?> = runBlocking {
+        withTimeout(5_000) {
+            homeState.first { it is HomeState.Success && it.meals.size == count }
+        }.let { (it as HomeState.Success).meals.map { m -> m.idResponse } }
+    }
+
     @Test
     fun `home recipes follow the diet profile live`() {
         val meals = listOf(meal("veg", "Spinach", "Paneer"), meal("beef", "Beef", "Onion"))
@@ -85,12 +95,12 @@ class HomeViewModelDietTest {
             ObserveDietProfileUseCase(profileRepo), CheckMealDietUseCase(),
         )
 
-        assertEquals(listOf("veg", "beef"), (vm.homeState.value as HomeState.Success).meals.map { it.idResponse })
+        assertEquals(listOf("veg", "beef"), vm.mealIdsOnceThere(2))
 
         profile.value = DietProfile(diet = DietType.VEGETARIAN)
-        assertEquals(listOf("veg"), (vm.homeState.value as HomeState.Success).meals.map { it.idResponse })
+        assertEquals(listOf("veg"), vm.mealIdsOnceThere(1))
 
         profile.value = DietProfile()
-        assertEquals(2, (vm.homeState.value as HomeState.Success).meals.size)
+        assertEquals(listOf("veg", "beef"), vm.mealIdsOnceThere(2))
     }
 }

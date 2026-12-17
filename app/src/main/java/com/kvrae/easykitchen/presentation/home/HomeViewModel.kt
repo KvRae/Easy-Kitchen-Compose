@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.stateIn
 import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
@@ -38,7 +40,10 @@ class HomeViewModel(
         if (state is HomeState.Success && profile.isActive) {
             state.copy(meals = state.meals.filter { checkMealDiet.isCompatible(it, profile) })
         } else state
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, HomeState.Loading)
+    }
+        // Keyword checks over every recipe: keep them off the main thread.
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, HomeState.Loading)
 
     private val _userLocation = MutableStateFlow<UserLocation?>(null)
     val userLocation: StateFlow<UserLocation?> = _userLocation
