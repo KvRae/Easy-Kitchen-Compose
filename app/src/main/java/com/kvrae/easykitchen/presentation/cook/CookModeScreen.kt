@@ -416,8 +416,10 @@ private fun IngredientsChecklist(meal: MealDetail, checked: Set<Int>, onToggle: 
 @Composable
 private fun KeepScreenOn() {
     val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
+    val prefs = org.koin.compose.koinInject<com.kvrae.easykitchen.utils.UserPreferencesManager>()
+    val enabled by prefs.keepScreenOnWhileCooking.collectAsState(initial = true)
+    DisposableEffect(view, enabled) {
+        view.keepScreenOn = enabled
         onDispose { view.keepScreenOn = false }
     }
 }

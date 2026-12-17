@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.AlertDialog
@@ -123,13 +124,11 @@ fun ModalDrawerSheetContent(
             color = MaterialTheme.colorScheme.outlineVariant
         )
 
-//        DrawerFooterItem(
-//            icon = Icons.Rounded.Settings,
-//            label = "Settings",
-//            onClick = {
-//                onSettingsClick()
-//            }
-//        )
+        DrawerFooterItem(
+            icon = Icons.Rounded.Settings,
+            label = "Settings",
+            onClick = onSettingsClick
+        )
         DrawerFooterItem(
             icon = Icons.Rounded.Info,
             label = "About EasyKitchen",
@@ -243,7 +242,7 @@ private fun DrawerFooterItem(
 }
 
 @Composable
-private fun LogoutConfirmationDialog(
+internal fun LogoutConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
