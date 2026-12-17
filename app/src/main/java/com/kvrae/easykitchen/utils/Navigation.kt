@@ -51,6 +51,7 @@ const val MAIN_SCREEN_ROUTE = "main"
 const val MEAL_DETAILS_SCREEN_ROUTE = "details"
 const val FILTERED_MEALS_ROUTE = "filtered_meals"
 const val BASKET_ROUTE = "basket"
+const val FOOD_SCAN_ROUTE = "food_scan"
 const val SAVED_MEALS_ROUTE = "saved_meals"
 const val SETTINGS_ROUTE = "settings"
 const val MEAL_PLANNER_ROUTE = "meal_planner"
@@ -91,6 +92,8 @@ sealed class Screen(
     data object FilteredMealsScreen : Screen(FILTERED_MEALS_ROUTE)
 
     data object BasketScreen : Screen(BASKET_ROUTE)
+
+    data object FoodScanScreen : Screen(FOOD_SCAN_ROUTE)
 
     data object SavedMealsScreen : Screen(SAVED_MEALS_ROUTE)
 
@@ -217,6 +220,9 @@ fun Navigation() {
         }
         composable(Screen.BasketScreen.route) {
             BasketScreen(navController = navController)
+        }
+        composable(Screen.FoodScanScreen.route) {
+            com.kvrae.easykitchen.presentation.scan.FoodScanScreen(navController = navController)
         }
         composable(Screen.SavedMealsScreen.route) {
             com.kvrae.easykitchen.presentation.meals.SavedMealsScreen(navController = navController)

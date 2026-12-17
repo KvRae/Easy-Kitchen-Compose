@@ -195,6 +195,12 @@ val dataModule = module {
     }
 
     single { SavedMealRepository(get()) }
+    single<com.kvrae.easykitchen.data.remote.datasource.FoodScanRemoteDataSource> {
+        com.kvrae.easykitchen.data.remote.datasource.FoodScanRemoteDataSourceImpl()
+    }
+    single<com.kvrae.easykitchen.data.repository.FoodScanRepository> {
+        com.kvrae.easykitchen.data.repository.FoodScanRepositoryImpl(get())
+    }
 
     single<MealPlanRepository> { MealPlanRepositoryImpl(get()) }
     single<PantryRepository> { PantryRepositoryImpl(get(), get(), get()) }
@@ -263,6 +269,8 @@ val domainModule = module {
     factory { DeleteSavedMealUseCase(get()) }
     factory { GetSavedMealsUseCase(get()) }
     factory { ClearSavedMealsUseCase(get()) }
+    factory { com.kvrae.easykitchen.domain.usecases.ScanFoodUseCase(get()) }
+    factory { com.kvrae.easykitchen.domain.usecases.PrepareScanCandidatesUseCase() }
     factory { ForgetPasswordUseCase(get()) }
     factory { VerifyResetCodeUseCase(get()) }
     factory { ResetPasswordUseCase(get()) }
@@ -314,6 +322,7 @@ val presentationModule = module {
         )
     }
     viewModel { SavedMealsViewModel(get(), get(), get()) }
+    viewModel { com.kvrae.easykitchen.presentation.scan.FoodScanViewModel(get(), get(), get(), get()) }
     viewModel {
         MealPlannerViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
