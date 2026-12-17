@@ -12,7 +12,11 @@ import com.kvrae.easykitchen.domain.usecases.AddMealToPlanUseCase
 import com.kvrae.easykitchen.domain.usecases.BuildShoppingListUseCase
 import com.kvrae.easykitchen.domain.usecases.ClearShoppingChecksUseCase
 import com.kvrae.easykitchen.domain.usecases.ClearWeekPlanUseCase
+import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.isCompatible
+import kotlinx.coroutines.flow.first
 import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveShoppingExtrasUseCase
@@ -67,6 +71,8 @@ class MealPlannerViewModel(
     observePantry: ObservePantryUseCase,
     private val removeShoppingExtra: RemoveShoppingExtraUseCase,
     private val moveBoughtToPantry: MoveBoughtToPantryUseCase,
+    private val observeDietProfile: ObserveDietProfileUseCase,
+    private val checkMealDiet: CheckMealDietUseCase,
 ) : ViewModel() {
 
     val today: LocalDate = LocalDate.parse(dateProvider.todayKey())
@@ -122,7 +128,12 @@ class MealPlannerViewModel(
         _pickerState.value = RecipePickerState.Loading
         viewModelScope.launch {
             _pickerState.value = getMeals().fold(
-                onSuccess = { meals -> RecipePickerState.Loaded(meals.filter { !it.idResponse.isNullOrBlank() }) },
+                onSuccess = { meals ->
+                    val profile = observeDietProfile().first()
+                    RecipePickerState.Loaded(
+                        meals.filter { !it.idResponse.isNullOrBlank() && checkMealDiet.isCompatible(it, profile) }
+                    )
+                },
                 onFailure = { RecipePickerState.Error(it.message ?: "Couldn't load recipes") }
             )
         }

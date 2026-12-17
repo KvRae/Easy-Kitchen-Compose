@@ -6,7 +6,11 @@ import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.MealMatch
 import com.kvrae.easykitchen.domain.model.PantryMatchResult
 import com.kvrae.easykitchen.domain.usecases.AddToShoppingListUseCase
+import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.isCompatible
+import kotlinx.coroutines.flow.first
 import com.kvrae.easykitchen.domain.usecases.MatchMealsToPantryUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -19,7 +23,15 @@ class FilteredMealsViewModel(
     private val getMealsUseCase: GetMealsUseCase,
     private val matchMealsToPantryUseCase: MatchMealsToPantryUseCase,
     private val addToShoppingListUseCase: AddToShoppingListUseCase,
+    private val observeDietProfile: ObserveDietProfileUseCase,
+    private val checkMealDiet: CheckMealDietUseCase,
 ) : ViewModel() {
+
+    /** Recipes matching the user's diet profile only. */
+    private suspend fun dietMeals(meals: List<MealResponse>): List<MealResponse> {
+        val profile = observeDietProfile().first()
+        return if (profile.isActive) meals.filter { checkMealDiet.isCompatible(it, profile) } else meals
+    }
 
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages: Flow<String> = _messages.receiveAsFlow()
@@ -59,7 +71,7 @@ class FilteredMealsViewModel(
                 result.fold(
                     onSuccess = { meals ->
                         val result = matchMealsToPantryUseCase(
-                            meals = meals,
+                            meals = dietMeals(meals),
                             haveIngredients = selectedIngredientNames
                         )
                         _filteredMealsState.value = if (result.isEmpty) {
@@ -93,7 +105,7 @@ class FilteredMealsViewModel(
                 val result = getMealsUseCase()
                 result.fold(
                     onSuccess = { meals ->
-                        val matches = meals.filter {
+                        val matches = dietMeals(meals).filter {
                             it.strCategory.equals(categoryName, ignoreCase = true)
                         }
                         _exactMatches.value = matches

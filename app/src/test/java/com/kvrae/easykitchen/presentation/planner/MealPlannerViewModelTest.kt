@@ -114,6 +114,10 @@ class MealPlannerViewModelTest {
         ObservePantryUseCase(pantryRepo),
         RemoveShoppingExtraUseCase(pantryRepo),
         MoveBoughtToPantryUseCase(pantryRepo),
+        com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase(
+            mockk { every { profile } returns flowOf(com.kvrae.easykitchen.domain.model.DietProfile()) }
+        ),
+        com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase(),
     )
 
     private fun planned(date: String, slot: MealSlot, id: String, ingredients: List<String> = emptyList()) =
