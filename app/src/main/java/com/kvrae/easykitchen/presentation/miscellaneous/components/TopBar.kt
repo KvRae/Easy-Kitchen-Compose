@@ -97,8 +97,9 @@ fun TopBar(
                 if (title != null) {
                     // Show "Welcome, [username]" for Home screen if username is available
                     if (name == MAIN_HOME_ROUTE && username.isNotEmpty()) {
+                        val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
                         Text(
-                            text = "Welcome, $username",
+                            text = "${com.kvrae.easykitchen.presentation.home.HomeGreeting.forHour(hour)}, $username 👋",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -112,9 +113,10 @@ fun TopBar(
                         )
                     }
                 }
-                if (description != null)
+                val subtitle = if (name == MAIN_HOME_ROUTE) "What are we cooking today?" else description
+                if (subtitle != null)
                     Text(
-                        text = description,
+                        text = subtitle,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
