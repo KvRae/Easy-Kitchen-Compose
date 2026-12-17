@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -43,9 +44,9 @@ import com.kvrae.easykitchen.R
 @Composable
 fun NoDataScreen(
     modifier: Modifier = Modifier,
-    message: String = "Content Not Available",
+    message: String = stringResource(R.string.shell_no_content),
     icon: ImageVector = Icons.Rounded.SearchOff,
-    subtitle: String = "Try adjusting your filters or search terms",
+    subtitle: String = stringResource(R.string.shell_no_content_hint),
     onRetry: (() -> Unit)? = null
 ) {
     var isVisible by remember { mutableStateOf(false) }
@@ -123,12 +124,12 @@ fun NoDataScreen(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Refresh,
-                    contentDescription = "Retry",
+                    contentDescription = stringResource(R.string.shell_retry),
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.size(8.dp))
                 Text(
-                    text = "Try Again",
+                    text = stringResource(R.string.shell_try_again),
                     style = MaterialTheme.typography.labelLarge
                 )
             }

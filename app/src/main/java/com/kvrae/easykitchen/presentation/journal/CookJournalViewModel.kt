@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.utils.UiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.data.local.entity.CookLog
@@ -41,8 +43,8 @@ class CookJournalViewModel(
         .map { computeStats(it, today) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CookingStats())
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
-    val messages: Flow<String> = _messages.receiveAsFlow()
+    private val _messages = Channel<UiText>(Channel.BUFFERED)
+    val messages: Flow<UiText> = _messages.receiveAsFlow()
 
     fun historyFor(mealId: String): Flow<RecipeCookHistory> = observeRecipeHistory(mealId)
 
@@ -52,8 +54,8 @@ class CookJournalViewModel(
             logCookedMeal(meal, cookedOn, rating, note)
             val stats = computeStatsNow()
             _messages.send(
-                if (stats.currentStreak > 1) "Logged! ${stats.currentStreak}-day cooking streak"
-                else "Logged in your cooking journal"
+                if (stats.currentStreak > 1) UiText.Plural(R.plurals.kitchen_journal_logged_streak, stats.currentStreak)
+                else UiText.Res(R.string.kitchen_journal_logged)
             )
         }
     }

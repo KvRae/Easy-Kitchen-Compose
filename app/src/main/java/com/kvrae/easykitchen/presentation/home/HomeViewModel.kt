@@ -2,6 +2,8 @@ package com.kvrae.easykitchen.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.data.remote.dto.CategoryResponse
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.UserLocation
@@ -120,7 +122,7 @@ class HomeViewModel(
 
                         // Check if data is actually empty
                         if (categories.isEmpty() && meals.isEmpty()) {
-                            HomeState.Error("No recipes available at the moment. Please check your internet connection and try again.")
+                            HomeState.Error(UiText.Res(R.string.shell_error_no_recipes))
                         } else {
                             isDataLoaded = true
                             HomeState.Success(meals, categories)
@@ -132,19 +134,19 @@ class HomeViewModel(
                         val error = categoryResult.exceptionOrNull() ?: mealResult.exceptionOrNull()
                         val message = when {
                             error?.message?.contains("timeout", ignoreCase = true) == true ->
-                                "Connection timeout. Please check your internet and try again."
+                                UiText.Res(R.string.shell_error_timeout)
 
                             error?.message?.contains(
                                 "Unable to resolve host",
                                 ignoreCase = true
                             ) == true ->
-                                "No internet connection. Please check your network settings."
+                                UiText.Res(R.string.shell_error_no_internet)
 
                             error?.message?.contains("500", ignoreCase = true) == true ->
-                                "Server is temporarily unavailable. Please try again later."
+                                UiText.Res(R.string.shell_error_server)
 
                             else ->
-                                "Unable to load recipes. Please check your connection and try again."
+                                UiText.Res(R.string.shell_error_load_recipes_connection)
                         }
                         if (isDataLoaded) _homeState.value else HomeState.Error(message)
                     }
@@ -158,12 +160,12 @@ class HomeViewModel(
                             isDataLoaded = true
                             HomeState.Success(meals, categories)
                         } else {
-                            if (isDataLoaded) _homeState.value else HomeState.Error("Unable to load recipes. Please try again.")
+                            if (isDataLoaded) _homeState.value else HomeState.Error(UiText.Res(R.string.shell_error_load_recipes))
                         }
                     }
 
                     else -> {
-                        if (isDataLoaded) _homeState.value else HomeState.Error("Unable to load content. Please try again.")
+                        if (isDataLoaded) _homeState.value else HomeState.Error(UiText.Res(R.string.shell_error_load_content))
                     }
                 }
             } catch (e: Exception) {
@@ -171,7 +173,7 @@ class HomeViewModel(
                 _homeState.value = if (isDataLoaded) {
                     _homeState.value
                 } else {
-                    HomeState.Error("An unexpected error occurred. Please try again.")
+                    HomeState.Error(UiText.Res(R.string.shell_error_unexpected))
                 }
             }
         }
@@ -197,25 +199,25 @@ class HomeViewModel(
         return meals.firstOrNull { it.idResponse == lastId }
     }
 
-    fun getLocationSection(meals: List<MealResponse>): Pair<String, List<MealResponse>> {
+    fun getLocationSection(meals: List<MealResponse>): Pair<UiText, List<MealResponse>> {
         val location = _userLocation.value
         val area = location?.cuisineArea.orEmpty()
         val areaMeals = getMealsByLocation(meals)
 
         if (areaMeals.isNotEmpty()) {
             val title = if (area.isNotBlank()) {
-                "Based on your Location ($area)"
+                UiText.Res(R.string.shell_based_on_location_area, area)
             } else {
-                "Based on your Location"
+                UiText.Res(R.string.shell_based_on_location)
             }
             return title to areaMeals
         }
 
         val fallbackMeals = getPopularOrSeasonalMeals(meals)
-        return "Popular picks for you" to fallbackMeals
+        return UiText.Res(R.string.shell_popular_picks) to fallbackMeals
     }
 
-    fun getMealsByTimeOfDay(meals: List<MealResponse>): Pair<String, List<MealResponse>> {
+    fun getMealsByTimeOfDay(meals: List<MealResponse>): Pair<UiText, List<MealResponse>> {
         val timeOfDay = getCurrentTimeOfDay()
         val categories = getCategoriesForTimeOfDay(timeOfDay)
 
@@ -225,7 +227,15 @@ class HomeViewModel(
             }
         }.take(10)
 
-        val title = "Ideas for $timeOfDay"
+        // timeOfDay is an internal key (it also picks the API categories); the title is translated.
+        val title = UiText.Res(
+            when (timeOfDay) {
+                "Breakfast" -> R.string.shell_ideas_breakfast
+                "Lunch" -> R.string.shell_ideas_lunch
+                "Dinner" -> R.string.shell_ideas_dinner
+                else -> R.string.shell_ideas_late_night
+            }
+        )
         return title to filteredMeals
     }
 
@@ -272,5 +282,5 @@ sealed class HomeState{
         val meals: List<MealResponse>,
         val categories: List<CategoryResponse>
     ) : HomeState()
-    data class Error(val message: String) : HomeState()
+    data class Error(val message: UiText) : HomeState()
 }

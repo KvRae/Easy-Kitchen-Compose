@@ -25,8 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.kvrae.easykitchen.R
 
 /** Pill search field with a filter button; a dot on the button shows filters are active. */
 @Composable
@@ -51,14 +53,14 @@ fun MealSearchBar(
                 .weight(1f)
                 .height(56.dp),
             shape = CircleShape,
-            placeholder = { Text("Search recipes") },
+            placeholder = { Text(stringResource(R.string.recipes_search_hint)) },
             leadingIcon = {
                 Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { onSearchQueryChange("") }) {
-                        Icon(Icons.Rounded.Clear, contentDescription = "Clear search", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.recipes_clear_search), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             },
@@ -70,6 +72,7 @@ fun MealSearchBar(
                 unfocusedIndicatorColor = Color.Transparent,
             )
         )
+        val filtersLabel = stringResource(R.string.recipes_filters)
         Box {
             Box(
                 Modifier
@@ -79,12 +82,12 @@ fun MealSearchBar(
                         if (hasActiveFilters) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                     )
-                    .clickable(role = Role.Button, onClickLabel = "Filters", onClick = onFilterClick),
+                    .clickable(role = Role.Button, onClickLabel = filtersLabel, onClick = onFilterClick),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Rounded.Tune,
-                    contentDescription = "Filters",
+                    contentDescription = filtersLabel,
                     tint = if (hasActiveFilters) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }

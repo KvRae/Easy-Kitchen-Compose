@@ -1,9 +1,13 @@
 package com.kvrae.easykitchen.domain.model
 
-enum class MealSlot(val label: String) {
-    BREAKFAST("Breakfast"),
-    LUNCH("Lunch"),
-    DINNER("Dinner");
+import androidx.annotation.StringRes
+import com.kvrae.easykitchen.R
+
+/** [label] is the English name (logs, tests); show [labelRes] in the UI. */
+enum class MealSlot(val label: String, @StringRes val labelRes: Int) {
+    BREAKFAST("Breakfast", R.string.kitchen_slot_breakfast),
+    LUNCH("Lunch", R.string.kitchen_slot_lunch),
+    DINNER("Dinner", R.string.kitchen_slot_dinner);
 
     companion object {
         fun fromName(name: String): MealSlot = entries.firstOrNull { it.name == name } ?: DINNER

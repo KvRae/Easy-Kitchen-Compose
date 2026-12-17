@@ -13,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
@@ -186,7 +188,7 @@ fun Navigation() {
 
             when (meal) {
                 null if mealId == null -> {
-                    Text("Meal not found")
+                    Text(stringResource(R.string.shell_meal_not_found))
                 }
                 null -> {
                     // Show lightweight placeholder while fetching/looking up the meal

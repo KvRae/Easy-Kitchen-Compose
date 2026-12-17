@@ -26,6 +26,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.components.SnackbarType
@@ -66,9 +68,9 @@ fun ForgetPasswordScreen(
 
     // Get screen title based on current route
     val screenTitle = when (navRoute.value) {
-        PASSWORD_FPS_ROUTE -> "Reset Password"
-        OTP_FPS_ROUTE -> "Verify Code"
-        else -> "Forgot Password"
+        PASSWORD_FPS_ROUTE -> stringResource(R.string.account_fp_password_reset)
+        OTP_FPS_ROUTE -> stringResource(R.string.account_fp_otp_verify)
+        else -> stringResource(R.string.account_fp_title)
     }
 
     Box(
@@ -93,7 +95,7 @@ fun ForgetPasswordScreen(
                     IconButton(onClick = handleBackPress) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.account_back),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }

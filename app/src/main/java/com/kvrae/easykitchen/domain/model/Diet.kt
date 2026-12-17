@@ -1,27 +1,31 @@
 package com.kvrae.easykitchen.domain.model
 
-enum class DietType(val label: String) {
-    NONE("No preference"),
-    VEGETARIAN("Vegetarian"),
-    PESCATARIAN("Pescatarian"),
-    VEGAN("Vegan"),
+import androidx.annotation.StringRes
+import com.kvrae.easykitchen.R
+
+/** [label] is English (chef prompt, tests); show [labelRes] in the UI. */
+enum class DietType(val label: String, @StringRes val labelRes: Int) {
+    NONE("No preference", R.string.kitchen_diet_type_none),
+    VEGETARIAN("Vegetarian", R.string.kitchen_diet_type_vegetarian),
+    PESCATARIAN("Pescatarian", R.string.kitchen_diet_type_pescatarian),
+    VEGAN("Vegan", R.string.kitchen_diet_type_vegan),
 }
 
 /** Something a recipe can contain, detected from its ingredient list. */
-enum class FoodFlag(val label: String) {
-    MEAT("Meat"),
-    PORK("Pork"),
-    FISH("Fish"),
-    SHELLFISH("Shellfish"),
-    DAIRY("Dairy"),
-    EGGS("Eggs"),
-    GLUTEN("Gluten"),
-    NUTS("Tree nuts"),
-    PEANUTS("Peanuts"),
-    SOY("Soy"),
-    SESAME("Sesame"),
-    ALCOHOL("Alcohol"),
-    HONEY("Honey"),
+enum class FoodFlag(val label: String, @StringRes val labelRes: Int) {
+    MEAT("Meat", R.string.kitchen_food_flag_meat),
+    PORK("Pork", R.string.kitchen_food_flag_pork),
+    FISH("Fish", R.string.kitchen_food_flag_fish),
+    SHELLFISH("Shellfish", R.string.kitchen_food_flag_shellfish),
+    DAIRY("Dairy", R.string.kitchen_food_flag_dairy),
+    EGGS("Eggs", R.string.kitchen_food_flag_eggs),
+    GLUTEN("Gluten", R.string.kitchen_food_flag_gluten),
+    NUTS("Tree nuts", R.string.kitchen_food_flag_nuts),
+    PEANUTS("Peanuts", R.string.kitchen_food_flag_peanuts),
+    SOY("Soy", R.string.kitchen_food_flag_soy),
+    SESAME("Sesame", R.string.kitchen_food_flag_sesame),
+    ALCOHOL("Alcohol", R.string.kitchen_food_flag_alcohol),
+    HONEY("Honey", R.string.kitchen_food_flag_honey),
 }
 
 /** Allergies and things the user wants to avoid, on top of their diet. */
@@ -36,7 +40,11 @@ enum class Avoid(val label: String, val flag: FoodFlag) {
     SOY("Soy", FoodFlag.SOY),
     SESAME("Sesame", FoodFlag.SESAME),
     PORK("Pork", FoodFlag.PORK),
-    ALCOHOL("Alcohol", FoodFlag.ALCOHOL),
+    ALCOHOL("Alcohol", FoodFlag.ALCOHOL);
+
+    /** Display name; same wording as the matching [FoodFlag]. */
+    @get:StringRes
+    val labelRes: Int get() = flag.labelRes
 }
 
 data class DietProfile(

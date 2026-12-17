@@ -9,8 +9,10 @@ import androidx.core.content.FileProvider
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.domain.util.RecipeShareText
+import com.kvrae.easykitchen.domain.util.ShareLabels
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -20,12 +22,28 @@ object RecipeSharer {
 
     private const val DIR = "shares"
 
+    /** Share-card and message words in the app language. */
+    fun labels(context: Context): ShareLabels = ShareLabels(
+        minutes = context.getString(R.string.recipes_time_min),
+        hours = context.getString(R.string.recipes_time_h),
+        hoursMinutes = context.getString(R.string.recipes_time_h_min),
+        kcal = context.getString(R.string.recipes_share_kcal),
+        aRecipe = context.getString(R.string.recipes_share_a_recipe),
+        ingredients = context.getString(R.string.recipes_share_ingredients),
+        video = context.getString(R.string.recipes_share_video),
+        source = context.getString(R.string.recipes_share_source),
+        footer = context.getString(R.string.recipes_share_footer),
+        more = context.getString(R.string.recipes_share_more),
+        tagline = context.getString(R.string.recipes_share_tagline),
+    )
+
     suspend fun share(context: Context, meal: MealDetail, facts: List<String>) {
-        val text = RecipeShareText.message(meal, facts)
+        val labels = labels(context)
+        val text = RecipeShareText.message(meal, facts, labels)
         val uri = runCatching {
             val photo = loadPhoto(context, meal.image)
             withContext(Dispatchers.Default) {
-                val card = ShareCardRenderer.render(RecipeShareText.card(meal, facts), photo)
+                val card = ShareCardRenderer.render(RecipeShareText.card(meal, facts, labels), photo, labels)
                 withContext(Dispatchers.IO) {
                     val dir = File(context.cacheDir, DIR).apply { mkdirs() }
                     // One file, overwritten each time, so the cache never grows.
@@ -49,7 +67,7 @@ object RecipeSharer {
                 type = "text/plain"
             }
         }
-        context.startActivity(Intent.createChooser(send, "Share recipe").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.recipes_share_recipe)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private suspend fun loadPhoto(context: Context, url: String?): Bitmap? {

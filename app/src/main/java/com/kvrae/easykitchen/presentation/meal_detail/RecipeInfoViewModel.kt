@@ -2,6 +2,7 @@ package com.kvrae.easykitchen.presentation.meal_detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.RecipeInfo
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.domain.model.DietCheck
@@ -12,6 +13,7 @@ import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.AddToShoppingListUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
 import com.kvrae.easykitchen.domain.util.IngredientMatcher
+import com.kvrae.easykitchen.utils.UiText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,8 +39,8 @@ class RecipeInfoViewModel(
     private val addToShoppingList: AddToShoppingListUseCase,
 ) : ViewModel() {
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
-    val messages: Flow<String> = _messages.receiveAsFlow()
+    private val _messages = Channel<UiText>(Channel.BUFFERED)
+    val messages: Flow<UiText> = _messages.receiveAsFlow()
 
     private val _info = MutableStateFlow<RecipeInfoState>(RecipeInfoState.Loading)
     val info: StateFlow<RecipeInfoState> = _info.asStateFlow()
@@ -70,13 +72,13 @@ class RecipeInfoViewModel(
         }
         viewModelScope.launch {
             if (missing.isEmpty()) {
-                _messages.send("You already have everything")
+                _messages.send(UiText.Res(R.string.recipes_already_have_everything))
                 return@launch
             }
             addToShoppingList(missing, meal.name)
             _messages.send(
-                if (missing.size == 1) "Added ${missing.first()} to your shopping list"
-                else "Added ${missing.size} ingredients to your shopping list"
+                if (missing.size == 1) UiText.Res(R.string.recipes_added_one, missing.first())
+                else UiText.Plural(R.plurals.recipes_added_ingredients, missing.size)
             )
         }
     }

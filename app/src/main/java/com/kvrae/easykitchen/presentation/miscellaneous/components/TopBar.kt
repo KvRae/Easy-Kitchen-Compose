@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.text.font.FontWeight
 import com.kvrae.easykitchen.presentation.home.HomeGreeting
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
@@ -42,14 +44,14 @@ fun TopBar(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text("Start a new chat?", fontWeight = FontWeight.Bold) },
-            text = { Text("This conversation will be cleared.", style = MaterialTheme.typography.bodyMedium) },
-            dismissButton = { TextButton(onClick = { showResetDialog = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.shell_new_chat_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.shell_new_chat_body), style = MaterialTheme.typography.bodyMedium) },
+            dismissButton = { TextButton(onClick = { showResetDialog = false }) { Text(stringResource(R.string.shell_cancel)) } },
             confirmButton = {
                 Button(onClick = {
                     onResetChat?.invoke()
                     showResetDialog = false
-                }) { Text("New chat") }
+                }) { Text(stringResource(R.string.shell_new_chat)) }
             }
         )
     }
@@ -57,15 +59,18 @@ fun TopBar(
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     ScreenHeader(
         modifier = modifier,
-        title = if (name == MAIN_HOME_ROUTE && username.isNotBlank()) "${HomeGreeting.forHour(hour)}, $username"
-        else title ?: name,
+        title = if (name == MAIN_HOME_ROUTE && username.isNotBlank()) {
+            stringResource(R.string.shell_greeting_with_name, stringResource(HomeGreeting.forHour(hour)), username)
+        } else {
+            title ?: name
+        },
         subtitle = description,
     ) {
         when (name) {
-            MAIN_HOME_ROUTE -> HeaderAction(Icons.Rounded.Menu, contentDescription = "Menu", onClick = onMenuClick)
-            MAIN_MEALS_ROUTE -> HeaderAction(Icons.Rounded.Favorite, contentDescription = "Saved recipes", onClick = onSavedClick)
+            MAIN_HOME_ROUTE -> HeaderAction(Icons.Rounded.Menu, contentDescription = stringResource(R.string.shell_menu), onClick = onMenuClick)
+            MAIN_MEALS_ROUTE -> HeaderAction(Icons.Rounded.Favorite, contentDescription = stringResource(R.string.shell_saved_recipes), onClick = onSavedClick)
             MAIN_CHAT_ROUTE -> if (!isLimitReached && onResetChat != null) {
-                HeaderAction(Icons.AutoMirrored.Rounded.Chat, contentDescription = "New chat", onClick = { showResetDialog = true })
+                HeaderAction(Icons.AutoMirrored.Rounded.Chat, contentDescription = stringResource(R.string.shell_new_chat), onClick = { showResetDialog = true })
             }
         }
     }

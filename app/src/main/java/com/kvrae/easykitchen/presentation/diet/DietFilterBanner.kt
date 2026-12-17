@@ -18,8 +18,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.kvrae.easykitchen.R
 
 /** Shows that recipes are filtered by the diet profile, with a switch to show everything. */
 @Composable
@@ -43,12 +46,14 @@ fun DietFilterBanner(
         Spacer(Modifier.size(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = if (enabled) "Matching your diet" else "Showing all recipes",
+                text = stringResource(if (enabled) R.string.recipes_diet_matching else R.string.recipes_diet_showing_all),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = if (enabled && hiddenCount > 0) "$summary · $hiddenCount hidden" else summary,
+                text = if (enabled && hiddenCount > 0) {
+                    pluralStringResource(R.plurals.recipes_diet_hidden, hiddenCount, summary, hiddenCount)
+                } else summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

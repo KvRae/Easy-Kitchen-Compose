@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.home
 
+import androidx.annotation.StringRes
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.domain.model.CookingStats
@@ -101,10 +103,11 @@ data class HomeDashboard(
 }
 
 object HomeGreeting {
-    fun forHour(hour: Int): String = when (hour) {
-        in 5..11 -> "Good morning"
-        in 12..17 -> "Good afternoon"
-        in 18..22 -> "Good evening"
-        else -> "Late-night cravings"
+    @StringRes
+    fun forHour(hour: Int): Int = when (hour) {
+        in 5..11 -> R.string.shell_greeting_morning
+        in 12..17 -> R.string.shell_greeting_afternoon
+        in 18..22 -> R.string.shell_greeting_evening
+        else -> R.string.shell_greeting_late
     }
 }

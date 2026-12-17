@@ -18,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.kvrae.easykitchen.R
 
 @Composable
 fun ChatErrorPlaceHolder(
@@ -47,7 +49,7 @@ fun ChatErrorPlaceHolder(
                 Icons.Rounded.SignalWifiConnectedNoInternet4
             else
                 Icons.Rounded.ErrorOutline,
-            contentDescription = "Error",
+            contentDescription = stringResource(R.string.account_error_icon_description),
             modifier = Modifier.fillMaxWidth(0.2f),
             tint = if (isNetworkError)
                 MaterialTheme.colorScheme.error
@@ -68,7 +70,7 @@ fun ChatErrorPlaceHolder(
         // Helpful hint
         if (!isNetworkError) {
             Text(
-                text = "Try sending your message again or rephrase your question.",
+                text = stringResource(R.string.account_chat_error_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center,

@@ -1,0 +1,43 @@
+package com.kvrae.easykitchen.utils
+
+import android.content.Context
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+
+/**
+ * Text produced outside the UI (ViewModels, mappers) that must follow the app language.
+ * ViewModels emit a [UiText]; the screen turns it into a string with [asString], so a language
+ * switch is picked up and unit tests can compare values without Android resources.
+ */
+sealed interface UiText {
+    /** Text that is not translated, e.g. a recipe name or a server message. */
+    data class Raw(val value: String) : UiText
+
+    data class Res(@StringRes val id: Int, val args: List<Any> = emptyList()) : UiText {
+        constructor(@StringRes id: Int, vararg args: Any) : this(id, args.toList())
+    }
+
+    data class Plural(@PluralsRes val id: Int, val count: Int, val args: List<Any> = listOf(count)) : UiText
+
+    @Composable
+    fun asString(): String = when (this) {
+        is Raw -> value
+        is Res -> stringResource(id, *args.map { it.resolveArg() }.toTypedArray())
+        is Plural -> pluralStringResource(id, count, *args.map { it.resolveArg() }.toTypedArray())
+    }
+
+    fun asString(context: Context): String = when (this) {
+        is Raw -> value
+        is Res -> context.getString(id, *args.map { it.resolveArg(context) }.toTypedArray())
+        is Plural -> context.resources.getQuantityString(id, count, *args.map { it.resolveArg(context) }.toTypedArray())
+    }
+}
+
+/** Arguments may themselves be UiText (e.g. a translated slot name inside a sentence). */
+@Composable
+private fun Any.resolveArg(): Any = if (this is UiText) asString() else this
+
+private fun Any.resolveArg(context: Context): Any = if (this is UiText) asString(context) else this

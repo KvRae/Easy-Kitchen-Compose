@@ -96,6 +96,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -110,6 +112,7 @@ import com.kvrae.easykitchen.domain.model.DietProfile
 import com.kvrae.easykitchen.domain.model.RecipeCookHistory
 import com.kvrae.easykitchen.domain.util.RecipeShareText
 import com.kvrae.easykitchen.domain.util.RecipeStepParser
+import com.kvrae.easykitchen.presentation.diet.summaryText
 import com.kvrae.easykitchen.presentation.journal.CookJournalViewModel
 import com.kvrae.easykitchen.presentation.journal.LogCookedDialog
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
@@ -153,9 +156,9 @@ fun MealDetailsScreen(
     LaunchedEffect(meal.id) { recipeInfoViewModel.load(meal) }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) { plannerViewModel.messages.collect { snackbarHostState.showSnackbar(it) } }
-    LaunchedEffect(Unit) { journalViewModel.messages.collect { snackbarHostState.showSnackbar(it) } }
-    LaunchedEffect(Unit) { recipeInfoViewModel.messages.collect { snackbarHostState.showSnackbar(it) } }
+    LaunchedEffect(Unit) { plannerViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) } }
+    LaunchedEffect(Unit) { journalViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) } }
+    LaunchedEffect(Unit) { recipeInfoViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) } }
 
     var showAddToPlan by remember { mutableStateOf(false) }
     var showLogCooked by remember { mutableStateOf(false) }
@@ -176,7 +179,7 @@ fun MealDetailsScreen(
         isSharing = true
         scope.launch {
             val facts = (recipeInfo as? RecipeInfoState.Loaded)?.info?.let {
-                RecipeShareText.facts(it.totalMinutes, it.difficulty, it.caloriesPerServing)
+                RecipeShareText.facts(it.totalMinutes, it.difficulty, it.caloriesPerServing, RecipeSharer.labels(context))
             }.orEmpty()
             try {
                 RecipeSharer.share(context, meal, facts)
@@ -249,7 +252,7 @@ fun MealDetailsScreen(
                         TextButton(onClick = { openUrl(uri = source, context = context) }) {
                             Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("View original recipe")
+                            Text(stringResource(R.string.recipes_view_original))
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -406,7 +409,7 @@ private fun TopBar(
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", collapse, onClick = onBack)
+        RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.recipes_back), collapse, onClick = onBack)
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -418,7 +421,7 @@ private fun TopBar(
                 .padding(horizontal = 12.dp)
                 .alpha(titleAlpha)
         )
-        RoundIconButton(Icons.Rounded.Share, "Share recipe", collapse, enabled = !isSharing, onClick = onShare)
+        RoundIconButton(Icons.Rounded.Share, stringResource(R.string.recipes_share_recipe), collapse, enabled = !isSharing, onClick = onShare)
         Spacer(Modifier.width(8.dp))
 
         // A little pop when the recipe is saved.
@@ -436,7 +439,7 @@ private fun TopBar(
         }
         RoundIconButton(
             icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-            description = if (isFavorite) "Remove from saved" else "Save recipe",
+            description = stringResource(if (isFavorite) R.string.recipes_remove_saved else R.string.recipes_save_recipe),
             collapse = collapse,
             tint = if (isFavorite) MaterialTheme.colorScheme.primary else null,
             modifier = Modifier.scale(pop.value),
@@ -501,7 +504,7 @@ private fun StatsCard(state: RecipeInfoState, onRetry: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Couldn't estimate time and calories",
+                stringResource(R.string.recipes_stats_error),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
@@ -509,17 +512,23 @@ private fun StatsCard(state: RecipeInfoState, onRetry: () -> Unit) {
             TextButton(onClick = onRetry) {
                 Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Retry")
+                Text(stringResource(R.string.recipes_retry))
             }
         }
 
         is RecipeInfoState.Loaded -> {
             val info = state.info
             val tiles = listOfNotNull(
-                info.totalMinutes?.let { Triple(Icons.Rounded.Schedule, formatMinutes(it), "Total") },
-                info.difficulty?.let { Triple(Icons.Rounded.SignalCellularAlt, it, "Level") },
-                info.servings?.let { Triple(Icons.Rounded.Group, it.toString(), "Serves") },
-                info.caloriesPerServing?.let { Triple(Icons.Rounded.LocalFireDepartment, "~$it", "kcal") },
+                info.totalMinutes?.let { Triple(Icons.Rounded.Schedule, formatMinutes(it), stringResource(R.string.recipes_stat_total)) },
+                info.difficulty?.let { Triple(Icons.Rounded.SignalCellularAlt, it, stringResource(R.string.recipes_stat_level)) },
+                info.servings?.let { Triple(Icons.Rounded.Group, it.toString(), stringResource(R.string.recipes_stat_serves)) },
+                info.caloriesPerServing?.let {
+                    Triple(
+                        Icons.Rounded.LocalFireDepartment,
+                        stringResource(R.string.recipes_stat_kcal_value, it),
+                        stringResource(R.string.recipes_stat_kcal)
+                    )
+                },
             )
             if (tiles.isEmpty()) return
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -540,7 +549,7 @@ private fun StatsCard(state: RecipeInfoState, onRetry: () -> Unit) {
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        "AI estimates",
+                        stringResource(R.string.recipes_ai_estimates),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -569,10 +578,11 @@ private fun StatTile(icon: ImageVector?, value: String, label: String, modifier:
     }
 }
 
+@Composable
 private fun formatMinutes(total: Int): String = when {
-    total < 60 -> "$total min"
-    total % 60 == 0 -> "${total / 60} h"
-    else -> "${total / 60}h ${total % 60}"
+    total < 60 -> stringResource(R.string.recipes_time_min, total)
+    total % 60 == 0 -> stringResource(R.string.recipes_time_h, total / 60)
+    else -> stringResource(R.string.recipes_time_h_min_short, total / 60, total % 60)
 }
 
 /* ---------------------------------------------------------------- Diet, history, actions */
@@ -601,16 +611,16 @@ private fun DietBanner(check: DietCheck?, profile: DietProfile) {
         )
         Column {
             Text(
-                text = if (ok) "Fits your diet" else "Doesn't fit your diet",
+                text = stringResource(if (ok) R.string.recipes_fits_diet else R.string.recipes_not_fit_diet),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onErrorContainer
             )
             Text(
-                text = if (ok) profile.summary()
-                else check.conflicts.entries.joinToString("\n") { (flag, items) ->
-                    "${flag.label}: ${items.joinToString(", ")}"
-                },
+                text = if (ok) profile.summaryText()
+                else check.conflicts.entries.map { (flag, items) ->
+                    stringResource(R.string.recipes_diet_conflict, stringResource(flag.labelRes), items.joinToString(", "))
+                }.joinToString("\n"),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onErrorContainer
             )
@@ -640,9 +650,8 @@ private fun CookedBadge(history: RecipeCookHistory) {
             modifier = Modifier.size(18.dp)
         )
         Text(
-            text = buildString {
-                append(if (history.timesCooked == 1) "You've cooked this once" else "You've cooked this ${history.timesCooked}×")
-                last?.let { append(" · last $it") }
+            text = pluralStringResource(R.plurals.recipes_cooked_times, history.timesCooked, history.timesCooked).let { times ->
+                if (last != null) stringResource(R.string.recipes_cooked_last, times, last) else times
             },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -657,9 +666,9 @@ private fun CookedBadge(history: RecipeCookHistory) {
 @Composable
 private fun QuickActions(hasVideo: Boolean, onPlan: () -> Unit, onCooked: () -> Unit, onVideo: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        ActionTile(painterIcon = R.drawable.ic_meal_calendar, label = "Plan it", onClick = onPlan)
-        ActionTile(icon = Icons.Rounded.CheckCircle, label = "I cooked it", onClick = onCooked)
-        if (hasVideo) ActionTile(icon = Icons.Rounded.PlayCircle, label = "Video", onClick = onVideo)
+        ActionTile(painterIcon = R.drawable.ic_meal_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
+        ActionTile(icon = Icons.Rounded.CheckCircle, label = stringResource(R.string.recipes_i_cooked_it), onClick = onCooked)
+        if (hasVideo) ActionTile(icon = Icons.Rounded.PlayCircle, label = stringResource(R.string.recipes_video), onClick = onVideo)
     }
 }
 
@@ -720,7 +729,10 @@ private fun IngredientsSection(
     val missing = rows.size - haveCount
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader("Ingredients", "${rows.size} items")
+        SectionHeader(
+            stringResource(R.string.recipes_ingredients),
+            pluralStringResource(R.plurals.recipes_items, rows.size, rows.size)
+        )
         if (atHome.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LinearProgressIndicator(
@@ -734,9 +746,9 @@ private fun IngredientsSection(
                 )
                 Text(
                     text = when {
-                        missing == 0 -> "You have everything at home"
-                        haveCount == 0 -> "Nothing from your pantry yet"
-                        else -> "$haveCount of ${rows.size} at home · $missing to get"
+                        missing == 0 -> stringResource(R.string.recipes_have_all_at_home)
+                        haveCount == 0 -> stringResource(R.string.recipes_nothing_from_pantry)
+                        else -> stringResource(R.string.recipes_home_progress, haveCount, rows.size, missing)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -744,7 +756,7 @@ private fun IngredientsSection(
             }
         }
         Text(
-            "Tap to tick off what you've gathered",
+            stringResource(R.string.recipes_tap_to_tick),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -771,7 +783,7 @@ private fun IngredientsSection(
             ) {
                 Icon(Icons.Rounded.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(if (missing == 1) "Add the missing item to my list" else "Add $missing missing to my list")
+                Text(pluralStringResource(R.plurals.recipes_add_missing_button, missing, missing))
             }
         }
     }
@@ -803,7 +815,7 @@ private fun IngredientRow(name: String, measure: String, atHome: Boolean, checke
             if (atHome) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(Icons.Rounded.Home, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
-                    Text("At home", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.recipes_at_home), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -850,10 +862,13 @@ private fun CheckCircle(checked: Boolean) {
 @Composable
 private fun StepsSection(steps: List<String>, done: Set<Int>, onToggle: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("Steps", if (steps.isEmpty()) null else "${done.size}/${steps.size} done")
+        SectionHeader(
+            stringResource(R.string.recipes_steps),
+            if (steps.isEmpty()) null else stringResource(R.string.recipes_steps_done, done.size, steps.size)
+        )
         if (steps.isEmpty()) {
             Text(
-                "No instructions for this recipe yet.",
+                stringResource(R.string.recipes_no_instructions),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -878,7 +893,7 @@ private fun StepsSection(steps: List<String>, done: Set<Int>, onToggle: (Int) ->
                     contentAlignment = Alignment.Center
                 ) {
                     if (isDone) {
-                        Icon(Icons.Rounded.Check, contentDescription = "Done", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.recipes_done), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
                     } else {
                         Text(
                             "${i + 1}",
@@ -924,7 +939,7 @@ private fun BottomActionBar(canCook: Boolean, onStartCooking: () -> Unit, onAddT
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    if (canCook) "Start cooking" else "Add to plan",
+                    stringResource(if (canCook) R.string.recipes_start_cooking else R.string.recipes_add_to_plan),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )

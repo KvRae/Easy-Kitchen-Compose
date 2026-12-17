@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.login
 
+import com.kvrae.easykitchen.utils.UiText
 import android.app.Application
 import android.util.Log
 import androidx.credentials.GetCredentialRequest
@@ -7,6 +8,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.User
 import com.kvrae.easykitchen.domain.usecases.BuildGoogleCredentialRequestUseCase
 import com.kvrae.easykitchen.domain.usecases.HandleGoogleCredentialResultUseCase
@@ -87,14 +89,14 @@ class GoogleAuthViewModel(
                         Log.w("GoogleAuthViewModel", "Sign-in cancelled or reauth required", ex)
                         // Show error message for persistent reauth issues
                         _googleAuthState.value = GoogleAuthState.Error(
-                            "Google Sign-In unavailable. Try regular login."
+                            UiText.Res(R.string.account_google_unavailable)
                         )
                         Log.d("GoogleAuthViewModel", "State set to Error - server/auth issue")
                         return@launch
                     }
                     val message = when (ex) {
-                        is GetCredentialException -> "Auth service unavailable. Try again later."
-                        else -> ex?.message ?: "Google sign-in failed"
+                        is GetCredentialException -> UiText.Res(R.string.account_google_auth_service_unavailable)
+                        else -> ex?.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.account_google_failed)
                     }
                     Log.e("GoogleAuthViewModel", "Sign in error: $message", ex)
                     _googleAuthState.value = GoogleAuthState.Error(message)
@@ -106,15 +108,15 @@ class GoogleAuthViewModel(
                     Log.w("GoogleAuthViewModel", "Sign-in cancelled or reauth required", e)
                     // Show error message for persistent reauth issues
                     _googleAuthState.value = GoogleAuthState.Error(
-                        "Google Sign-In unavailable. Try regular login."
+                        UiText.Res(R.string.account_google_unavailable)
                     )
                     Log.d("GoogleAuthViewModel", "State set to Error - server/auth issue")
                     return@launch
                 }
                 Log.e("GoogleAuthViewModel", "Sign in failed with exception: ${e.message}", e)
                 val message = when (e) {
-                    is GetCredentialException -> "Auth service unavailable. Try again later."
-                    else -> e.message ?: "Google sign-in failed"
+                    is GetCredentialException -> UiText.Res(R.string.account_google_auth_service_unavailable)
+                    else -> e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.account_google_failed)
                 }
                 _googleAuthState.value = GoogleAuthState.Error(message)
                 Log.d("GoogleAuthViewModel", "State set to Error with message: $message")
@@ -131,5 +133,5 @@ sealed class GoogleAuthState {
     data object Idle : GoogleAuthState()
     data object Loading : GoogleAuthState()
     data class Success(val user: User) : GoogleAuthState()
-    data class Error(val message: String) : GoogleAuthState()
+    data class Error(val message: UiText) : GoogleAuthState()
 }

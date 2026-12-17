@@ -38,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.kvrae.easykitchen.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -129,12 +131,12 @@ fun SaveButton(isSaved: Boolean, onClick: () -> Unit, modifier: Modifier = Modif
             .scale(pop.value)
             .clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.32f))
-            .clickable(role = Role.Button, onClickLabel = if (isSaved) "Remove from saved" else "Save recipe", onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = stringResource(if (isSaved) R.string.shell_remove_from_saved else R.string.shell_save_recipe), onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             if (isSaved) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-            contentDescription = if (isSaved) "Saved" else "Save",
+            contentDescription = stringResource(if (isSaved) R.string.shell_saved else R.string.shell_save),
             tint = if (isSaved) MaterialTheme.colorScheme.primary else Color.White,
             modifier = Modifier.size(20.dp)
         )

@@ -5,6 +5,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -22,7 +23,7 @@ fun EasyKitchenLogo(
 ) {
     Image(
         painter = painterResource(if (onDark) R.drawable.logo_light else R.drawable.logo_dark),
-        contentDescription = "Easy Kitchen logo",
+        contentDescription = stringResource(R.string.shell_logo),
         modifier = modifier.size(size)
     )
 }

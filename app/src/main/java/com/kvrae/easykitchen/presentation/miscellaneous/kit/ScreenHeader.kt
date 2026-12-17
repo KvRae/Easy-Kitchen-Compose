@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.kvrae.easykitchen.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,7 +57,7 @@ fun ScreenHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
-            HeaderAction(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", onClick = onBack)
+            HeaderAction(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.shell_back), onClick = onBack)
             Spacer(Modifier.width(12.dp))
         }
         Column(Modifier.weight(1f)) {

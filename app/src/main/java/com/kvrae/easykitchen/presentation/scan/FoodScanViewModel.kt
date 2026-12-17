@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.utils.UiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.domain.model.ScanCandidate
@@ -21,7 +23,7 @@ sealed interface ScanState {
         val selectedCount get() = candidates.count { it.selected && !it.alreadyInPantry }
     }
     /** [canRetry]: resending the same photo could help (network/quota), unlike "no food found". */
-    data class Error(val message: String, val canRetry: Boolean = true) : ScanState
+    data class Error(val message: UiText, val canRetry: Boolean = true) : ScanState
     data class Added(val count: Int) : ScanState
 }
 
@@ -50,10 +52,12 @@ class FoodScanViewModel(
                 onSuccess = { detected ->
                     val pantry = observePantry().first().map { it.name }
                     val candidates = prepareCandidates(detected, knownIngredients, pantry)
-                    if (candidates.isEmpty()) ScanState.Error("No food spotted. Try a closer, well-lit photo.", canRetry = false)
+                    if (candidates.isEmpty()) ScanState.Error(UiText.Res(R.string.kitchen_scan_no_food), canRetry = false)
                     else ScanState.Review(candidates)
                 },
-                onFailure = { ScanState.Error(it.message ?: "Couldn't scan the photo.") }
+                onFailure = {
+                    ScanState.Error(it.message?.let { msg -> UiText.Raw(msg) } ?: UiText.Res(R.string.kitchen_scan_failed))
+                }
             )
         }
     }
@@ -63,7 +67,7 @@ class FoodScanViewModel(
         lastImage?.let { analyze(it, lastSource, lastKnown) }
     }
 
-    fun onImageError(message: String) {
+    fun onImageError(message: UiText) {
         _state.value = ScanState.Error(message, canRetry = false)
     }
 

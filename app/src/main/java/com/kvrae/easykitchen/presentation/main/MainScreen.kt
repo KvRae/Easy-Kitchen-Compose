@@ -162,8 +162,8 @@ fun MainScreenScaffold(
                 val item = getNavItemByName(selectedRoute)
                 TopBar(
                     name = selectedRoute,
-                    title = item?.title,
-                    description = item?.description,
+                    title = item?.let { stringResource(it.titleRes) },
+                    description = item?.descriptionRes?.let { stringResource(it) },
                     onMenuClick = onMenuClick,
                     onSavedClick = { navController.navigate(Screen.SavedMealsScreen.route) },
                     onResetChat = onResetChat,

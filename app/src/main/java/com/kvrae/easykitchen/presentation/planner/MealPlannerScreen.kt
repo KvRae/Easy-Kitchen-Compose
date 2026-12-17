@@ -66,6 +66,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -108,7 +111,7 @@ fun MealPlannerScreen(
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) }
     }
 
     Scaffold(
@@ -119,21 +122,21 @@ fun MealPlannerScreen(
         else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
         topBar = {
             ScreenHeader(
-                title = "Meal plan",
-                subtitle = "$plannedCount meal${if (plannedCount == 1) "" else "s"} planned this week",
+                title = stringResource(R.string.kitchen_plan_title),
+                subtitle = pluralStringResource(R.plurals.kitchen_plan_planned_count, plannedCount, plannedCount),
                 onBack = if (asTab) null else ({ navController.popBackStack() }),
             ) {
                 if (selectedTab == 0 && plannedCount > 0) {
-                    HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = "Clear week", onClick = { confirmClearWeek = true })
+                    HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.kitchen_plan_clear_week), onClick = { confirmClearWeek = true })
                 }
                 if (selectedTab == 1 && shoppingList.isNotEmpty()) {
                     // Less-used list actions go in a menu so the title keeps its room.
                     Box {
                         var menu by remember { mutableStateOf(false) }
-                        HeaderAction(Icons.Rounded.MoreVert, contentDescription = "Shopping list actions", onClick = { menu = true })
+                        HeaderAction(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.kitchen_shopping_actions), onClick = { menu = true })
                         androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             androidx.compose.material3.DropdownMenuItem(
-                                text = { Text("Scan receipt to tick off") },
+                                text = { Text(stringResource(R.string.kitchen_shopping_scan_receipt)) },
                                 leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null) },
                                 onClick = {
                                     menu = false
@@ -142,7 +145,7 @@ fun MealPlannerScreen(
                             )
                             if (shoppingList.any { it.isChecked }) {
                                 androidx.compose.material3.DropdownMenuItem(
-                                    text = { Text("Move bought items to pantry") },
+                                    text = { Text(stringResource(R.string.kitchen_shopping_move_to_pantry)) },
                                     leadingIcon = { Icon(Icons.Rounded.Kitchen, contentDescription = null) },
                                     onClick = {
                                         menu = false
@@ -150,7 +153,7 @@ fun MealPlannerScreen(
                                     }
                                 )
                                 androidx.compose.material3.DropdownMenuItem(
-                                    text = { Text("Uncheck all") },
+                                    text = { Text(stringResource(R.string.kitchen_shopping_uncheck_all)) },
                                     leadingIcon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null) },
                                     onClick = {
                                         menu = false
@@ -160,12 +163,13 @@ fun MealPlannerScreen(
                             }
                         }
                     }
-                    HeaderAction(Icons.Rounded.Share, contentDescription = "Share shopping list", onClick = {
+                    val shareLabel = stringResource(R.string.kitchen_shopping_share)
+                    HeaderAction(Icons.Rounded.Share, contentDescription = shareLabel, onClick = {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shoppingList.toShareText(weekStart))
+                            putExtra(Intent.EXTRA_TEXT, shoppingList.toShareText(weekStart, context))
                         }
-                        context.startActivity(Intent.createChooser(send, "Share shopping list"))
+                        context.startActivity(Intent.createChooser(send, shareLabel))
                     })
                 }
             }
@@ -184,13 +188,16 @@ fun MealPlannerScreen(
                 onToday = viewModel::currentWeek,
             )
             PrimaryTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.surface) {
-                Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("Plan") })
+                Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text(stringResource(R.string.kitchen_plan_tab_plan)) })
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
                     text = {
                         val remaining = shoppingList.count { !it.isChecked && !it.inPantry }
-                        Text(if (remaining > 0) "Shopping list ($remaining)" else "Shopping list")
+                        Text(
+                            if (remaining > 0) stringResource(R.string.kitchen_plan_tab_shopping_count, remaining)
+                            else stringResource(R.string.kitchen_plan_tab_shopping)
+                        )
                     }
                 )
             }
@@ -213,7 +220,7 @@ fun MealPlannerScreen(
 
     pickerTarget?.let { target ->
         RecipePickerSheet(
-            title = "${target.date.dayOfWeek.displayName()} · ${target.slot.label}",
+            title = "${target.date.dayOfWeek.displayName()} · ${stringResource(target.slot.labelRes)}",
             state = pickerState,
             onRetry = viewModel::loadRecipes,
             onDismiss = { pickerTarget = null },
@@ -227,14 +234,14 @@ fun MealPlannerScreen(
     if (confirmClearWeek) {
         CustomAlertDialogWithContent(
             onDismiss = { confirmClearWeek = false },
-            title = "Clear this week?",
-            confirmText = "Clear",
-            dismissText = "Cancel",
+            title = stringResource(R.string.kitchen_plan_clear_week_title),
+            confirmText = stringResource(R.string.kitchen_clear),
+            dismissText = stringResource(R.string.kitchen_cancel),
             onConfirm = {
                 viewModel.clearWeek()
                 confirmClearWeek = false
             },
-            content = { Text("All meals planned for this week will be removed.") }
+            content = { Text(stringResource(R.string.kitchen_plan_clear_week_body)) }
         )
     }
 }
@@ -254,18 +261,22 @@ private fun WeekSelector(
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onPrevious) { Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous week") }
+        IconButton(onClick = onPrevious) { Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.kitchen_plan_previous_week)) }
         Text(
-            text = "${weekStart.format(formatter)} – ${weekStart.plusDays(6).format(formatter)}",
+            text = stringResource(
+                R.string.kitchen_plan_week_range,
+                weekStart.format(formatter),
+                weekStart.plusDays(6).format(formatter)
+            ),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         if (!isCurrentWeek) {
-            TextButton(onClick = onToday) { Text("This week") }
+            TextButton(onClick = onToday) { Text(stringResource(R.string.kitchen_plan_this_week)) }
         }
-        IconButton(onClick = onNext) { Icon(Icons.Rounded.ChevronRight, contentDescription = "Next week") }
+        IconButton(onClick = onNext) { Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.kitchen_plan_next_week)) }
     }
 }
 
@@ -311,7 +322,7 @@ private fun DayCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (isToday) "Today" else "${day.date.dayOfMonth} ${
+                    text = if (isToday) stringResource(R.string.kitchen_today) else "${day.date.dayOfMonth} ${
                         day.date.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
                     }",
                     style = MaterialTheme.typography.labelMedium,
@@ -341,7 +352,7 @@ private fun SlotRow(
 ) {
     Row(verticalAlignment = Alignment.Top) {
         Text(
-            text = slot.label,
+            text = stringResource(slot.labelRes),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
@@ -367,7 +378,7 @@ private fun SlotRow(
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = if (meals.isEmpty()) "Add a meal" else "Add another",
+                    text = stringResource(if (meals.isEmpty()) R.string.kitchen_plan_add_meal else R.string.kitchen_plan_add_another),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -408,7 +419,7 @@ private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: ()
         IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
             Icon(
                 Icons.Rounded.Close,
-                contentDescription = "Remove ${meal.name}",
+                contentDescription = stringResource(R.string.kitchen_remove_item, meal.name),
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -424,8 +435,8 @@ private fun ShoppingList(
 ) {
     if (items.isEmpty()) {
         EmptyMessage(
-            title = "Nothing to buy yet",
-            body = "Plan some meals for this week, or add missing ingredients from Pantry Match, and they will show up here."
+            title = stringResource(R.string.kitchen_shopping_empty_title),
+            body = stringResource(R.string.kitchen_shopping_empty_body)
         )
         return
     }
@@ -448,9 +459,12 @@ private fun ShoppingList(
                         color = if (item.isChecked || item.inPantry) MaterialTheme.colorScheme.onSurfaceVariant
                         else MaterialTheme.colorScheme.onSurface
                     )
+                    val inPantryText = stringResource(R.string.kitchen_shopping_in_pantry)
+                    val forMeals = item.mealNames.takeIf { it.isNotEmpty() }
+                        ?.let { stringResource(R.string.kitchen_shopping_for_meals, it.joinToString(", ")) }
                     val subtitle = listOfNotNull(
-                        "Already in your pantry".takeIf { item.inPantry },
-                        item.mealNames.takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "For ")
+                        inPantryText.takeIf { item.inPantry },
+                        forMeals
                     ).joinToString(" · ")
                     if (subtitle.isNotEmpty()) {
                         Text(
@@ -480,7 +494,7 @@ private fun ShoppingList(
                     IconButton(onClick = { onRemove(item) }, modifier = Modifier.size(36.dp)) {
                         Icon(
                             Icons.Rounded.Close,
-                            contentDescription = "Remove ${item.name} from list",
+                            contentDescription = stringResource(R.string.kitchen_shopping_remove_item, item.name),
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -511,14 +525,14 @@ private fun RecipePickerSheet(
                 .fillMaxSize(0.9f)
                 .padding(horizontal = 16.dp)
         ) {
-            Text("Pick a recipe", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.kitchen_plan_pick_recipe), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                placeholder = { Text("Search recipes, cuisines, categories") },
+                placeholder = { Text(stringResource(R.string.kitchen_plan_search_placeholder)) },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -535,8 +549,8 @@ private fun RecipePickerSheet(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(state.message, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = onRetry) { Text("Retry") }
+                    Text(state.message.asString(), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = onRetry) { Text(stringResource(R.string.kitchen_retry)) }
                 }
 
                 is RecipePickerState.Loaded -> {

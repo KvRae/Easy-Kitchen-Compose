@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
@@ -28,11 +30,11 @@ fun AddIngredientsScreen(navController: NavController) {
             .systemBarsPadding()
     ) {
         ScreenHeader(
-            title = "Add ingredients",
-            subtitle = "Tap what you have at home",
+            title = stringResource(R.string.kitchen_pantry_add_ingredients),
+            subtitle = stringResource(R.string.kitchen_ingredients_subtitle),
             onBack = { navController.popBackStack() },
         ) {
-            HeaderAction(Icons.Rounded.Kitchen, contentDescription = "Back to pantry", badge = count, onClick = { navController.popBackStack() })
+            HeaderAction(Icons.Rounded.Kitchen, contentDescription = stringResource(R.string.kitchen_ingredients_back_to_pantry), badge = count, onClick = { navController.popBackStack() })
         }
         IngredientsScreen(modifier = Modifier.weight(1f), navController = navController)
     }

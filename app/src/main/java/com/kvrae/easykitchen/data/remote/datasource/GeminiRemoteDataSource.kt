@@ -35,7 +35,7 @@ class GeminiRemoteDataSourceImpl : GeminiRemoteDataSource {
                 modelName = modelName,
                 apiKey = CHAT_API_KEY,
                 systemInstruction = content {
-                    text("You are a professional, world-class executive chef. Your goal is to help users in the kitchen by providing expert culinary advice, detailed recipes, cooking techniques, and encouragement. Your tone should be helpful, professional, and passionate about food.")
+                    text("You are a professional, world-class executive chef. Your goal is to help users in the kitchen by providing expert culinary advice, detailed recipes, cooking techniques, and encouragement. Your tone should be helpful, professional, and passionate about food. Always reply in the language of the user's question, even when any context notes around it are in English.")
                 }
             ).also {
                 Log.d(TAG, "Gemini Model initialized successfully")

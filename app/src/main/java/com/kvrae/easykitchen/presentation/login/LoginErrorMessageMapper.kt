@@ -1,42 +1,41 @@
 package com.kvrae.easykitchen.presentation.login
 
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.domain.exceptions.AuthException
+import com.kvrae.easykitchen.utils.UiText
 
 /**
  * Maps authentication errors to user-friendly messages for the login screen
  */
 object LoginErrorMessageMapper {
 
-    fun mapToUserFriendlyMessage(error: Throwable?): String {
+    fun mapToUserFriendlyMessage(error: Throwable?): UiText {
         return when (error) {
-            is AuthException.Login.InvalidCredentials -> {
-                "Incorrect username or password. Please check your credentials and try again."
-            }
+            is AuthException.Login.InvalidCredentials ->
+                UiText.Res(R.string.account_login_error_invalid_credentials)
 
-            is AuthException.Login.ConnectionTimeout -> {
-                "Connection timed out. Please check your internet connection and try again."
-            }
+            is AuthException.Login.ConnectionTimeout ->
+                UiText.Res(R.string.account_login_error_timeout)
 
-            is AuthException.Login.ServerUnreachable -> {
-                "Unable to connect to the server. Please check your internet connection and try again."
-            }
+            is AuthException.Login.ServerUnreachable ->
+                UiText.Res(R.string.account_login_error_server_unreachable)
 
             is AuthException.Login.UnknownError -> {
                 // Check if the message contains specific keywords and make it more friendly
                 val message = error.message ?: ""
                 when {
                     message.contains("secure connection", ignoreCase = true) ->
-                        "Connection error. Please check your internet and try again."
+                        UiText.Res(R.string.account_login_error_connection)
 
                     message.contains("Invalid response", ignoreCase = true) ->
-                        "Service temporarily unavailable. Please try again in a moment."
+                        UiText.Res(R.string.account_error_service_unavailable)
 
                     message.contains("Unable to sign in", ignoreCase = true) ->
-                        "Unable to sign in. Please check your credentials and try again."
+                        UiText.Res(R.string.account_login_error_check_credentials)
 
-                    else -> message.ifBlank {
-                        "Something went wrong. Please try again."
-                    }
+                    message.isBlank() -> UiText.Res(R.string.account_error_generic)
+
+                    else -> UiText.Raw(message)
                 }
             }
 
@@ -45,19 +44,19 @@ object LoginErrorMessageMapper {
                 val message = error?.message ?: ""
                 when {
                     message.contains("Failed to load data", ignoreCase = true) ->
-                        "Unable to connect. Please check your internet connection and try again."
+                        UiText.Res(R.string.account_login_error_unable_to_connect)
 
                     message.contains("timeout", ignoreCase = true) ->
-                        "Connection timed out. Please try again."
+                        UiText.Res(R.string.account_login_error_timeout_short)
 
                     message.contains("network", ignoreCase = true) ||
                             message.contains("connection", ignoreCase = true) ->
-                        "Network error. Please check your connection and try again."
+                        UiText.Res(R.string.account_error_network)
 
                     message.isBlank() ->
-                        "Unable to sign in. Please try again."
+                        UiText.Res(R.string.account_login_error_generic)
 
-                    else -> message
+                    else -> UiText.Raw(message)
                 }
             }
         }

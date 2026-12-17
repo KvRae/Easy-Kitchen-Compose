@@ -22,7 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.unit.dp
 import com.kvrae.easykitchen.domain.model.MealSlot
 import java.time.LocalDate
@@ -44,7 +46,7 @@ fun AddToPlanDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("Add to meal plan", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.kitchen_plan_add_title), fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
@@ -52,7 +54,7 @@ fun AddToPlanDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text("Day", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.kitchen_plan_day), style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -65,30 +67,31 @@ fun AddToPlanDialog(
                         )
                     }
                 }
-                Text("Meal", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.kitchen_plan_meal), style = MaterialTheme.typography.labelLarge)
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     MealSlot.entries.forEachIndexed { index, slot ->
                         SegmentedButton(
                             selected = slot == selectedSlot,
                             onClick = { selectedSlot = slot },
                             shape = SegmentedButtonDefaults.itemShape(index, MealSlot.entries.size),
-                            label = { Text(slot.label, maxLines = 1) }
+                            label = { Text(stringResource(slot.labelRes), maxLines = 1) }
                         )
                     }
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onConfirm(selectedDay, selectedSlot) }) { Text("Add") }
+            Button(onClick = { onConfirm(selectedDay, selectedSlot) }) { Text(stringResource(R.string.kitchen_add)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.kitchen_cancel)) }
         }
     )
 }
 
+@Composable
 internal fun LocalDate.shortLabel(today: LocalDate): String = when (this) {
-    today -> "Today"
-    today.plusDays(1) -> "Tomorrow"
+    today -> stringResource(R.string.kitchen_today)
+    today.plusDays(1) -> stringResource(R.string.kitchen_tomorrow)
     else -> "${dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())} $dayOfMonth"
 }

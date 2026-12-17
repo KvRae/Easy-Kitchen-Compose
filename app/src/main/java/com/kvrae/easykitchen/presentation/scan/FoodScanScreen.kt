@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import android.net.Uri
@@ -98,7 +102,7 @@ fun FoodScanScreen(
             val bytes = runCatching { withContext(Dispatchers.IO) { ScanImageLoader.loadJpeg(context, uri, source.maxImageSide) } }
             bytes.fold(
                 onSuccess = { viewModel.analyze(it, source, known) },
-                onFailure = { viewModel.onImageError(it.message ?: "Couldn't read that image.") }
+                onFailure = { viewModel.onImageError(UiText.Res(R.string.kitchen_scan_image_error)) }
             )
         }
     }
@@ -118,7 +122,7 @@ fun FoodScanScreen(
         val added = state as? ScanState.Added ?: return@LaunchedEffect
         Toast.makeText(
             context,
-            "Added ${added.count} item${if (added.count == 1) "" else "s"} to your pantry",
+            context.resources.getQuantityString(R.plurals.kitchen_scan_added, added.count, added.count),
             Toast.LENGTH_SHORT
         ).show()
         cameraFile.delete()
@@ -129,7 +133,7 @@ fun FoodScanScreen(
         topBar = {
             ScreenHeader(
                 title = source.title(),
-                subtitle = "We'll spot the ingredients for you",
+                subtitle = stringResource(R.string.kitchen_scan_subtitle),
                 onBack = { navController.popBackStack() }
             )
         },
@@ -146,7 +150,7 @@ fun FoodScanScreen(
                         onClick = { photoUri = null; viewModel.reset() },
                         modifier = Modifier.height(52.dp),
                         shape = RoundedCornerShape(16.dp)
-                    ) { Text("Rescan") }
+                    ) { Text(stringResource(R.string.kitchen_scan_rescan)) }
                     Button(
                         onClick = viewModel::addSelected,
                         enabled = review.selectedCount > 0,
@@ -154,7 +158,7 @@ fun FoodScanScreen(
                             .weight(1f)
                             .height(52.dp),
                         shape = RoundedCornerShape(16.dp)
-                    ) { Text("Add ${review.selectedCount} to pantry") }
+                    ) { Text(stringResource(R.string.kitchen_scan_add_to_pantry, review.selectedCount)) }
                 }
             }
         }
@@ -167,7 +171,7 @@ fun FoodScanScreen(
             photoUri?.takeIf { state !is ScanState.Idle }?.let { uri ->
                 AsyncImage(
                     model = uri,
-                    contentDescription = "Scanned photo",
+                    contentDescription = stringResource(R.string.kitchen_scan_photo),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
@@ -191,11 +195,11 @@ fun FoodScanScreen(
                     Text(source.analyzingText(), style = MaterialTheme.typography.titleMedium)
                 }
                 is ScanState.Error -> CenteredMessage {
-                    Text(s.message, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+                    Text(s.message.asString(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (s.canRetry && photoUri != null) OutlinedButton(onClick = viewModel::retry) { Text("Try again") }
-                        Button(onClick = { photoUri = null; viewModel.reset() }) { Text("New photo") }
+                        if (s.canRetry && photoUri != null) OutlinedButton(onClick = viewModel::retry) { Text(stringResource(R.string.kitchen_try_again)) }
+                        Button(onClick = { photoUri = null; viewModel.reset() }) { Text(stringResource(R.string.kitchen_scan_new_photo)) }
                     }
                 }
                 is ScanState.Review -> ReviewList(candidates = s.candidates, onToggle = viewModel::toggle)
@@ -204,24 +208,29 @@ fun FoodScanScreen(
     }
 }
 
-private fun ScanSource.title() = when (this) {
-    ScanSource.FRIDGE -> "Scan your fridge"
-    ScanSource.RECEIPT -> "Scan a receipt"
-}
+@Composable
+private fun ScanSource.title() = stringResource(
+    when (this) {
+        ScanSource.FRIDGE -> R.string.kitchen_scan_fridge
+        ScanSource.RECEIPT -> R.string.kitchen_scan_receipt
+    }
+)
 
-private fun ScanSource.analyzingText() = when (this) {
-    ScanSource.FRIDGE -> "Spotting ingredients…"
-    ScanSource.RECEIPT -> "Reading your receipt…"
-}
+@Composable
+private fun ScanSource.analyzingText() = stringResource(
+    when (this) {
+        ScanSource.FRIDGE -> R.string.kitchen_scan_analyzing_fridge
+        ScanSource.RECEIPT -> R.string.kitchen_scan_analyzing_receipt
+    }
+)
 
-private fun ScanSource.introText() = when (this) {
-    ScanSource.FRIDGE ->
-        "Snap your open fridge, a shelf or your shopping on the counter. We'll list the foods we can see " +
-            "so you can add them to your pantry in one go."
-    ScanSource.RECEIPT ->
-        "Back from the shops? Photograph your receipt, flat and in good light. We'll pick out the food " +
-            "you bought, add it to your pantry and tick it off your shopping list."
-}
+@Composable
+private fun ScanSource.introText() = stringResource(
+    when (this) {
+        ScanSource.FRIDGE -> R.string.kitchen_scan_intro_fridge
+        ScanSource.RECEIPT -> R.string.kitchen_scan_intro_receipt
+    }
+)
 
 @Composable
 private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () -> Unit) {
@@ -255,7 +264,7 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
         ) {
             Icon(Icons.Rounded.CameraAlt, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Take a photo")
+            Text(stringResource(R.string.kitchen_scan_take_photo))
         }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
@@ -267,7 +276,7 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
         ) {
             Icon(Icons.Rounded.PhotoLibrary, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Choose from gallery")
+            Text(stringResource(R.string.kitchen_scan_choose_gallery))
         }
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -279,7 +288,7 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                "The photo is shrunk and sent to Google Gemini to identify foods. It isn't saved by the app.",
+                stringResource(R.string.kitchen_scan_privacy),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -291,9 +300,9 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
 private fun ReviewList(candidates: List<ScanCandidate>, onToggle: (String) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
-            Text("Found ${candidates.size} item${if (candidates.size == 1) "" else "s"}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(pluralStringResource(R.plurals.kitchen_scan_found, candidates.size, candidates.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Untick anything that's wrong.",
+                stringResource(R.string.kitchen_scan_untick),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -326,10 +335,13 @@ private fun ReviewList(candidates: List<ScanCandidate>, onToggle: (String) -> Un
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    val inPantry = stringResource(R.string.kitchen_shopping_in_pantry)
+                    val notSure = stringResource(R.string.kitchen_scan_not_sure)
+                    val seenAs = stringResource(R.string.kitchen_scan_seen_as, item.detectedAs)
                     val note = listOfNotNull(
-                        "Already in your pantry".takeIf { item.alreadyInPantry },
-                        "Not sure".takeIf { item.confidence == ScanConfidence.LOW },
-                        "Seen as \"${item.detectedAs}\"".takeIf { !item.detectedAs.equals(item.name, ignoreCase = true) },
+                        inPantry.takeIf { item.alreadyInPantry },
+                        notSure.takeIf { item.confidence == ScanConfidence.LOW },
+                        seenAs.takeIf { !item.detectedAs.equals(item.name, ignoreCase = true) },
                     ).joinToString(" · ")
                     if (note.isNotEmpty()) {
                         Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

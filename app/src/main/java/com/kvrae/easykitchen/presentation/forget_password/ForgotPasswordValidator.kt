@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.forget_password
 
+import androidx.annotation.StringRes
+import com.kvrae.easykitchen.R
+
 /**
  * Validation utilities for forgot password screens
  */
@@ -11,10 +14,12 @@ object ForgotPasswordValidator {
         return trimmed.isNotEmpty() && trimmed.matches(EMAIL_REGEX.toRegex())
     }
 
-    fun getEmailError(email: String): String? {
+    /** Returns the error message resource for [email], or null when there is nothing to show. */
+    @StringRes
+    fun getEmailError(email: String): Int? {
         return when {
             email.isBlank() -> null
-            !isValidEmail(email) -> "Please enter a valid email address"
+            !isValidEmail(email) -> R.string.account_invalid_email
             else -> null
         }
     }
@@ -26,12 +31,13 @@ object ForgotPasswordValidator {
         return trimmed.length == 6 && trimmed.all { it.isDigit() }
     }
 
-    fun getOtpError(otp: String): String? {
+    @StringRes
+    fun getOtpError(otp: String): Int? {
         return when {
             otp.isBlank() -> null
-            !otp.all { it.isDigit() || it.isWhitespace() } -> "Only numbers allowed"
-            otp.trim().length < 6 -> "Code must be 6 digits"
-            otp.trim().length > 6 -> "Code must be exactly 6 digits"
+            !otp.all { it.isDigit() || it.isWhitespace() } -> R.string.account_fp_otp_numbers_only
+            otp.trim().length < 6 -> R.string.account_fp_otp_too_short
+            otp.trim().length > 6 -> R.string.account_fp_otp_too_long
             else -> null
         }
     }

@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -410,7 +411,7 @@ fun IngredientCard(
                 ) {
                     Icon(
                         imageVector = if (!isChecked) Icons.Rounded.Add else Icons.Rounded.Clear,
-                        contentDescription = if (isChecked) "Remove" else "Add",
+                        contentDescription = stringResource(if (isChecked) R.string.shell_remove else R.string.shell_add),
                         tint = if (isChecked)
                             MaterialTheme.colorScheme.onPrimary
                         else
@@ -537,7 +538,7 @@ fun MealImageCoveredCard(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "${ingredinets.size} ingredients",
+                                text = pluralStringResource(R.plurals.shell_ingredients_count, ingredinets.size, ingredinets.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSecondary
@@ -593,7 +594,7 @@ fun MealCoveredImageShimmer(modifier: Modifier = Modifier) {
 fun MealInfoCard(
     modifier: Modifier = Modifier,
     icon: ImageVector = Icons.Rounded.Place,
-    text: String = "Area"
+    text: String = stringResource(R.string.shell_area)
 
 ) {
     Column(
@@ -608,7 +609,7 @@ fun MealInfoCard(
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = "an Icon",
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.onTertiaryContainer
         )
 

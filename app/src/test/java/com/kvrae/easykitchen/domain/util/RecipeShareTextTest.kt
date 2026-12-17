@@ -56,4 +56,22 @@ class RecipeShareTextTest {
         assertFalse(msg.contains("Recipe:"))
         assertTrue(msg.endsWith("Shared from Easy Kitchen"))
     }
+
+    @Test
+    fun `translated labels replace the English words but keep recipe content`() {
+        val fr = ShareLabels(
+            hoursMinutes = "%1\$d h %2\$d",
+            kcal = "%1\$d kcal",
+            aRecipe = "Une recette",
+            ingredients = "Ingrédients :",
+            video = "Vidéo :",
+            footer = "Partagé depuis Easy Kitchen",
+        )
+        assertEquals(listOf("1 h 30", "300 kcal"), RecipeShareText.facts(90, null, 300, fr))
+        assertEquals("Une recette", RecipeShareText.card(MealDetail(), emptyList(), fr).title)
+        val msg = RecipeShareText.message(curry, emptyList(), fr)
+        assertTrue(msg.contains("\nIngrédients :\n• 500g Chicken\n"))
+        assertTrue(msg.contains("Vidéo : https://youtube.com/watch?v=x"))
+        assertTrue(msg.endsWith("Partagé depuis Easy Kitchen"))
+    }
 }
