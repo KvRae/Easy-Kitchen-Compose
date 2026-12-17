@@ -21,6 +21,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Event
@@ -65,6 +70,7 @@ import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.presentation.ingrendient.IngredientViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.utils.FILTERED_MEALS_ROUTE
+import com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE
 import com.kvrae.easykitchen.utils.INGREDIENT_IMAGE_URL
 import org.koin.androidx.compose.koinViewModel
 import java.time.Instant
@@ -131,6 +137,30 @@ fun BasketScreen(
                     }
                 },
                 actions = {
+                    Box {
+                        var showScanMenu by remember { mutableStateOf(false) }
+                        IconButton(onClick = { showScanMenu = true }) {
+                            Icon(Icons.Rounded.CameraAlt, contentDescription = "Scan")
+                        }
+                        DropdownMenu(expanded = showScanMenu, onDismissRequest = { showScanMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Scan your fridge") },
+                                leadingIcon = { Icon(Icons.Rounded.Kitchen, contentDescription = null) },
+                                onClick = {
+                                    showScanMenu = false
+                                    navController.navigate(FOOD_SCAN_ROUTE)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Scan a receipt") },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null) },
+                                onClick = {
+                                    showScanMenu = false
+                                    navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT")
+                                }
+                            )
+                        }
+                    }
                     if (items.isNotEmpty()) {
                         IconButton(onClick = { confirmClear = true }) {
                             Icon(Icons.Rounded.DeleteSweep, contentDescription = "Empty pantry")
@@ -144,7 +174,9 @@ fun BasketScreen(
         if (items.isEmpty()) {
             EmptyPantryContent(
                 modifier = Modifier.padding(paddingValues),
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onScanClick = { navController.navigate(FOOD_SCAN_ROUTE) },
+                onScanReceiptClick = { navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT") }
             )
         } else {
             Column(
@@ -386,7 +418,9 @@ private fun FindRecipesBar(count: Int, onFindRecipes: () -> Unit) {
 @Composable
 fun EmptyPantryContent(
     modifier: Modifier = Modifier,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onScanClick: () -> Unit = {},
+    onScanReceiptClick: () -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -415,8 +449,20 @@ fun EmptyPantryContent(
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(32.dp))
-            Button(onClick = onBackClick, shape = RoundedCornerShape(12.dp)) {
-                Text("Browse Ingredients")
+            Button(onClick = onScanClick, shape = RoundedCornerShape(12.dp)) {
+                Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Scan your fridge")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(onClick = onScanReceiptClick, shape = RoundedCornerShape(12.dp)) {
+                Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Scan a receipt")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(onClick = onBackClick) {
+                Text("Browse ingredients")
             }
         }
     }
