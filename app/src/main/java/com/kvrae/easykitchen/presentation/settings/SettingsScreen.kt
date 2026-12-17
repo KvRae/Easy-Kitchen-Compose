@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.settings
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShowingNonEnglish
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.EnglishContentNote
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalLanguageSwitcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -75,6 +78,7 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
     val themeMode by prefs.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
     val keepScreenOn by prefs.keepScreenOnWhileCooking.collectAsState(initial = true)
     val language = remember { AppLanguage.current() }
+    val switcher = LocalLanguageSwitcher.current
     var confirmLogout by remember { mutableStateOf(false) }
     if (confirmLogout) {
         LogoutConfirmationDialog(
@@ -127,7 +131,7 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                         Modifier
                             .fillMaxWidth()
                             .selectable(selected = option == language, role = Role.RadioButton) {
-                                if (option != language) option.apply()
+                                if (option != language) switcher.switchTo(option)
                             }
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -135,6 +139,9 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                         Text(option.displayName(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         RadioButton(selected = option == language, onClick = null)
                     }
+                }
+                if (isShowingNonEnglish()) {
+                    EnglishContentNote(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp))
                 }
             }
 

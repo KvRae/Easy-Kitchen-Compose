@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.onboarding
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShowingNonEnglish
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.EnglishContentNote
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalLanguageSwitcher
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.animation.AnimatedVisibility
@@ -318,6 +321,7 @@ private fun SetupPage() {
     val scope = rememberCoroutineScope()
     val theme by prefs.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
     val language = remember { AppLanguage.current() }
+    val switcher = LocalLanguageSwitcher.current
 
     Column(
         modifier = Modifier
@@ -351,9 +355,12 @@ private fun SetupPage() {
                 ChoicePill(
                     label = option.displayName(),
                     selected = option == language,
-                    onClick = { if (option != language) option.apply() }
+                    onClick = { if (option != language) switcher.switchTo(option) }
                 )
             }
+        }
+        if (isShowingNonEnglish()) {
+            EnglishContentNote(Modifier.padding(top = 12.dp))
         }
 
         Spacer(Modifier.height(24.dp))

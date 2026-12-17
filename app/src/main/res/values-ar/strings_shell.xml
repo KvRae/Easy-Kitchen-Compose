@@ -141,4 +141,6 @@
     <string name="shell_drawer_scan_fridge">امسح الثلاجة</string>
     <string name="shell_drawer_scan_receipt">امسح إيصالًا</string>
     <string name="shell_drawer_version">الإصدار %1$s</string>
+    <string name="shell_language_content_note">الوصفات وخطواتها ومعظم أسماء المكوّنات تأتي من مكتبة وصفات باللغة الإنجليزية، لذلك تبقى بالإنجليزية. أما القوائم والأزرار والطاهي الذكي فتستخدم لغتك.</string>
+    <string name="shell_language_content_note_short">تبقى الوصفات باللغة الإنجليزية.</string>
 </resources>
