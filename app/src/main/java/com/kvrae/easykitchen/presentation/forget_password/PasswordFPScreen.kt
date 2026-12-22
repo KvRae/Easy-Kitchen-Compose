@@ -44,6 +44,7 @@ fun PasswordFPScreen(
     modifier: Modifier = Modifier,
     viewModel: ForgetPasswordViewModel,
     onSuccess: () -> Unit,
+    onVerificationExpired: () -> Unit,
     onError: (String) -> Unit
 ) {
     var passwordValue by remember { mutableStateOf("") }
@@ -63,6 +64,10 @@ fun PasswordFPScreen(
         when (resetState) {
             is PasswordResetState.Success -> {
                 onSuccess()
+            }
+
+            is PasswordResetState.VerificationExpired -> {
+                onVerificationExpired()
             }
 
             is PasswordResetState.Error -> {

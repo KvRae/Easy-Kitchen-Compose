@@ -24,12 +24,15 @@ data class VerifyOtpRequest(
 data class VerifyOtpResponse(
     val message: String,
     val verified: Boolean? = null,
+    // Proves the code was verified; null when the server predates it
+    val resetToken: String? = null,
 )
 
 @Serializable
 data class ResetPasswordRequest(
     val email: String,
     val password: String,
+    val resetToken: String? = null,
 )
 
 @Serializable

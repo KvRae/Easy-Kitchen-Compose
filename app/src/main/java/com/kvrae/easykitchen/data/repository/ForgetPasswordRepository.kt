@@ -17,7 +17,11 @@ import kotlinx.serialization.json.Json
 interface ForgetPasswordRepository {
     suspend fun forgetPassword(email: String): Result<ForgetPasswordResponse>
     suspend fun verifyOtp(resetCode: String, token: String): Result<VerifyOtpResponse>
-    suspend fun resetPassword(email: String, password: String): Result<ResetPasswordResponse>
+    suspend fun resetPassword(
+        email: String,
+        password: String,
+        resetToken: String?
+    ): Result<ResetPasswordResponse>
 }
 
 class ForgetPasswordRepositoryImpl(
@@ -71,10 +75,11 @@ class ForgetPasswordRepositoryImpl(
 
     override suspend fun resetPassword(
         email: String,
-        password: String
+        password: String,
+        resetToken: String?
     ): Result<ResetPasswordResponse> {
         return try {
-            Result.success(resetPasswordRemoteDataSource.resetPassword(email, password))
+            Result.success(resetPasswordRemoteDataSource.resetPassword(email, password, resetToken))
         } catch (e: AuthException) {
             Result.failure(e)
         } catch (e: ClientRequestException) {
@@ -147,6 +152,8 @@ class ForgetPasswordRepositoryImpl(
             400 -> AuthException.PasswordReset.WeakPassword(
                 message ?: "Invalid password. Please use at least 6 characters."
             )
+
+            403 -> AuthException.PasswordReset.VerificationExpired()
 
             404 -> AuthException.PasswordReset.AccountNotFound(
                 message ?: "Account not found. Please try again."

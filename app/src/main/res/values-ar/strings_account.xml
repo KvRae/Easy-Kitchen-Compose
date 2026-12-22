@@ -73,6 +73,7 @@
     <string name="account_fp_error_send_code">تعذّر إرسال رمز إعادة التعيين</string>
     <string name="account_fp_error_invalid_code">رمز غير صالح</string>
     <string name="account_fp_error_reset">تعذّرت إعادة تعيين كلمة المرور</string>
+    <string name="account_fp_error_verification_expired">انتهت صلاحية التحقق. اطلب رمزًا جديدًا.</string>
     <string name="account_onboarding_get_started">لنبدأ</string>
     <string name="account_onboarding_skip">تخطٍّ</string>
     <string name="account_onboarding_next">التالي</string>

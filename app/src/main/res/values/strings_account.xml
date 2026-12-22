@@ -73,6 +73,7 @@
     <string name="account_fp_error_send_code">Failed to send reset code</string>
     <string name="account_fp_error_invalid_code">Invalid reset code</string>
     <string name="account_fp_error_reset">Failed to reset password</string>
+    <string name="account_fp_error_verification_expired">Your verification has expired. Please request a new code.</string>
     <string name="account_onboarding_get_started">Get started</string>
     <string name="account_onboarding_skip">Skip</string>
     <string name="account_onboarding_next">Next</string>
