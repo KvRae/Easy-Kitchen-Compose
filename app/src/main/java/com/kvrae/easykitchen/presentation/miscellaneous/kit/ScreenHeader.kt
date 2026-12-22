@@ -39,13 +39,15 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The one header every main screen uses: serif title, short subtitle, round actions on the right.
- * Pass [onBack] on pushed screens; tabs leave it null.
+ * Pass [onBack] on pushed screens; tabs leave it null. An [overline] is a short line above the
+ * title, used instead of a subtitle (the Home greeting).
  */
 @Composable
 fun ScreenHeader(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    overline: String? = null,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -53,14 +55,27 @@ fun ScreenHeader(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(start = if (onBack != null) 12.dp else 20.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
+            .padding(start = if (onBack != null) 12.dp else 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
             HeaderAction(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.shell_back), onClick = onBack)
             Spacer(Modifier.width(12.dp))
         }
-        Column(Modifier.weight(1f)) {
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(end = 12.dp)
+        ) {
+            if (!overline.isNullOrBlank()) {
+                Text(
+                    overline,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.headlineSmall,

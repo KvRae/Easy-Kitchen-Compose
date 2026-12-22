@@ -20,6 +20,7 @@ import com.kvrae.easykitchen.domain.usecases.GetSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveMealUseCase
 import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.utils.getMealCategoryByTime
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -88,6 +89,9 @@ class MealsViewModel(
     private val _savedMealIds = MutableStateFlow<Set<String>>(emptySet())
     val savedMealIds: StateFlow<Set<String>> = _savedMealIds
 
+    // Declared before init, which starts the first load
+    private var loadJob: Job? = null
+
     init {
         fetchMeals()
         refreshSavedMeals()
@@ -107,27 +111,34 @@ class MealsViewModel(
         }
     }
 
+    /** Loads recipes. Recipes already on screen stay there while the server is asked for newer ones. */
     fun fetchMeals() {
-        viewModelScope.launch {
-            _mealState.value = MealState.Loading
-            val result = getMealsUseCase()
-            result.fold(
-                onSuccess = { data ->
-                    _meals.value = data
-                    _filteredMeals.value = data
-                    updateFilterOptions(data)
-                    _mealState.value = MealState.Success(data)
-                    applyFilter(_currentFilter.value)
-                },
-                onFailure = { error ->
-                    _meals.value = emptyList()
-                    _filteredMeals.value = emptyList()
-                    _mealState.value = MealState.Error(
-                        error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
-                    )
-                }
-            )
+        // Several screens ask for this; one request is enough, especially while the server wakes up
+        if (loadJob?.isActive == true) return
+        if (_meals.value.isEmpty()) _mealState.value = MealState.Loading
+        loadJob = viewModelScope.launch {
+            getMealsUseCase.observe().collect { result ->
+                result.fold(
+                    onSuccess = { data ->
+                        _meals.value = data
+                        updateFilterOptions(data)
+                        if (data.isEmpty()) showNoResults() else applyFilter(_currentFilter.value)
+                    },
+                    onFailure = { error ->
+                        if (_meals.value.isEmpty()) {
+                            _mealState.value = MealState.Error(
+                                error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
+                            )
+                        }
+                    }
+                )
+            }
         }
+    }
+
+    private fun showNoResults() {
+        _filteredMeals.value = emptyList()
+        _mealState.value = MealState.Error(UiText.Res(R.string.recipes_error_no_filter_results))
     }
 
     fun updateSearchQuery(query: String) {
@@ -141,6 +152,8 @@ class MealsViewModel(
         viewModelScope.launch {
             _currentFilter.value = filter
             var filtered = _meals.value
+            // Nothing to filter yet: keep showing the loading or error state
+            if (filtered.isEmpty()) return@launch
 
             // Apply search query filter
             if (filter.searchQuery.isNotBlank()) {
@@ -189,11 +202,11 @@ class MealsViewModel(
                 SortOption.AREA -> filtered.sortedBy { it.strArea }
             }
 
-            _filteredMeals.value = filtered
-            _mealState.value = if (filtered.isEmpty()) {
-                MealState.Error(UiText.Res(R.string.recipes_error_no_filter_results))
+            if (filtered.isEmpty()) {
+                showNoResults()
             } else {
-                MealState.Success(filtered)
+                _filteredMeals.value = filtered
+                _mealState.value = MealState.Success(filtered)
             }
         }
     }

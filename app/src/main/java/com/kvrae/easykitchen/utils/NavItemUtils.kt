@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Kitchen
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,6 +38,7 @@ data class NavItem(
     @StringRes val descriptionRes: Int? = null,
 )
 
+// Selected icons must be solid: Material's own CalendarMonth and Kitchen are hollow in every style.
 val navItems = listOf(
     NavItem(
         MAIN_HOME_ROUTE,
@@ -59,14 +58,14 @@ val navItems = listOf(
     ),
     NavItem(
         MAIN_PLAN_ROUTE,
-        NavIcon.Vector(Icons.Rounded.CalendarMonth),
+        NavIcon.Res(R.drawable.calendar_filled),
         NavIcon.Vector(Icons.Outlined.CalendarMonth),
         R.string.shell_tab_plan,
         R.string.shell_plan_title,
     ),
     NavItem(
         MAIN_PANTRY_ROUTE,
-        NavIcon.Vector(Icons.Rounded.Kitchen),
+        NavIcon.Res(R.drawable.fridge_filled),
         NavIcon.Vector(Icons.Outlined.Kitchen),
         R.string.shell_tab_pantry,
         R.string.shell_pantry_title,

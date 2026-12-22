@@ -84,10 +84,10 @@ class HomeViewModelDietTest {
     fun `home recipes follow the diet profile live`() {
         val meals = listOf(meal("veg", "Spinach", "Paneer"), meal("beef", "Beef", "Onion"))
         val getMeals = GetMealsUseCase(object : MealRepository {
-            override suspend fun getMeals() = Result.success(meals)
+            override fun observeMeals() = flowOf(Result.success(meals))
         })
         val getCategories = GetCategoryUseCase(object : CategoryRepository {
-            override suspend fun getCategories() = Result.success(emptyList<CategoryResponse>())
+            override fun observeCategories() = flowOf(Result.success(emptyList<CategoryResponse>()))
         })
         val getLocation = GetUserLocationUseCase(object : LocationRepository {
             override suspend fun getUserLocation() = Result.failure<UserLocation>(Exception("no permission"))

@@ -15,8 +15,10 @@ import com.kvrae.easykitchen.domain.usecases.RemoveFromPantryUseCase
 import com.kvrae.easykitchen.domain.usecases.SetPantryExpiryUseCase
 import com.kvrae.easykitchen.domain.util.IngredientMatcher
 import java.time.LocalDate
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 class IngredientViewModel(
@@ -49,6 +51,9 @@ class IngredientViewModel(
 
     private var isDataLoaded = false
 
+    // Declared before init, which starts the first load
+    private var loadJob: Job? = null
+
     init {
         getIngredients()
         viewModelScope.launch {
@@ -61,75 +66,54 @@ class IngredientViewModel(
         }
     }
 
+    /** Loads ingredients. Those already on screen stay there while the server is asked for newer ones. */
     fun getIngredients() {
-        viewModelScope.launch {
+        // One request is enough, especially while the server wakes up
+        if (loadJob?.isActive == true) return
+        if (!isDataLoaded) {
             _ingredientsState.value = IngredientState.Loading
-            try {
-                val result = getIngredientsUseCase()
-                if (result.isSuccess) {
-                    val ingredients = result.getOrNull() ?: emptyList()
-
-                    if (ingredients.isEmpty()) {
-                        _ingredientsState.value =
-                            IngredientState.Error(UiText.Res(R.string.kitchen_ingredients_none_available))
-                        _filteredIngredientsState.value =
-                            IngredientState.Error(UiText.Res(R.string.kitchen_ingredients_none_available))
-                    } else {
-                        isDataLoaded = true
-                        _ingredientsState.value = IngredientState.Success(ingredients)
-                        // Re-apply search filter if there's an active query
-                        filterIngredients(_searchQuery.value)
-                    }
-                } else {
-                    val exception = result.exceptionOrNull()
-                    val errorMessage = when {
-                        exception?.message?.contains("timeout", ignoreCase = true) == true ->
-                            UiText.Res(R.string.kitchen_error_timeout)
-
-                        exception?.message?.contains(
-                            "Unable to resolve host",
-                            ignoreCase = true
-                        ) == true ->
-                            UiText.Res(R.string.kitchen_error_no_internet)
-
-                        exception?.message?.contains("500", ignoreCase = true) == true ->
-                            UiText.Res(R.string.kitchen_error_server)
-
-                        exception?.message?.contains(
-                            "unexpected format",
-                            ignoreCase = true
-                        ) == true ->
-                            UiText.Res(R.string.kitchen_ingredients_load_error)
-
-                        else ->
-                            UiText.Res(R.string.kitchen_ingredients_load_error_connection)
-                    }
-
-                    // If we have data, don't show error screen, just stay on current state
-                    if (!isDataLoaded) {
-                        val error = IngredientState.Error(errorMessage)
-                        _ingredientsState.value = error
-                        _filteredIngredientsState.value = error
-                    }
+            _filteredIngredientsState.value = IngredientState.Loading
+        }
+        loadJob = viewModelScope.launch {
+            getIngredientsUseCase.observe()
+                .catch { e -> emit(Result.failure(e)) }
+                .collect { result ->
+                    result.fold(
+                        onSuccess = { ingredients ->
+                            if (ingredients.isEmpty()) {
+                                showError(R.string.kitchen_ingredients_none_available)
+                            } else {
+                                isDataLoaded = true
+                                _ingredientsState.value = IngredientState.Success(ingredients)
+                                // Re-apply search filter if there's an active query
+                                filterIngredients(_searchQuery.value)
+                            }
+                        },
+                        onFailure = { error ->
+                            android.util.Log.e("IngredientViewModel", "Error loading ingredients", error)
+                            showError(errorMessage(error))
+                        }
+                    )
                 }
-            } catch (e: Exception) {
-                android.util.Log.e("IngredientViewModel", "Error loading ingredients", e)
-                if (!isDataLoaded) {
-                    val errorMessage = when {
-                        e.message?.contains("timeout", ignoreCase = true) == true ->
-                            UiText.Res(R.string.kitchen_error_timeout)
+        }
+    }
 
-                        e.message?.contains("Unable to resolve host", ignoreCase = true) == true ->
-                            UiText.Res(R.string.kitchen_error_no_internet)
+    /** Never replaces ingredients with an error. */
+    private fun showError(message: Int) {
+        if (isDataLoaded) return
+        val error = IngredientState.Error(UiText.Res(message))
+        _filteredIngredientsState.value = error
+        _ingredientsState.value = error
+    }
 
-                        else ->
-                            UiText.Res(R.string.kitchen_error_unexpected)
-                    }
-                    val error = IngredientState.Error(errorMessage)
-                    _ingredientsState.value = error
-                    _filteredIngredientsState.value = error
-                }
-            }
+    private fun errorMessage(error: Throwable): Int {
+        val message = error.message.orEmpty()
+        return when {
+            message.contains("timeout", ignoreCase = true) -> R.string.kitchen_error_timeout
+            message.contains("Unable to resolve host", ignoreCase = true) -> R.string.kitchen_error_no_internet
+            message.contains("500") -> R.string.kitchen_error_server
+            message.contains("unexpected format", ignoreCase = true) -> R.string.kitchen_ingredients_load_error
+            else -> R.string.kitchen_ingredients_load_error_connection
         }
     }
 
