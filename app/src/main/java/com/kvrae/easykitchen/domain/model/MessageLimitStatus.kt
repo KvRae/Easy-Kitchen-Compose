@@ -11,5 +11,5 @@ sealed class MessageLimitStatus {
     ) : MessageLimitStatus()
 }
 
-/** AI chef questions per day, shared by the Chef tab and cook mode. */
+/** AI chef questions per day, shown until the server says how many there really are. */
 const val CHEF_MESSAGES_PER_DAY = 5

@@ -4,18 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
-import com.kvrae.easykitchen.domain.model.CHEF_MESSAGES_PER_DAY
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
+import com.kvrae.easykitchen.domain.usecases.AskChefUseCase
 import com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase
-import com.kvrae.easykitchen.domain.usecases.GeminiChatUseCase
-import com.kvrae.easykitchen.domain.usecases.GetMessageLimitStatusUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveChefLimitUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
-import com.kvrae.easykitchen.domain.usecases.TryConsumeMessageUseCase
+import com.kvrae.easykitchen.domain.usecases.RefreshChefLimitUseCase
 import com.kvrae.easykitchen.domain.util.CookingQuestionPrompt
 import com.kvrae.easykitchen.domain.util.DateProvider
-import com.kvrae.easykitchen.utils.ErrorMessageMapper
 import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.utils.aiErrorText
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,9 +42,9 @@ data class ChefExchange(
  * user's diet, and counts toward the same daily limit as the Chef tab.
  */
 class CookChefViewModel(
-    private val geminiChat: GeminiChatUseCase,
-    private val tryConsumeMessage: TryConsumeMessageUseCase,
-    private val getMessageLimitStatus: GetMessageLimitStatusUseCase,
+    private val askChef: AskChefUseCase,
+    observeLimit: ObserveChefLimitUseCase,
+    private val refreshChefLimit: RefreshChefLimitUseCase,
     observeDietProfile: ObserveDietProfileUseCase,
     observePantry: ObservePantryUseCase,
     private val buildChefContext: BuildChefContextUseCase,
@@ -59,10 +58,7 @@ class CookChefViewModel(
     private val _exchanges = MutableStateFlow<List<ChefExchange>>(emptyList())
     val exchanges: StateFlow<List<ChefExchange>> = _exchanges.asStateFlow()
 
-    private val _limit = MutableStateFlow<MessageLimitStatus>(
-        MessageLimitStatus.Allowed(remaining = CHEF_MESSAGES_PER_DAY, maxPerDay = CHEF_MESSAGES_PER_DAY)
-    )
-    val limit: StateFlow<MessageLimitStatus> = _limit.asStateFlow()
+    val limit: StateFlow<MessageLimitStatus> = observeLimit()
 
     private var nextId = 1
 
@@ -72,7 +68,7 @@ class CookChefViewModel(
 
     /** Re-reads the quota, e.g. when the sheet opens after using the Chef tab. */
     fun refreshLimit() {
-        viewModelScope.launch { _limit.value = getMessageLimitStatus(CHEF_MESSAGES_PER_DAY) }
+        viewModelScope.launch { refreshChefLimit() }
     }
 
     fun ask(meal: MealDetail, steps: List<String>, stepIndex: Int, question: String) {
@@ -84,12 +80,6 @@ class CookChefViewModel(
         _exchanges.update { it + ChefExchange(id, text, stepIndex) }
 
         viewModelScope.launch {
-            val status = tryConsumeMessage(CHEF_MESSAGES_PER_DAY)
-            _limit.value = status
-            if (status is MessageLimitStatus.LimitReached) {
-                finish(id, error = UiText.Plural(R.plurals.account_chat_limit_reached, status.maxPerDay))
-                return@launch
-            }
             val prompt = CookingQuestionPrompt.build(
                 mealName = meal.name.orEmpty(),
                 ingredients = meal.ingredients,
@@ -100,15 +90,9 @@ class CookChefViewModel(
                 aboutMe = aboutMe.value,
                 previous = previous,
             )
-            geminiChat(prompt).fold(
+            askChef(prompt).fold(
                 onSuccess = { finish(id, answer = it.trim()) },
-                onFailure = { e ->
-                    finish(
-                        id,
-                        error = e.message?.takeIf { it.isNotBlank() }?.let(ErrorMessageMapper::mapErrorMessage)
-                            ?: UiText.Res(R.string.account_chat_error_no_answer)
-                    )
-                }
+                onFailure = { finish(id, error = aiErrorText(it, limitReached = R.plurals.account_chat_limit_reached)) }
             )
         }
     }
