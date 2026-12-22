@@ -13,6 +13,7 @@ fun MealResponse.toEntity(): MealEntity {
         image = strMealThumb,
         instructions = strInstructions,
         youtube = strYoutube,
+        credit = credit,
         ingredients = listOfNotNull(
             strIngredient1, strIngredient2, strIngredient3, strIngredient4, strIngredient5,
             strIngredient6, strIngredient7, strIngredient8, strIngredient9, strIngredient10,
@@ -38,6 +39,7 @@ fun MealEntity.toResponse(): MealResponse {
         strMealThumb = image,
         strInstructions = instructions,
         strYoutube = youtube,
+        credit = credit,
         // Map all 20 ingredients
         strIngredient1 = ingredients.getOrNull(0),
         strIngredient2 = ingredients.getOrNull(1),

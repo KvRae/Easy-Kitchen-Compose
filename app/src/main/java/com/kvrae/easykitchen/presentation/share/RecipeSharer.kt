@@ -32,6 +32,8 @@ object RecipeSharer {
         ingredients = context.getString(R.string.recipes_share_ingredients),
         video = context.getString(R.string.recipes_share_video),
         source = context.getString(R.string.recipes_share_source),
+        recipeCredit = context.getString(R.string.recipes_credit_recipe),
+        photoCredit = context.getString(R.string.recipes_credit_photo),
         footer = context.getString(R.string.recipes_share_footer),
         more = context.getString(R.string.recipes_share_more),
         tagline = context.getString(R.string.recipes_share_tagline),

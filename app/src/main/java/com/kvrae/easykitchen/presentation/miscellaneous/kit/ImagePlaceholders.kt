@@ -28,6 +28,8 @@ fun ingredientPlaceholderRes(name: String?): Int = when (ingredientKind(name)) {
     IngredientKind.GRAIN -> R.drawable.placeholder_ingredient_grain
     IngredientKind.LEAF -> R.drawable.placeholder_ingredient_leaf
     IngredientKind.MEAT -> R.drawable.placeholder_ingredient_meat
+    IngredientKind.FISH -> R.drawable.placeholder_ingredient_fish
+    IngredientKind.DAIRY -> R.drawable.placeholder_ingredient_cheese
     IngredientKind.SPICE -> R.drawable.placeholder_ingredient_spice
     IngredientKind.FRUIT -> R.drawable.placeholder_ingredient_fruit
     IngredientKind.OTHER -> R.drawable.placeholder_ingredient_basket

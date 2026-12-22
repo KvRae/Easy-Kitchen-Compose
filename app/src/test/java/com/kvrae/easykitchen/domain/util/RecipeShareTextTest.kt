@@ -1,6 +1,7 @@
 package com.kvrae.easykitchen.domain.util
 
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
+import com.kvrae.easykitchen.data.remote.dto.RecipeCredit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -55,6 +56,13 @@ class RecipeShareTextTest {
         assertTrue(msg.contains("Video: https://youtube.com/watch?v=x"))
         assertFalse(msg.contains("Recipe:"))
         assertTrue(msg.endsWith("Shared from Easy Kitchen"))
+    }
+
+    @Test
+    fun `message credits the recipe's and photo's authors`() {
+        val credit = RecipeCredit(source = "Wikibooks Cookbook", license = "CC BY-SA 4.0", photoAuthor = "Jane", photoLicense = "CC BY 2.0")
+        val msg = RecipeShareText.message(curry.copy(credit = credit), emptyList())
+        assertTrue(msg.contains("Recipe: Wikibooks Cookbook, CC BY-SA 4.0\nPhoto: Jane, CC BY 2.0\n"))
     }
 
     @Test

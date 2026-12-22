@@ -188,6 +188,7 @@ fun CategoryCard(
                 ) {
                 SubcomposeAsyncImage(
                     model = category.image.orEmpty(),
+                    error = { Image(mealPlaceholder(category.name), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) },
                     loading = {
                         CircularProgressIndicator(
                             color = MaterialTheme.colorScheme.primary,

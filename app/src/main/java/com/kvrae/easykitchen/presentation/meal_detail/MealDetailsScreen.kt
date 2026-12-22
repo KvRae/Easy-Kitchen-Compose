@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.data.remote.dto.RecipeCredit
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
 import com.kvrae.easykitchen.presentation.diet.summaryText
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -284,6 +287,7 @@ fun MealDetailsScreen(
                             Text(stringResource(R.string.recipes_view_original))
                         }
                     }
+                    meal.credit?.let { credit -> CreditSection(credit, onOpen = { openUrl(uri = it, context = context) }) }
                     Spacer(Modifier.height(8.dp))
                 }
             }
@@ -700,6 +704,32 @@ private fun RowScope.ActionPill(
 }
 
 /* ---------------------------------------------------------------- Ingredients */
+
+/** Names the recipe's and photo's authors and licences, each opening its page. */
+@Composable
+private fun CreditSection(credit: RecipeCredit, onOpen: (String) -> Unit) {
+    Column {
+        credit.recipeLine?.let { CreditLine(stringResource(R.string.recipes_credit_recipe, it), credit.licenseUrl, onOpen) }
+        credit.photoLine?.let { CreditLine(stringResource(R.string.recipes_credit_photo, it), credit.photoPage, onOpen) }
+        if (!credit.changes.isNullOrBlank()) CreditLine(stringResource(R.string.recipes_credit_changes), null, onOpen)
+    }
+}
+
+@Composable
+private fun CreditLine(text: String, url: String?, onOpen: (String) -> Unit) {
+    val link = url?.takeIf { it.isNotBlank() }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textDecoration = if (link != null) TextDecoration.Underline else null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (link != null) Modifier.clickable(role = Role.Button) { onOpen(link) }.heightIn(min = 48.dp) else Modifier)
+            .wrapContentHeight()
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    )
+}
 
 @Composable
 private fun SectionHeader(icon: ImageVector, title: String, trailing: @Composable (() -> Unit)? = null) {
