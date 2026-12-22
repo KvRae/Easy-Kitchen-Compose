@@ -116,7 +116,7 @@ fun HomeScreen(
         modifier = Modifier.statusBarsPadding(),
         isRefreshing = false,
         state = rememberPullToRefreshState(),
-        onRefresh = { viewModel.getData(forceRefresh = true) }
+        onRefresh = { viewModel.getData() }
     ) {
         when (val state = homeState) {
             is HomeState.Loading -> CircularLoadingScreen(lottieRawRes = R.raw.food_loading, size = 360.dp)
@@ -151,7 +151,7 @@ fun HomeScreen(
             is HomeState.Error -> NoDataScreen(
                 message = state.message.asString(),
                 icon = Icons.Rounded.SearchOff,
-                onRetry = { viewModel.getData(forceRefresh = true) }
+                onRetry = { viewModel.getData() }
             )
         }
     }

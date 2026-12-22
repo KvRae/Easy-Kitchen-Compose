@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import com.kvrae.easykitchen.R
 import androidx.compose.ui.unit.sp
 import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
+import com.kvrae.easykitchen.presentation.miscellaneous.components.SlowServerHint
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TextInput
 
 @Composable
@@ -176,6 +177,8 @@ fun OtpFPScreen(
             },
             enabled = isOtpValid && !isLoading
         )
+
+        SlowServerHint(waiting = isLoading, modifier = Modifier.padding(top = 16.dp))
 
         Text(
             text = stringResource(R.string.account_fp_otp_help),

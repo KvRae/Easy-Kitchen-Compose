@@ -5,28 +5,27 @@ import com.kvrae.easykitchen.data.mapper.toEntity
 import com.kvrae.easykitchen.data.mapper.toResponse
 import com.kvrae.easykitchen.data.remote.datasource.CategoryRemoteDataSource
 import com.kvrae.easykitchen.data.remote.dto.CategoryResponse
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 interface CategoryRepository {
-    suspend fun getCategories(): Result<List<CategoryResponse>>
+    /** Saved categories first (if any), then the server's. See [cacheThenNetwork]. */
+    fun observeCategories(): Flow<Result<List<CategoryResponse>>>
 
+    /** Saved categories when there are any, otherwise the server's. */
+    suspend fun getCategories(): Result<List<CategoryResponse>> = observeCategories().first()
 }
 
 class CategoryRepositoryImpl(
     private val remoteDataSource: CategoryRemoteDataSource,
     private val categoryDao: CategoryDao
 ) : CategoryRepository {
-    override suspend fun getCategories(): Result<List<CategoryResponse>> {
-        return try {
-            val remote = remoteDataSource.getCategories()
-            categoryDao.replaceAll(remote.map { it.toEntity() })
-            Result.success(remote)
-        } catch (e: Exception) {
-            val cached = categoryDao.getAll()
-            if (cached.isNotEmpty()) {
-                Result.success(cached.map { it.toResponse() })
-            } else {
-                Result.failure(e)
+    override fun observeCategories(): Flow<Result<List<CategoryResponse>>> = cacheThenNetwork(
+        readCache = { categoryDao.getAll().map { it.toResponse() } },
+        fetchAndSave = {
+            remoteDataSource.getCategories().also { remote ->
+                categoryDao.replaceAll(remote.map { it.toEntity() })
             }
         }
-    }
+    )
 }

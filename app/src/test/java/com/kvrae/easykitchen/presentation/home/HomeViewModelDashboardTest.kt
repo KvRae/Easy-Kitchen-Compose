@@ -34,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -97,10 +98,10 @@ class HomeViewModelDashboardTest {
         )
         return HomeViewModel(
             GetMealsUseCase(object : MealRepository {
-                override suspend fun getMeals() = Result.success(meals)
+                override fun observeMeals() = flowOf(Result.success(meals))
             }),
             GetCategoryUseCase(object : CategoryRepository {
-                override suspend fun getCategories() = Result.success(emptyList<CategoryResponse>())
+                override fun observeCategories() = flowOf(Result.success(emptyList<CategoryResponse>()))
             }),
             GetUserLocationUseCase(object : LocationRepository {
                 override suspend fun getUserLocation() = Result.failure<UserLocation>(Exception("no permission"))

@@ -121,10 +121,10 @@ import com.kvrae.easykitchen.presentation.planner.MealPlannerViewModel
 import com.kvrae.easykitchen.presentation.register.RegisterViewModel
 import com.kvrae.easykitchen.presentation.splash.SplashViewModel
 import com.kvrae.easykitchen.utils.UserPreferencesManager
+import com.kvrae.easykitchen.data.remote.utils.surviveColdStart
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
 import io.ktor.client.plugins.DefaultRequest
-import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
@@ -159,14 +159,7 @@ val networkModule = module {
                 header("Content-Type", "application/json")
                 header("Accept", "application/json")
             }
-            install(HttpTimeout) {
-                requestTimeoutMillis = 10000
-                connectTimeoutMillis = 10000
-                socketTimeoutMillis = 10000
-            }
-            engine {
-                connectTimeout = 10_000
-            }
+            surviveColdStart()
         }
     }
 }
