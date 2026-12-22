@@ -325,6 +325,7 @@ private fun ReviewList(candidates: List<ScanCandidate>, onToggle: (String) -> Un
                 )
                 AsyncImage(
                     model = ingredientImageUrl(item.name),
+                    placeholder = ingredientPlaceholder(item.name),
                     error = ingredientPlaceholder(item.name),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,

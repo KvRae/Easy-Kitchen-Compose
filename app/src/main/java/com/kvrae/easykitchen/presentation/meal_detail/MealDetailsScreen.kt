@@ -342,6 +342,7 @@ private fun Hero(meal: MealDetail, scrollPx: Int, collapse: Float) {
     ) {
         AsyncImage(
             model = meal.image,
+            placeholder = mealPlaceholder(meal.name),
             error = mealPlaceholder(meal.name),
             contentDescription = meal.name,
             contentScale = ContentScale.Crop,
@@ -890,6 +891,7 @@ private fun IngredientRow(name: String, measure: String, atHome: Boolean, checke
     ) {
         AsyncImage(
             model = ingredientImageUrl(name, IngredientImageSize.SMALL),
+            placeholder = ingredientPlaceholder(name),
             error = ingredientPlaceholder(name),
             contentDescription = null,
             contentScale = ContentScale.Fit,

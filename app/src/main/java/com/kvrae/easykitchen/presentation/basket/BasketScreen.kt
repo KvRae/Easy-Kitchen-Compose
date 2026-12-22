@@ -283,6 +283,7 @@ private fun PantryItemCard(
     ) {
         AsyncImage(
             model = ingredientImageUrl(item.name),
+            placeholder = ingredientPlaceholder(item.name),
             error = ingredientPlaceholder(item.name),
             contentDescription = null,
             contentScale = ContentScale.Fit,

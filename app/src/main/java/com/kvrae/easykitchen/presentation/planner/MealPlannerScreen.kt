@@ -401,6 +401,7 @@ private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: ()
     ) {
         AsyncImage(
             model = meal.image,
+            placeholder = mealPlaceholder(meal.name),
             error = mealPlaceholder(meal.name),
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -577,6 +578,7 @@ private fun RecipePickerSheet(
                             ) {
                                 AsyncImage(
                                     model = meal.strMealThumb,
+                                    placeholder = mealPlaceholder(meal.strMeal),
                                     error = mealPlaceholder(meal.strMeal),
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,

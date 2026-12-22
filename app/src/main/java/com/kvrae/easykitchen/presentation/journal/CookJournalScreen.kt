@@ -244,6 +244,7 @@ private fun LogRow(log: CookLog, onClick: () -> Unit, onDelete: () -> Unit) {
     ) {
         AsyncImage(
             model = log.image,
+            placeholder = mealPlaceholder(log.mealName),
             error = mealPlaceholder(log.mealName),
             contentDescription = null,
             contentScale = ContentScale.Crop,

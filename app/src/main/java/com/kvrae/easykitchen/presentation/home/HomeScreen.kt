@@ -542,6 +542,7 @@ private fun TodayCard(
     ) {
         AsyncImage(
             model = next.image,
+            placeholder = mealPlaceholder(next.name),
             error = mealPlaceholder(next.name),
             contentDescription = next.name,
             contentScale = ContentScale.Crop,
