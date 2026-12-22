@@ -22,11 +22,10 @@ base64 -w0 path/to/release.jks | gh secret set RELEASE_KEYSTORE_BASE64 --env pro
 gh secret set RELEASE_KEYSTORE_PASSWORD --env production
 gh secret set RELEASE_KEY_ALIAS --env production
 gh secret set RELEASE_KEY_PASSWORD --env production
-gh secret set API_KEY --env production            # Gemini key
 gh secret set AGC_CLIENT_ID --env production
 gh secret set AGC_CLIENT_SECRET --env production
 ```
 
 - Keep a backup of the keystore. Without it, installed apps can't be updated.
 - Google Sign-In needs the release key's SHA-1 registered for the Android OAuth client in Google Cloud.
-- `API_KEY` ends up inside the published app, where it can be extracted. Restrict it to the Gemini API and set a quota.
+- The Gemini key is not in the app: set `GEMINI_API_KEY` on the backend, and deploy the backend before a release that needs a new endpoint.

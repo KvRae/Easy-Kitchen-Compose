@@ -1,6 +1,6 @@
 package com.kvrae.easykitchen.data.repository
 
-import com.kvrae.easykitchen.data.remote.datasource.FoodScanRemoteDataSource
+import com.kvrae.easykitchen.data.remote.datasource.AiRemoteDataSource
 import com.kvrae.easykitchen.domain.model.DetectedFood
 import com.kvrae.easykitchen.domain.model.ScanSource
 
@@ -9,10 +9,10 @@ interface FoodScanRepository {
 }
 
 /**
- * One Gemini call per photo. The last result is kept for the same image bytes, so
- * "Retry"/recomposition or re-reviewing the same photo never pays twice.
+ * One AI request per photo. The last result is kept for the same image bytes, so
+ * "Retry"/recomposition or re-reviewing the same photo never counts twice.
  */
-class FoodScanRepositoryImpl(private val remote: FoodScanRemoteDataSource) : FoodScanRepository {
+class FoodScanRepositoryImpl(private val remote: AiRemoteDataSource) : FoodScanRepository {
     private var last: Triple<Int, ScanSource, List<DetectedFood>>? = null
 
     override suspend fun scan(jpeg: ByteArray, source: ScanSource): Result<List<DetectedFood>> {

@@ -2,8 +2,11 @@ package com.kvrae.easykitchen.presentation.scan
 
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.utils.aiErrorText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.domain.model.AiException
+import com.kvrae.easykitchen.domain.model.AiProblem
 import com.kvrae.easykitchen.domain.model.ScanCandidate
 import com.kvrae.easykitchen.domain.model.ScanSource
 import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
@@ -56,7 +59,11 @@ class FoodScanViewModel(
                     else ScanState.Review(candidates)
                 },
                 onFailure = {
-                    ScanState.Error(it.message?.let { msg -> UiText.Raw(msg) } ?: UiText.Res(R.string.kitchen_scan_failed))
+                    val problem = (it as? AiException)?.problem
+                    ScanState.Error(
+                        aiErrorText(it, limitReached = R.plurals.kitchen_scan_limit_reached),
+                        canRetry = problem != AiProblem.DEVICE_LIMIT && problem != AiProblem.SHARED_LIMIT
+                    )
                 }
             )
         }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_shared_limit">أجاب الذكاء الاصطناعي عن كل ما يستطيع اليوم. حاول مجددًا غدًا.</string>
+    <string name="ai_error_busy">الذكاء الاصطناعي مشغول الآن. حاول مجددًا بعد لحظات.</string>
+    <string name="ai_error_blocked">تعذّر على الذكاء الاصطناعي معالجة هذا الطلب. جرّب شيئًا آخر.</string>
+    <string name="ai_error_unavailable">الذكاء الاصطناعي غير متاح الآن. حاول مجددًا لاحقًا.</string>
+    <string name="ai_error_offline">تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مجددًا.</string>
+    <plurals name="kitchen_scan_limit_reached">
+        <item quantity="zero">لقد استخدمت كل عمليات مسح الصور المتاحة اليوم (%1$d). حاول مجددًا غدًا.</item>
+        <item quantity="one">لقد استخدمت كل عمليات مسح الصور المتاحة اليوم (%1$d). حاول مجددًا غدًا.</item>
+        <item quantity="two">لقد استخدمت كل عمليات مسح الصور المتاحة اليوم (%1$d). حاول مجددًا غدًا.</item>
+        <item quantity="few">لقد استخدمت كل عمليات مسح الصور المتاحة اليوم (%1$d). حاول مجددًا غدًا.</item>
+        <item quantity="many">لقد استخدمت كل عمليات مسح الصور المتاحة اليوم (%1$d). حاول مجددًا غدًا.</item>
+        <item quantity="other">لقد استخدمت كل عمليات مسح الصور المتاحة اليوم (%1$d). حاول مجددًا غدًا.</item>
+    </plurals>
+</resources>

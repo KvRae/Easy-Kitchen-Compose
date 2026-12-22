@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Easy Kitchen — single-module (`:app`) Jetpack Compose recipe app (package `com.kvrae.easykitchen`). Kotlin, Ktor client, Room, Koin, Coil, DataStore, Gemini (`com.google.ai.client.generativeai`), Credential Manager Google Sign-In. minSdk 26, compile/target SDK 36, JVM 21. Dependency versions live in `gradle/libs.versions.toml` (a few test deps are hardcoded in `app/build.gradle.kts`).
+Easy Kitchen — single-module (`:app`) Jetpack Compose recipe app (package `com.kvrae.easykitchen`). Kotlin, Ktor client, Room, Koin, Coil, DataStore, Credential Manager Google Sign-In. minSdk 26, compile/target SDK 36, JVM 21. Dependency versions live in `gradle/libs.versions.toml` (a few test deps are hardcoded in `app/build.gradle.kts`).
 
 ## Commands
 
@@ -19,13 +19,13 @@ Easy Kitchen — single-module (`:app`) Jetpack Compose recipe app (package `com
 
 ## Required local configuration
 
-`app/build.gradle.kts` reads `local.properties` and injects these as `BuildConfig` fields: `API_KEY` (Gemini key), `BASE_URL`, `BASE_URL_TEST`, `CHAT_BASE_URL`. Missing values become the string `"null"`, so the app compiles but networking/chat break at runtime. They are re-exposed as constants in `utils/Uris.kt` (e.g. `MEALS_URL = "${BASE_URL}food"`) — add new endpoints there. The Google Sign-In OAuth client ID is in `app/src/main/res/values/strings.xml`.
+`app/build.gradle.kts` reads `local.properties` and injects these as `BuildConfig` fields: `BASE_URL`, `BASE_URL_TEST`, `CHAT_BASE_URL`. Missing values become the string `"null"`, so the app compiles but networking breaks at runtime. They are re-exposed as constants in `utils/Uris.kt` (e.g. `MEALS_URL = "${BASE_URL}food"`) — add new endpoints there. The Google Sign-In OAuth client ID is in `app/src/main/res/values/strings.xml`.
 
 ## Architecture
 
 Clean-architecture layering inside one module under `app/src/main/java/com/kvrae/easykitchen/`:
 
-- `data/remote/datasource` — interface + `*Impl` per feature, each taking the shared Ktor `HttpClient`. Data sources throw exceptions; list endpoints parse defensively: non-2xx → error DTO message; else wrapper DTO (`{message, data, error}`) → bare array. `GeminiRemoteDataSource` uses the Gemini SDK directly (model `gemini-2.5-flash-lite`, chef system prompt) and maps SDK errors to user-facing messages.
+- `data/remote/datasource` — interface + `*Impl` per feature, each taking the shared Ktor `HttpClient`. Data sources throw exceptions; list endpoints parse defensively: non-2xx → error DTO message; else wrapper DTO (`{message, data, error}`) → bare array. `AiRemoteDataSource` calls the backend's `/api/ai` endpoints (chef and photo scans); the Gemini key, prompts and daily limits are on the backend. Its failures are `AiException`s, which `aiErrorText` turns into translated messages.
 - `data/repository` — interface + `*Impl`, return Kotlin `Result<T>`. Meal/Ingredient/Category repos are **cache-then-network** (`CacheThenNetwork.kt`), because the backend sleeps when idle and takes about a minute to wake: `observeX()` emits the Room rows at once, then the server's (saved atomically via the DAO's `@Transaction replaceAll()`), and only emits a failure when nothing is cached; `getX()` returns the first of these. HTTP timeouts and retries are in `data/remote/utils/HttpClientConfig.kt`. DTO ↔ entity conversion is in `data/mapper`. Note: some domain-facing interfaces (`MessageLimitRepository`, `UserPreferencesRepository`) live in `domain/repository`, while most repository interfaces are declared in the same file as their impl in `data/repository`.
 - `data/local` — Room `EasyKitchenDb` (version 4, `exportSchema = false`, manual `MIGRATION_x_y` objects plus `fallbackToDestructiveMigration()`). Adding an entity/column requires bumping the version and adding a migration in that file.
 - `domain/usecases` — thin use cases (mostly one repository call or pure filtering logic). `domain/exceptions` holds sealed auth exceptions mapped to UI text by `presentation/login/LoginErrorMessageMapper` / `utils/ErrorMessageMapper`.
@@ -44,7 +44,7 @@ All wiring is manual in `di/modules.kt` (`networkModule`, `databaseModule`, `dat
 
 ### AI chat
 
-`ChatViewModel` gates each message through `TryConsumeMessageUseCase` / `GetMessageLimitStatusUseCase` (a per-day message quota persisted by `MessageLimitLocalDataSource`, using the injectable `DateProvider` for testability) before calling Gemini.
+`ChefRepository` (shared by the Chef tab and cook mode) sends questions to the backend and keeps the questions left today, which the server returns with every answer. The app only displays the limit. Requests carry a random `X-Device-Id` made per install (`UserPreferencesManager.aiDeviceId`).
 
 ## Testing notes
 

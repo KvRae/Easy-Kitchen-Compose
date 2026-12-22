@@ -3,17 +3,19 @@ package com.kvrae.easykitchen.presentation.cook
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.data.repository.DietProfileRepository
-import com.kvrae.easykitchen.data.repository.GeminiRepository
+import com.kvrae.easykitchen.data.repository.ChefRepository
 import com.kvrae.easykitchen.data.repository.PantryRepository
+import com.kvrae.easykitchen.domain.model.AiException
+import com.kvrae.easykitchen.domain.model.AiProblem
+import com.kvrae.easykitchen.domain.model.AiQuota
 import com.kvrae.easykitchen.domain.model.DietProfile
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
-import com.kvrae.easykitchen.domain.repository.MessageLimitRepository
 import com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase
-import com.kvrae.easykitchen.domain.usecases.GeminiChatUseCase
-import com.kvrae.easykitchen.domain.usecases.GetMessageLimitStatusUseCase
+import com.kvrae.easykitchen.domain.usecases.AskChefUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveChefLimitUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
-import com.kvrae.easykitchen.domain.usecases.TryConsumeMessageUseCase
+import com.kvrae.easykitchen.domain.usecases.RefreshChefLimitUseCase
 import com.kvrae.easykitchen.domain.util.DateProvider
 import com.kvrae.easykitchen.utils.UiText
 import io.mockk.coEvery
@@ -38,11 +40,8 @@ import org.junit.Test
 class CookChefViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
-    private val gemini = mockk<GeminiRepository>()
-    private val limits = mockk<MessageLimitRepository> {
-        coEvery { getStatus(any()) } returns MessageLimitStatus.Allowed(5, 5)
-        coEvery { tryConsume(any()) } returns MessageLimitStatus.Allowed(4, 5)
-    }
+    private val left = MutableStateFlow<MessageLimitStatus>(MessageLimitStatus.Allowed(5, 5))
+    private val chef = mockk<ChefRepository>(relaxUnitFun = true) { every { limit } returns left }
     private val diet = mockk<DietProfileRepository> { every { profile } returns MutableStateFlow(DietProfile()) }
     private val pantry = mockk<PantryRepository>(relaxed = true) { every { observePantry() } returns MutableStateFlow(emptyList()) }
     private val dates = object : DateProvider { override fun todayKey() = "2026-12-17" }
@@ -53,9 +52,9 @@ class CookChefViewModelTest {
     @After fun tearDown() = Dispatchers.resetMain()
 
     private fun vm() = CookChefViewModel(
-        GeminiChatUseCase(gemini),
-        TryConsumeMessageUseCase(limits),
-        GetMessageLimitStatusUseCase(limits),
+        AskChefUseCase(chef),
+        ObserveChefLimitUseCase(chef),
+        RefreshChefLimitUseCase(chef),
         ObserveDietProfileUseCase(diet),
         ObservePantryUseCase(pantry),
         BuildChefContextUseCase(),
@@ -65,7 +64,7 @@ class CookChefViewModelTest {
     @Test
     fun `sends the recipe and current step, then shows the answer`() = runTest(dispatcher) {
         val prompt = slot<String>()
-        coEvery { gemini.sendMessage(capture(prompt)) } returns Result.success("  Cover it and wait.  ")
+        coEvery { chef.ask(capture(prompt)) } returns Result.success("  Cover it and wait.  ")
         val vm = vm()
         vm.ask(meal, steps, 1, "Lid on or off?")
 
@@ -75,23 +74,27 @@ class CookChefViewModelTest {
         val ex = vm.exchanges.value.single()
         assertEquals("Cover it and wait.", ex.answer)
         assertEquals(1, ex.stepIndex)
-        assertEquals(MessageLimitStatus.Allowed(4, 5), vm.limit.value)
     }
 
     @Test
-    fun `out of daily questions shows the limit and never calls Gemini`() = runTest(dispatcher) {
-        coEvery { limits.tryConsume(any()) } returns MessageLimitStatus.LimitReached(5)
+    fun `out of daily questions shows the server's limit`() = runTest(dispatcher) {
+        coEvery { chef.ask(any()) } returns Result.failure(AiException(AiProblem.DEVICE_LIMIT, AiQuota(0, 5)))
         val vm = vm()
         vm.ask(meal, steps, 0, "Help?")
 
         assertEquals(UiText.Plural(R.plurals.account_chat_limit_reached, 5), vm.exchanges.value.single().error)
-        coVerify(exactly = 0) { gemini.sendMessage(any()) }
+    }
+
+    @Test
+    fun `the limit comes from the server when the sheet opens`() = runTest(dispatcher) {
+        coEvery { chef.refreshLimit() } answers { left.value = MessageLimitStatus.Allowed(2, 5) }
+        assertEquals(MessageLimitStatus.Allowed(2, 5), vm().limit.value)
     }
 
     @Test
     fun `a follow-up carries the previous answer`() = runTest(dispatcher) {
         val prompts = mutableListOf<String>()
-        coEvery { gemini.sendMessage(capture(prompts)) } returns Result.success("Use stock.")
+        coEvery { chef.ask(capture(prompts)) } returns Result.success("Use stock.")
         val vm = vm()
         vm.ask(meal, steps, 0, "No water?")
         vm.ask(meal, steps, 0, "How much?")
@@ -105,6 +108,6 @@ class CookChefViewModelTest {
         val vm = vm()
         vm.ask(meal, steps, 0, "   ")
         assertTrue(vm.exchanges.value.isEmpty())
-        coVerify(exactly = 0) { limits.tryConsume(any()) }
+        coVerify(exactly = 0) { chef.ask(any()) }
     }
 }

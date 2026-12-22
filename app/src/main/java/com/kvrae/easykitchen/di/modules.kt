@@ -2,16 +2,20 @@ package com.kvrae.easykitchen.di
 
 import android.util.Log
 import com.kvrae.easykitchen.BuildConfig
+import com.kvrae.easykitchen.data.remote.datasource.AiRemoteDataSource
+import com.kvrae.easykitchen.data.remote.datasource.AiRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.remote.datasource.DeviceIdProvider
+import com.kvrae.easykitchen.data.repository.ChefRepository
+import com.kvrae.easykitchen.data.repository.ChefRepositoryImpl
+import com.kvrae.easykitchen.domain.usecases.AskChefUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveChefLimitUseCase
+import com.kvrae.easykitchen.domain.usecases.RefreshChefLimitUseCase
 import com.kvrae.easykitchen.data.local.dao.MealDao
 import com.kvrae.easykitchen.data.local.database.EasyKitchenDb
-import com.kvrae.easykitchen.data.local.datasource.MessageLimitLocalDataSource
-import com.kvrae.easykitchen.data.local.datasource.MessageLimitStorage
 import com.kvrae.easykitchen.data.remote.datasource.CategoryRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.CategoryRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.ForgetPasswordRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.ForgetPasswordRemoteDataSourceImpl
-import com.kvrae.easykitchen.data.remote.datasource.GeminiRemoteDataSource
-import com.kvrae.easykitchen.data.remote.datasource.GeminiRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.IngredientRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.IngredientRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.LoginRemoteDataSource
@@ -32,8 +36,6 @@ import com.kvrae.easykitchen.data.repository.CategoryRepository
 import com.kvrae.easykitchen.data.repository.CategoryRepositoryImpl
 import com.kvrae.easykitchen.data.repository.ForgetPasswordRepository
 import com.kvrae.easykitchen.data.repository.ForgetPasswordRepositoryImpl
-import com.kvrae.easykitchen.data.repository.GeminiRepository
-import com.kvrae.easykitchen.data.repository.GeminiRepositoryImpl
 import com.kvrae.easykitchen.data.repository.IngredientRepository
 import com.kvrae.easykitchen.data.repository.IngredientRepositoryImpl
 import com.kvrae.easykitchen.data.repository.LocationRepository
@@ -44,7 +46,6 @@ import com.kvrae.easykitchen.data.repository.MealRepository
 import com.kvrae.easykitchen.data.repository.MealRepositoryImpl
 import com.kvrae.easykitchen.data.repository.MealPlanRepository
 import com.kvrae.easykitchen.data.repository.MealPlanRepositoryImpl
-import com.kvrae.easykitchen.data.repository.MessageLimitRepositoryImpl
 import com.kvrae.easykitchen.data.repository.RegisterRepository
 import com.kvrae.easykitchen.data.repository.RegisterRepositoryImpl
 import com.kvrae.easykitchen.data.repository.SavedMealRepository
@@ -52,7 +53,6 @@ import com.kvrae.easykitchen.data.repository.ServerHealthRepository
 import com.kvrae.easykitchen.data.repository.ServerHealthRepositoryImpl
 import com.kvrae.easykitchen.data.repository.UserPreferencesRepositoryImpl
 import com.kvrae.easykitchen.data.util.SystemDateProvider
-import com.kvrae.easykitchen.domain.repository.MessageLimitRepository
 import com.kvrae.easykitchen.domain.repository.UserPreferencesRepository
 import com.kvrae.easykitchen.domain.usecases.AddMealToPlanUseCase
 import com.kvrae.easykitchen.domain.usecases.BuildGoogleCredentialRequestUseCase
@@ -89,11 +89,9 @@ import com.kvrae.easykitchen.presentation.diet.DietProfileViewModel
 import com.kvrae.easykitchen.presentation.meal_detail.RecipeInfoViewModel
 import com.kvrae.easykitchen.data.repository.PantryRepositoryImpl
 import com.kvrae.easykitchen.domain.usecases.ForgetPasswordUseCase
-import com.kvrae.easykitchen.domain.usecases.GeminiChatUseCase
 import com.kvrae.easykitchen.domain.usecases.GetCategoryUseCase
 import com.kvrae.easykitchen.domain.usecases.GetIngredientsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
-import com.kvrae.easykitchen.domain.usecases.GetMessageLimitStatusUseCase
 import com.kvrae.easykitchen.domain.usecases.GetSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetUserLocationUseCase
 import com.kvrae.easykitchen.domain.usecases.HandleGoogleCredentialResultUseCase
@@ -102,7 +100,6 @@ import com.kvrae.easykitchen.domain.usecases.PingServerUseCase
 import com.kvrae.easykitchen.domain.usecases.RegisterUseCase
 import com.kvrae.easykitchen.domain.usecases.ResetPasswordUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveMealUseCase
-import com.kvrae.easykitchen.domain.usecases.TryConsumeMessageUseCase
 import com.kvrae.easykitchen.domain.usecases.VerifyResetCodeUseCase
 import com.kvrae.easykitchen.domain.util.DateProvider
 import com.kvrae.easykitchen.presentation.chat.ChatViewModel
@@ -187,9 +184,6 @@ val dataModule = module {
     }
 
     single { SavedMealRepository(get()) }
-    single<com.kvrae.easykitchen.data.remote.datasource.FoodScanRemoteDataSource> {
-        com.kvrae.easykitchen.data.remote.datasource.FoodScanRemoteDataSourceImpl()
-    }
     single<com.kvrae.easykitchen.data.repository.FoodScanRepository> {
         com.kvrae.easykitchen.data.repository.FoodScanRepositoryImpl(get())
     }
@@ -204,8 +198,9 @@ val dataModule = module {
 
     single<AuthRepository> { AuthRepositoryImpl(get()) }
 
-    single<GeminiRemoteDataSource> { GeminiRemoteDataSourceImpl() }
-    single<GeminiRepository> { GeminiRepositoryImpl(get()) }
+    single<DeviceIdProvider> { DeviceIdProvider { get<UserPreferencesManager>().aiDeviceId() } }
+    single<AiRemoteDataSource> { AiRemoteDataSourceImpl(get(), get()) }
+    single<ChefRepository> { ChefRepositoryImpl(get()) }
 
     single<LocationRepository> { LocationRepositoryImpl(get()) }
 
@@ -228,10 +223,7 @@ val dataModule = module {
         )
     }
 
-    single { MessageLimitLocalDataSource(get()) }
-    single<MessageLimitStorage> { get<MessageLimitLocalDataSource>() }
     single<DateProvider> { SystemDateProvider() }
-    single<MessageLimitRepository> { MessageLimitRepositoryImpl(get(), get()) }
 }
 
 val domainModule = module {
@@ -264,7 +256,9 @@ val domainModule = module {
     factory { MoveBoughtToPantryUseCase(get()) }
     factory { BuildGoogleCredentialRequestUseCase() }
     factory { HandleGoogleCredentialResultUseCase(get()) }
-    factory { GeminiChatUseCase(get()) }
+    factory { AskChefUseCase(get()) }
+    factory { ObserveChefLimitUseCase(get()) }
+    factory { RefreshChefLimitUseCase(get()) }
     factory { SaveMealUseCase(get()) }
     factory { DeleteSavedMealUseCase(get()) }
     factory { GetSavedMealsUseCase(get()) }
@@ -275,8 +269,6 @@ val domainModule = module {
     factory { VerifyResetCodeUseCase(get()) }
     factory { ResetPasswordUseCase(get()) }
     factory { PingServerUseCase(get()) }
-    factory { GetMessageLimitStatusUseCase(get()) }
-    factory { TryConsumeMessageUseCase(get()) }
     factory { ObserveMealPlanUseCase(get()) }
     factory { AddMealToPlanUseCase(get()) }
     factory { RemovePlannedMealUseCase(get()) }
@@ -324,9 +316,9 @@ val presentationModule = module {
     }
     viewModel {
         ChatViewModel(
-            get<GeminiChatUseCase>(),
-            get<TryConsumeMessageUseCase>(),
-            get<GetMessageLimitStatusUseCase>(),
+            get<AskChefUseCase>(),
+            get<ObserveChefLimitUseCase>(),
+            get<RefreshChefLimitUseCase>(),
             get<ObserveDietProfileUseCase>(),
             get<ObservePantryUseCase>(),
             get<com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase>(),
@@ -345,9 +337,9 @@ val presentationModule = module {
     viewModel { com.kvrae.easykitchen.presentation.cook.CookModeViewModel() }
     viewModel {
         com.kvrae.easykitchen.presentation.cook.CookChefViewModel(
-            get<GeminiChatUseCase>(),
-            get<TryConsumeMessageUseCase>(),
-            get<GetMessageLimitStatusUseCase>(),
+            get<AskChefUseCase>(),
+            get<ObserveChefLimitUseCase>(),
+            get<RefreshChefLimitUseCase>(),
             get<ObserveDietProfileUseCase>(),
             get<ObservePantryUseCase>(),
             get<com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase>(),

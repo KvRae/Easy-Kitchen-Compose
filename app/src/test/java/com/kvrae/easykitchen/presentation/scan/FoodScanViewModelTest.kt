@@ -1,5 +1,10 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.domain.model.AiQuota
+import com.kvrae.easykitchen.domain.model.AiProblem
+import com.kvrae.easykitchen.domain.model.AiException
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.data.repository.FoodScanRepository
 import com.kvrae.easykitchen.data.repository.PantryRepository
@@ -82,14 +87,19 @@ class FoodScanViewModelTest {
     }
 
     @Test
-    fun `failure message is shown`() {
-        coEvery { scanRepo.scan(any(), any()) } returns Result.failure(Exception("Too many scans right now."))
+    fun `a used up daily limit is explained and can't be retried`() {
+        coEvery { scanRepo.scan(any(), any()) } returns Result.failure(AiException(AiProblem.DEVICE_LIMIT, AiQuota(0, 5)))
         val vm = vm()
         vm.analyze(byteArrayOf(1), ScanSource.FRIDGE, emptyList())
-        assertEquals(
-            ScanState.Error(com.kvrae.easykitchen.utils.UiText.Raw("Too many scans right now.")),
-            vm.state.value
-        )
+        assertEquals(ScanState.Error(UiText.Plural(R.plurals.kitchen_scan_limit_reached, 5), canRetry = false), vm.state.value)
+    }
+
+    @Test
+    fun `being offline can be retried`() {
+        coEvery { scanRepo.scan(any(), any()) } returns Result.failure(AiException(AiProblem.OFFLINE))
+        val vm = vm()
+        vm.analyze(byteArrayOf(1), ScanSource.FRIDGE, emptyList())
+        assertEquals(ScanState.Error(UiText.Res(R.string.ai_error_offline), canRetry = true), vm.state.value)
     }
 
     @Test

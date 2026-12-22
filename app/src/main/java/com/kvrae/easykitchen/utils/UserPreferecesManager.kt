@@ -3,12 +3,12 @@ package com.kvrae.easykitchen.utils
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.util.UUID
 
 private val Context.dataStore by preferencesDataStore("user_preferences")
 
@@ -19,8 +19,7 @@ class UserPreferencesManager(context: Context) {
         private val IS_LOGGED_IN = booleanPreferencesKey("is_logged_in")
         private val USERNAME = stringPreferencesKey("username")
         private val EMAIL = stringPreferencesKey("email")
-        private val MESSAGE_LIMIT_COUNT = intPreferencesKey("message_limit_count")
-        private val MESSAGE_LIMIT_DATE = stringPreferencesKey("message_limit_date")
+        private val AI_DEVICE_ID = stringPreferencesKey("ai_device_id")
         private val IS_ONBOARDING_COMPLETED = booleanPreferencesKey("is_onboarding_completed")
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEEP_SCREEN_ON = booleanPreferencesKey("cook_keep_screen_on")
@@ -62,38 +61,21 @@ class UserPreferencesManager(context: Context) {
         preferences[EMAIL] ?: ""
     }
 
-    // Clear all user data (logout)
+    // Clear all user data (logout). The AI device id belongs to the install, not the user.
     suspend fun clearUserData() {
         dataStore.edit { preferences ->
+            val deviceId = preferences[AI_DEVICE_ID]
             preferences.clear()
+            deviceId?.let { preferences[AI_DEVICE_ID] = it }
         }
     }
 
-    suspend fun getMessageLimitCount(): Int {
-        return dataStore.data.first()[MESSAGE_LIMIT_COUNT] ?: 0
-    }
-
-    suspend fun setMessageLimitCount(count: Int) {
-        dataStore.edit { preferences ->
-            preferences[MESSAGE_LIMIT_COUNT] = count
+    /** A random id made on first use, so the server can count this device's AI requests. */
+    suspend fun aiDeviceId(): String {
+        val preferences = dataStore.edit { preferences ->
+            if (preferences[AI_DEVICE_ID] == null) preferences[AI_DEVICE_ID] = UUID.randomUUID().toString()
         }
-    }
-
-    suspend fun getMessageLimitDate(): String {
-        return dataStore.data.first()[MESSAGE_LIMIT_DATE] ?: ""
-    }
-
-    suspend fun setMessageLimitDate(date: String) {
-        dataStore.edit { preferences ->
-            preferences[MESSAGE_LIMIT_DATE] = date
-        }
-    }
-
-    suspend fun clearMessageLimit() {
-        dataStore.edit { preferences ->
-            preferences.remove(MESSAGE_LIMIT_COUNT)
-            preferences.remove(MESSAGE_LIMIT_DATE)
-        }
+        return preferences[AI_DEVICE_ID]!!
     }
 
     // Onboarding completion tracking

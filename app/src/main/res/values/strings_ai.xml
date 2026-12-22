@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_shared_limit">Our AI has answered all it can today. Please try again tomorrow.</string>
+    <string name="ai_error_busy">The AI is busy right now. Please try again in a moment.</string>
+    <string name="ai_error_blocked">The AI couldn\'t process this. Please try something different.</string>
+    <string name="ai_error_unavailable">The AI isn\'t available right now. Please try again later.</string>
+    <string name="ai_error_offline">Couldn\'t reach the server. Check your connection and try again.</string>
+    <plurals name="kitchen_scan_limit_reached">
+        <item quantity="one">You\'ve used your %1$d photo scan for today. Try again tomorrow.</item>
+        <item quantity="other">You\'ve used your %1$d photo scans for today. Try again tomorrow.</item>
+    </plurals>
+</resources>

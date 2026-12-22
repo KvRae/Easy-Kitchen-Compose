@@ -80,7 +80,7 @@ import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
 import java.io.File
 
-/** Take or pick a photo, let Gemini spot the foods, review, and add them to the pantry. */
+/** Take or pick a photo, let the AI spot the foods, review, and add them to the pantry. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FoodScanScreen(
