@@ -76,6 +76,7 @@ import com.kvrae.easykitchen.domain.model.MealSlot
 import com.kvrae.easykitchen.presentation.diet.summaryText
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.IconBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeCard
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.SectionHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.CircularLoadingScreen
@@ -92,6 +93,13 @@ import java.util.Calendar
 
 /** Below this many pantry items, Home invites the user to scan their fridge or a receipt. */
 private const val SMALL_PANTRY = 5
+
+/** Space between a section title and its recipes: tighter than between sections, so they read as one. */
+private val SECTION_GAP = 12.dp
+
+/** The one background for quiet cards on Home; accents are kept for what needs attention. */
+private val cardColor: Color
+    @Composable get() = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
 
 /**
  * Home is ordered by what the user can act on right now: today's plan, what to cook from the
@@ -193,6 +201,7 @@ private fun HomeContent(
     val cookAgainTitle = stringResource(R.string.shell_cook_again)
     val cookAgainSubtitle = stringResource(R.string.shell_recipes_you_loved)
     val savedTitle = stringResource(R.string.shell_saved_for_later)
+    val savedSubtitle = stringResource(R.string.shell_drawer_saved_sub)
     val timeSubtitle = stringResource(R.string.shell_picked_for_time)
     val areaTitle = area?.let { stringResource(R.string.shell_taste_of, it) }
     val areaSubtitle = stringResource(R.string.shell_dishes_around_you)
@@ -227,9 +236,9 @@ private fun HomeContent(
         }
 
         item(key = "status") {
-            Row(pad, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(pad, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val stats = dashboard.stats
-                StatusChip(
+                StatusCard(
                     icon = Icons.Rounded.LocalFireDepartment,
                     title = if (stats.currentStreak > 0) {
                         pluralStringResource(R.plurals.shell_streak_days, stats.currentStreak, stats.currentStreak)
@@ -243,7 +252,7 @@ private fun HomeContent(
                     },
                     onClick = { actions.open(Screen.CookJournalScreen.route) }
                 )
-                StatusChip(
+                StatusCard(
                     icon = Icons.Rounded.Kitchen,
                     title = stringResource(R.string.shell_pantry_at_home, dashboard.pantryCount),
                     subtitle = when {
@@ -261,43 +270,43 @@ private fun HomeContent(
 
         if (dashboard.pantryPicks.isNotEmpty()) {
             val usingUp = dashboard.pantryPicks.any { it.usesSoon.isNotEmpty() }
-            item(key = "pantry_header") {
-                SectionHeader(
-                    icon = if (usingUp) Icons.Rounded.Eco else Icons.Rounded.Kitchen,
-                    title = stringResource(if (usingUp) R.string.shell_use_it_up else R.string.shell_cook_with_what_you_have),
-                    subtitle = when {
-                        !usingUp -> stringResource(R.string.shell_ready_or_close)
-                        dashboard.useSoon.size >= 2 ->
-                            stringResource(R.string.shell_before_spoils_two, dashboard.useSoon[0], dashboard.useSoon[1])
-                        else -> stringResource(R.string.shell_before_spoils_one, dashboard.useSoon.firstOrNull().orEmpty())
-                    },
-                    modifier = pad
-                )
-            }
-            item(key = "pantry_row") {
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(dashboard.pantryPicks, key = { "p_" + it.match.meal.idResponse }) { pick ->
-                        val meal = pick.match.meal
-                        RecipeCard(
-                            title = meal.strMeal,
-                            image = meal.strMealThumb,
-                            meta = meal.strArea.cleanArea(),
-                            badge = when {
-                                pick.usesSoon.isNotEmpty() -> CardBadge(
-                                    stringResource(R.string.shell_badge_uses, pick.usesSoon.first().lowercase()),
-                                    Icons.Rounded.Timer,
-                                    strong = true
-                                )
-                                pick.match.missing.isEmpty() -> CardBadge(stringResource(R.string.shell_badge_ready), Icons.Rounded.Check, strong = true)
-                                else -> CardBadge(
-                                    stringResource(R.string.shell_badge_missing, pick.match.missing.size),
-                                    Icons.Rounded.ShoppingCart
-                                )
-                            },
-                            isSaved = meal.idResponse in savedIds,
-                            onToggleSave = { actions.toggleSave(meal) },
-                            onClick = { actions.openMeal(meal.idResponse) }
-                        )
+            item(key = "pantry") {
+                Column(verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
+                    SectionHeader(
+                        icon = if (usingUp) Icons.Rounded.Eco else Icons.Rounded.Kitchen,
+                        title = stringResource(if (usingUp) R.string.shell_use_it_up else R.string.shell_cook_with_what_you_have),
+                        subtitle = when {
+                            !usingUp -> stringResource(R.string.shell_ready_or_close)
+                            dashboard.useSoon.size >= 2 ->
+                                stringResource(R.string.shell_before_spoils_two, dashboard.useSoon[0], dashboard.useSoon[1])
+                            else -> stringResource(R.string.shell_before_spoils_one, dashboard.useSoon.firstOrNull().orEmpty())
+                        },
+                        modifier = pad
+                    )
+                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(dashboard.pantryPicks, key = { "p_" + it.match.meal.idResponse }) { pick ->
+                            val meal = pick.match.meal
+                            RecipeCard(
+                                title = meal.strMeal,
+                                image = meal.strMealThumb,
+                                meta = meal.strArea.cleanArea(),
+                                badge = when {
+                                    pick.usesSoon.isNotEmpty() -> CardBadge(
+                                        stringResource(R.string.shell_badge_uses, pick.usesSoon.first().lowercase()),
+                                        Icons.Rounded.Timer,
+                                        strong = true
+                                    )
+                                    pick.match.missing.isEmpty() -> CardBadge(stringResource(R.string.shell_badge_ready), Icons.Rounded.Check, strong = true)
+                                    else -> CardBadge(
+                                        stringResource(R.string.shell_badge_missing, pick.match.missing.size),
+                                        Icons.Rounded.ShoppingCart
+                                    )
+                                },
+                                isSaved = meal.idResponse in savedIds,
+                                onToggleSave = { actions.toggleSave(meal) },
+                                onClick = { actions.openMeal(meal.idResponse) }
+                            )
+                        }
                     }
                 }
             }
@@ -330,7 +339,7 @@ private fun HomeContent(
             key = "saved",
             icon = Icons.Rounded.Favorite,
             title = savedTitle,
-            subtitle = null,
+            subtitle = savedSubtitle,
             seeAll = seeAll,
             meals = saved,
             savedIds = savedIds,
@@ -387,27 +396,27 @@ private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
     onSeeAll: () -> Unit,
 ) {
     if (meals.isEmpty()) return
-    item(key = "${key}_header") {
-        SectionHeader(
-            icon = icon,
-            title = title,
-            subtitle = subtitle,
-            actionLabel = seeAll,
-            onAction = onSeeAll,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
-    }
-    item(key = "${key}_row") {
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(meals, key = { "${key}_" + it.idResponse }) { meal ->
-                RecipeCard(
-                    title = meal.strMeal,
-                    image = meal.strMealThumb,
-                    meta = meal.strArea.cleanArea(),
-                    isSaved = meal.idResponse in savedIds,
-                    onToggleSave = { actions.toggleSave(meal) },
-                    onClick = { actions.openMeal(meal.idResponse) }
-                )
+    item(key = key) {
+        Column(verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
+            SectionHeader(
+                icon = icon,
+                title = title,
+                subtitle = subtitle,
+                actionLabel = seeAll,
+                onAction = onSeeAll,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(meals, key = { "${key}_" + it.idResponse }) { meal ->
+                    RecipeCard(
+                        title = meal.strMeal,
+                        image = meal.strMealThumb,
+                        meta = meal.strArea.cleanArea(),
+                        isSaved = meal.idResponse in savedIds,
+                        onToggleSave = { actions.toggleSave(meal) },
+                        onClick = { actions.openMeal(meal.idResponse) }
+                    )
+                }
             }
         }
     }
@@ -422,7 +431,7 @@ private fun SearchPill(onClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+            .background(cardColor)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.shell_search_recipes), onClick = onClick)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -479,11 +488,8 @@ private fun TodayCard(
             modifier = modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer)
-                    )
-                )
+                // Same flat accent tint as the login panel
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                 .clickable(role = Role.Button, onClick = onPlan)
                 .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -499,12 +505,12 @@ private fun TodayCard(
                     ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     stringResource(R.string.shell_plan_week_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -594,46 +600,41 @@ private fun TodayCard(
 
 /* ---------------------------------------------------------------- Status, scan */
 
+/** Icon on top, so both lines get the card's full width and aren't cut off in longer languages. */
 @Composable
-private fun RowScope.StatusChip(
+private fun RowScope.StatusCard(
     icon: ImageVector,
     title: String,
     subtitle: String,
     highlight: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Row(
+    val colors = MaterialTheme.colorScheme
+    Column(
         modifier = Modifier
             .weight(1f)
-            .clip(MaterialTheme.shapes.medium)
-            .background(
-                if (highlight) MaterialTheme.colorScheme.tertiaryContainer
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-            )
+            .clip(MaterialTheme.shapes.large)
+            .background(if (highlight) colors.tertiaryContainer else cardColor)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(16.dp)
     ) {
-        Box(
-            Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-        }
-        Column {
-            Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        IconBadge(icon)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (highlight) colors.onTertiaryContainer else colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (highlight) colors.onTertiaryContainer else colors.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -643,12 +644,12 @@ private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
+            .background(cardColor)
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+            IconBadge(Icons.Rounded.PhotoCamera)
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(if (empty) R.string.shell_fill_pantry_fast else R.string.shell_add_more_pantry),
@@ -662,7 +663,7 @@ private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalButton(onClick = onFridge, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))

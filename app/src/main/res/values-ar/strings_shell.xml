@@ -17,7 +17,6 @@
     <string name="shell_greeting_afternoon">مساء الخير</string>
     <string name="shell_greeting_evening">مساء الخير</string>
     <string name="shell_greeting_late">جوع آخر الليل</string>
-    <string name="shell_greeting_with_name">%1$s، %2$s</string>
     <string name="shell_menu">القائمة</string>
     <string name="shell_saved_recipes">الوصفات المحفوظة</string>
     <string name="shell_new_chat">محادثة جديدة</string>

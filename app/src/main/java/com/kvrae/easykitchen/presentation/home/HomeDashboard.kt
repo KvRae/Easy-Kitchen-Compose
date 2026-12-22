@@ -110,4 +110,17 @@ object HomeGreeting {
         in 18..22 -> R.string.shell_greeting_evening
         else -> R.string.shell_greeting_late
     }
+
+    /** The name to greet with: first word only, and never a full email address (people can sign in with one). */
+    fun displayName(username: String): String {
+        val name = username.trim()
+        val short = if ('@' in name) {
+            val mailbox = name.substringBefore('@')
+            // "sam.taylor" -> "sam", but keep "s.taylor" whole
+            mailbox.split('.', '_', '-', '+').first().takeIf { it.length > 2 } ?: mailbox
+        } else {
+            name.substringBefore(' ')
+        }
+        return short.replaceFirstChar { it.titlecase() }
+    }
 }

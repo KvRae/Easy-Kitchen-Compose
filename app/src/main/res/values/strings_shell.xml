@@ -17,7 +17,6 @@
     <string name="shell_greeting_afternoon">Good afternoon</string>
     <string name="shell_greeting_evening">Good evening</string>
     <string name="shell_greeting_late">Late-night cravings</string>
-    <string name="shell_greeting_with_name">%1$s, %2$s</string>
     <string name="shell_menu">Menu</string>
     <string name="shell_saved_recipes">Saved recipes</string>
     <string name="shell_new_chat">New chat</string>

@@ -40,6 +40,15 @@ class HomeDashboardTest {
     }
 
     @Test
+    fun `greets with a short name, never a whole email address`() {
+        assertEquals("Sam", HomeGreeting.displayName(" sam "))
+        assertEquals("Sam", HomeGreeting.displayName("sam taylor-johnson"))
+        assertEquals("Sam", HomeGreeting.displayName("sam.taylor@example.com"))
+        assertEquals("S.taylor", HomeGreeting.displayName("s.taylor@example.com"))
+        assertEquals("", HomeGreeting.displayName("  "))
+    }
+
+    @Test
     fun `greeting changes through the day`() {
         assertEquals(R.string.shell_greeting_morning, HomeGreeting.forHour(7))
         assertEquals(R.string.shell_greeting_afternoon, HomeGreeting.forHour(14))
