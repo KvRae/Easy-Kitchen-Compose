@@ -24,7 +24,6 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        buildConfigField("String", "API_KEY", "\"${setting("API_KEY")}\"")
         buildConfigField("String", "BASE_URL", "\"${setting("BASE_URL")}\"")
         buildConfigField("String", "BASE_URL_TEST", "\"${setting("BASE_URL_TEST")}\"")
         buildConfigField("String", "CHAT_BASE_URL", "\"${setting("CHAT_BASE_URL")}\"")
@@ -133,7 +132,6 @@ dependencies {
     implementation(libs.google.accompanist.permissions)
 
     // Gemini
-    implementation(libs.google.generativeai)
 
     // Credential Manager and Google Identity
     implementation(libs.androidx.credentials)

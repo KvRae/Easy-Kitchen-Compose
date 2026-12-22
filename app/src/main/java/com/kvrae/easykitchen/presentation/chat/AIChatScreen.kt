@@ -72,6 +72,7 @@ fun ChatScreen(
     val viewModel = koinViewModel<ChatViewModel>()
     val chatState by viewModel.chatState.collectAsState()
     val messageLimitStatus by viewModel.messageLimitStatus.collectAsState()
+    LaunchedEffect(Unit) { viewModel.refreshLimit() }
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
     val isNetworkOn = rememberNetworkConnectivity()

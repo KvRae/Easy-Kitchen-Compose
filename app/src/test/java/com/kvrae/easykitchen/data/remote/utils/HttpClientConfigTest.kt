@@ -7,6 +7,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.http.HttpStatusCode
+import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -44,6 +45,21 @@ class HttpClientConfigTest {
     fun `writes such as registration are never repeated`() = runTest {
         client(HttpStatusCode.BadGateway).post("https://example.com/register")
         assertEquals(1, requests)
+    }
+
+    @Test
+    fun `when the connection drops only reads are repeated`() = runTest {
+        val client = HttpClient(MockEngine {
+            requests++
+            throw IOException("connection reset")
+        }) { surviveColdStart(retryDelayMillis = 1) }
+
+        assertTrue(runCatching { client.post("https://example.com/register") }.isFailure)
+        assertEquals(1, requests)
+
+        requests = 0
+        assertTrue(runCatching { client.get("https://example.com/food") }.isFailure)
+        assertEquals(4, requests)
     }
 
     @Test

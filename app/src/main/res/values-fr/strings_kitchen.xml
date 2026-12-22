@@ -79,7 +79,6 @@
     <string name="kitchen_ingredients_back_to_pantry">Retour au garde-manger</string>
     <string name="kitchen_try_again">Réessayer</string>
     <string name="kitchen_scan_no_food">Aucun aliment repéré. Essayez une photo plus proche et bien éclairée.</string>
-    <string name="kitchen_scan_failed">Impossible d\'analyser la photo.</string>
     <string name="kitchen_scan_image_error">Impossible de lire cette image.</string>
     <string name="kitchen_scan_subtitle">On repère les ingrédients pour vous</string>
     <string name="kitchen_scan_rescan">Rescanner</string>
@@ -92,7 +91,7 @@
     <string name="kitchen_scan_intro_receipt">De retour des courses ? Photographiez votre ticket, bien à plat et à la lumière. On repère les aliments achetés, on les ajoute au garde-manger et on les coche dans votre liste.</string>
     <string name="kitchen_scan_take_photo">Prendre une photo</string>
     <string name="kitchen_scan_choose_gallery">Choisir dans la galerie</string>
-    <string name="kitchen_scan_privacy">La photo est réduite puis envoyée à Google Gemini pour identifier les aliments. L\'application ne la conserve pas.</string>
+    <string name="kitchen_scan_privacy">La photo est réduite puis envoyée à Google Gemini par notre serveur pour identifier les aliments. Nous ne la conservons pas.</string>
     <string name="kitchen_scan_untick">Décochez ce qui est incorrect.</string>
     <string name="kitchen_scan_not_sure">Pas sûr</string>
     <string name="kitchen_scan_seen_as">Vu comme « %1$s »</string>

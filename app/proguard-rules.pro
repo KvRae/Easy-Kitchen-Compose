@@ -10,11 +10,6 @@
 -if class androidx.credentials.CredentialManager
 -keep class androidx.credentials.playservices.** { *; }
 
-# --- Gemini SDK (com.google.ai.client.generativeai) ---
-# Its request/response models are serialized internally; stripping them breaks chat at runtime.
--keep class com.google.ai.client.generativeai.common.** { *; }
--keep class com.google.ai.client.generativeai.type.** { *; }
-
 # --- Ktor ---
 # Optional JVM-only dependencies referenced by Ktor that don't exist on Android.
 -dontwarn org.slf4j.**

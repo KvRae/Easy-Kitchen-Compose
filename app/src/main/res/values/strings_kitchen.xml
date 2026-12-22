@@ -79,7 +79,6 @@
     <string name="kitchen_ingredients_back_to_pantry">Back to pantry</string>
     <string name="kitchen_try_again">Try again</string>
     <string name="kitchen_scan_no_food">No food spotted. Try a closer, well-lit photo.</string>
-    <string name="kitchen_scan_failed">Couldn\'t scan the photo.</string>
     <string name="kitchen_scan_image_error">Couldn\'t read that image.</string>
     <string name="kitchen_scan_subtitle">We\'ll spot the ingredients for you</string>
     <string name="kitchen_scan_rescan">Rescan</string>
@@ -92,7 +91,7 @@
     <string name="kitchen_scan_intro_receipt">Back from the shops? Photograph your receipt, flat and in good light. We\'ll pick out the food you bought, add it to your pantry and tick it off your shopping list.</string>
     <string name="kitchen_scan_take_photo">Take a photo</string>
     <string name="kitchen_scan_choose_gallery">Choose from gallery</string>
-    <string name="kitchen_scan_privacy">The photo is shrunk and sent to Google Gemini to identify foods. It isn\'t saved by the app.</string>
+    <string name="kitchen_scan_privacy">The photo is shrunk and sent through our server to Google Gemini to identify foods. We don\'t keep it.</string>
     <string name="kitchen_scan_untick">Untick anything that\'s wrong.</string>
     <string name="kitchen_scan_not_sure">Not sure</string>
     <string name="kitchen_scan_seen_as">Seen as \"%1$s\"</string>

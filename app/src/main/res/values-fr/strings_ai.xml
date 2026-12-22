@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_shared_limit">Notre IA a répondu à tout ce qu\'elle pouvait aujourd\'hui. Réessayez demain.</string>
+    <string name="ai_error_busy">L\'IA est occupée pour le moment. Réessayez dans un instant.</string>
+    <string name="ai_error_blocked">L\'IA n\'a pas pu traiter cette demande. Essayez autre chose.</string>
+    <string name="ai_error_unavailable">L\'IA n\'est pas disponible pour le moment. Réessayez plus tard.</string>
+    <string name="ai_error_offline">Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.</string>
+    <plurals name="kitchen_scan_limit_reached">
+        <item quantity="one">Vous avez utilisé votre %1$d scan de photo pour aujourd\'hui. Réessayez demain.</item>
+        <item quantity="many">Vous avez utilisé vos %1$d scans de photos pour aujourd\'hui. Réessayez demain.</item>
+        <item quantity="other">Vous avez utilisé vos %1$d scans de photos pour aujourd\'hui. Réessayez demain.</item>
+    </plurals>
+</resources>

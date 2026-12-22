@@ -79,7 +79,6 @@
     <string name="kitchen_ingredients_back_to_pantry">العودة إلى المخزن</string>
     <string name="kitchen_try_again">حاول مجددًا</string>
     <string name="kitchen_scan_no_food">لم نجد أي طعام. جرّب صورة أقرب وبإضاءة جيدة.</string>
-    <string name="kitchen_scan_failed">تعذّر مسح الصورة.</string>
     <string name="kitchen_scan_image_error">تعذّرت قراءة هذه الصورة.</string>
     <string name="kitchen_scan_subtitle">سنتعرّف على المكونات نيابةً عنك</string>
     <string name="kitchen_scan_rescan">إعادة المسح</string>
@@ -92,7 +91,7 @@
     <string name="kitchen_scan_intro_receipt">عدت من التسوق؟ صوّر إيصالك مسطّحًا وفي إضاءة جيدة. سنستخرج الأطعمة التي اشتريتها ونضيفها إلى مخزنك ونؤشّرها في قائمة التسوق.</string>
     <string name="kitchen_scan_take_photo">التقط صورة</string>
     <string name="kitchen_scan_choose_gallery">اختر من المعرض</string>
-    <string name="kitchen_scan_privacy">تُصغَّر الصورة وتُرسل إلى Google Gemini للتعرّف على الأطعمة. لا يحفظها التطبيق.</string>
+    <string name="kitchen_scan_privacy">تُصغَّر الصورة وتُرسل عبر خادمنا إلى Google Gemini للتعرّف على الأطعمة. نحن لا نحتفظ بها.</string>
     <string name="kitchen_scan_untick">ألغِ تحديد أي عنصر خاطئ.</string>
     <string name="kitchen_scan_not_sure">غير مؤكد</string>
     <string name="kitchen_scan_seen_as">رُصد كـ«%1$s»</string>
