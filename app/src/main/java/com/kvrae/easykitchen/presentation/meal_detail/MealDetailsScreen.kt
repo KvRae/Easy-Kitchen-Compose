@@ -13,13 +13,8 @@ import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -53,11 +48,9 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingCart
@@ -108,6 +101,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.data.local.entity.RecipeInfo
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.domain.model.DietCheck
 import com.kvrae.easykitchen.domain.model.DietProfile
@@ -184,8 +178,8 @@ fun MealDetailsScreen(
     var doneSteps by rememberSaveable(meal.id) { mutableStateOf(setOf<Int>()) }
     val steps = remember(meal.instructions) { RecipeStepParser.parse(meal.instructions) }
 
-    // Servings: people when the AI told us the yield, otherwise a batch multiplier.
-    val baseServings = (recipeInfo as? RecipeInfoState.Loaded)?.info?.servings?.takeIf { it in 1..50 }
+    // Servings: people when the server told us the yield, otherwise a batch multiplier.
+    val baseServings = recipeInfo?.servings?.takeIf { it in 1..50 }
     var servings by rememberSaveable(meal.id) { mutableStateOf<Int?>(null) }
     var multiplierIndex by rememberSaveable(meal.id) { mutableStateOf(1) }
     val people = servings ?: baseServings
@@ -207,7 +201,7 @@ fun MealDetailsScreen(
     val share: () -> Unit = {
         isSharing = true
         scope.launch {
-            val facts = (recipeInfo as? RecipeInfoState.Loaded)?.info?.let {
+            val facts = recipeInfo?.let {
                 RecipeShareText.facts(it.totalMinutes, it.difficulty, it.caloriesPerServing, RecipeSharer.labels(context))
             }.orEmpty()
             try {
@@ -252,7 +246,7 @@ fun MealDetailsScreen(
                         .padding(top = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    FactsStrip(state = recipeInfo, onRequest = { recipeInfoViewModel.requestEstimate(meal) })
+                    recipeInfo?.let { FactsStrip(it) }
                     DietBanner(check = dietCheck, profile = dietProfile)
                     cookHistory?.takeIf { it.timesCooked > 0 }?.let { CookedBadge(it) }
 
@@ -519,103 +513,58 @@ private fun RoundIconButton(
 /* ---------------------------------------------------------------- Facts strip */
 
 @Composable
-private fun FactsStrip(state: RecipeInfoState, onRequest: () -> Unit) {
-    val onRetry = onRequest
-    when (state) {
-        RecipeInfoState.NotRequested -> EstimatePrompt(onRequest)
-        RecipeInfoState.Loading -> {
-            val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
-                initialValue = 0.35f,
-                targetValue = 0.8f,
-                animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
-                label = "pulse"
+private fun FactsStrip(info: RecipeInfo) {
+    val time = RecipeTimeDisplay.of(info.totalMinutes, info.prepMinutes, info.cookMinutes)
+    val facts = listOfNotNull(
+        time?.let {
+            Triple(
+                Icons.Rounded.Schedule,
+                formatMinutes(it.minutes),
+                stringResource(if (it.kind == RecipeTimeDisplay.Kind.HANDS_ON) R.string.recipes_stat_hands_on else R.string.recipes_stat_total)
             )
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(84.dp)
-                    .alpha(pulse)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
-            )
-        }
-
-        is RecipeInfoState.Error -> Row(
+        },
+        info.difficulty?.let { Triple(Icons.Rounded.SignalCellularAlt, it, stringResource(R.string.recipes_stat_level)) },
+        info.caloriesPerServing?.let { Triple(Icons.Rounded.LocalFireDepartment, "$it", stringResource(R.string.recipes_stat_kcal_serving)) },
+    )
+    if (facts.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(IntrinsicSize.Min)
                 .clip(RoundedCornerShape(24.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                .padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
+                .padding(vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                stringResource(R.string.recipes_stats_error),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = onRetry) {
-                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.recipes_retry))
+            facts.forEachIndexed { i, (icon, value, label) ->
+                if (i > 0) {
+                    Box(
+                        Modifier
+                            .width(1.dp)
+                            .fillMaxHeight(0.7f)
+                            .background(MaterialTheme.colorScheme.outlineVariant)
+                    )
+                }
+                Fact(icon, value, label, Modifier.weight(1f))
             }
         }
-
-        is RecipeInfoState.Loaded -> {
-            val info = state.info
-            val time = RecipeTimeDisplay.of(info.totalMinutes, info.prepMinutes, info.cookMinutes)
-            val facts = listOfNotNull(
-                time?.let {
-                    Triple(
-                        Icons.Rounded.Schedule,
-                        formatMinutes(it.minutes),
-                        stringResource(if (it.kind == RecipeTimeDisplay.Kind.HANDS_ON) R.string.recipes_stat_hands_on else R.string.recipes_stat_total)
-                    )
-                },
-                info.difficulty?.let { Triple(Icons.Rounded.SignalCellularAlt, it, stringResource(R.string.recipes_stat_level)) },
-                info.caloriesPerServing?.let { Triple(Icons.Rounded.LocalFireDepartment, "$it", stringResource(R.string.recipes_stat_kcal_serving)) },
+        val note = when (val n = time?.note) {
+            is RecipeTimeDisplay.Note.IncludesResting -> stringResource(R.string.recipes_time_note_resting, formatMinutes(n.totalMinutes))
+            RecipeTimeDisplay.Note.MostlyWaiting -> stringResource(R.string.recipes_time_note_waiting)
+            null -> null
+        }
+        Row(
+            modifier = Modifier.padding(start = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+            Text(
+                text = listOfNotNull(stringResource(R.string.recipes_ai_estimates), note).joinToString(" · "),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (facts.isEmpty()) return
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
-                        .padding(vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    facts.forEachIndexed { i, (icon, value, label) ->
-                        if (i > 0) {
-                            Box(
-                                Modifier
-                                    .width(1.dp)
-                                    .fillMaxHeight(0.7f)
-                                    .background(MaterialTheme.colorScheme.outlineVariant)
-                            )
-                        }
-                        Fact(icon, value, label, Modifier.weight(1f))
-                    }
-                }
-                val note = when (val n = time?.note) {
-                    is RecipeTimeDisplay.Note.IncludesResting -> stringResource(R.string.recipes_time_note_resting, formatMinutes(n.totalMinutes))
-                    RecipeTimeDisplay.Note.MostlyWaiting -> stringResource(R.string.recipes_time_note_waiting)
-                    null -> null
-                }
-                Row(
-                    modifier = Modifier.padding(start = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
-                    Text(
-                        text = listOfNotNull(stringResource(R.string.recipes_ai_estimates), note).joinToString(" · "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
         }
     }
 }
@@ -1134,41 +1083,3 @@ private fun formatMinutes(total: Int): String = when {
     else -> stringResource(R.string.recipes_time_h_min_short, total / 60, total % 60)
 }
 
-/** Asks before spending a Gemini call on time, difficulty and calories for this recipe. */
-@Composable
-private fun EstimatePrompt(onRequest: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
-            .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Box(
-            Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.recipes_estimate_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                stringResource(R.string.recipes_estimate_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        androidx.compose.material3.FilledTonalButton(onClick = onRequest) {
-            Text(stringResource(R.string.recipes_estimate_action), fontWeight = FontWeight.Bold)
-        }
-    }
-}

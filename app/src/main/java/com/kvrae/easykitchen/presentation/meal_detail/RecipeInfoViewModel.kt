@@ -8,33 +8,28 @@ import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.domain.model.DietCheck
 import com.kvrae.easykitchen.domain.model.DietProfile
 import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
-import com.kvrae.easykitchen.domain.usecases.GetRecipeInfoUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.AddToShoppingListUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveRecipeInfoUseCase
 import com.kvrae.easykitchen.domain.util.IngredientMatcher
 import com.kvrae.easykitchen.utils.UiText
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-sealed interface RecipeInfoState {
-    /** Not estimated yet: Gemini is only called when the user asks (it has a small quota). */
-    data object NotRequested : RecipeInfoState
-    data object Loading : RecipeInfoState
-    data class Loaded(val info: RecipeInfo) : RecipeInfoState
-    data class Error(val message: String) : RecipeInfoState
-}
-
+@OptIn(ExperimentalCoroutinesApi::class)
 class RecipeInfoViewModel(
-    private val getRecipeInfo: GetRecipeInfoUseCase,
+    observeRecipeInfo: ObserveRecipeInfoUseCase,
     observeDietProfile: ObserveDietProfileUseCase,
     private val checkMealDiet: CheckMealDietUseCase,
     observePantry: ObservePantryUseCase,
@@ -44,8 +39,12 @@ class RecipeInfoViewModel(
     private val _messages = Channel<UiText>(Channel.BUFFERED)
     val messages: Flow<UiText> = _messages.receiveAsFlow()
 
-    private val _info = MutableStateFlow<RecipeInfoState>(RecipeInfoState.Loading)
-    val info: StateFlow<RecipeInfoState> = _info.asStateFlow()
+    private val current = MutableStateFlow<MealDetail?>(null)
+
+    /** Time, difficulty and calories from the server; null while there are none. */
+    val info: StateFlow<RecipeInfo?> = current.filterNotNull()
+        .flatMapLatest { observeRecipeInfo(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val ingredients = MutableStateFlow<List<String>>(emptyList())
 
@@ -85,29 +84,8 @@ class RecipeInfoViewModel(
         }
     }
 
-    private var loadedFor: String? = null
-
-    /** Shows cached estimates if this recipe was estimated before; never calls Gemini. */
     fun load(meal: MealDetail) {
         ingredients.value = meal.ingredients
-        if (loadedFor == meal.id) return
-        loadedFor = meal.id
-        _info.value = RecipeInfoState.Loading
-        viewModelScope.launch {
-            _info.value = getRecipeInfo.cached(meal)?.let { RecipeInfoState.Loaded(it) } ?: RecipeInfoState.NotRequested
-        }
-    }
-
-    /** The user asked for estimates (or a retry): one Gemini call, then cached for good. */
-    fun requestEstimate(meal: MealDetail) {
-        if (_info.value is RecipeInfoState.Loading || _info.value is RecipeInfoState.Loaded) return
-        loadedFor = meal.id
-        _info.value = RecipeInfoState.Loading
-        viewModelScope.launch {
-            _info.value = getRecipeInfo(meal).fold(
-                onSuccess = { RecipeInfoState.Loaded(it) },
-                onFailure = { RecipeInfoState.Error(it.message ?: "Couldn't load recipe info") }
-            )
-        }
+        current.value = meal
     }
 }

@@ -3,7 +3,6 @@
     <!-- Common -->
     <string name="recipes_back">Back</string>
     <string name="recipes_close">Close</string>
-    <string name="recipes_retry">Retry</string>
     <string name="recipes_done">Done</string>
     <string name="recipes_search">Search</string>
     <plurals name="recipes_count">
@@ -93,7 +92,6 @@
     <string name="recipes_share_recipe">Share recipe</string>
     <string name="recipes_remove_saved">Remove from saved</string>
     <string name="recipes_save_recipe">Save recipe</string>
-    <string name="recipes_stats_error">Couldn\'t estimate time and calories</string>
     <string name="recipes_stat_total">Total</string>
     <string name="recipes_stat_level">Level</string>
     <string name="recipes_stat_serves">Serves</string>
@@ -169,7 +167,4 @@
         <item quantity="one">%1$d ingredient · none in your pantry yet</item>
         <item quantity="other">%1$d ingredients · none in your pantry yet</item>
     </plurals>
-    <string name="recipes_estimate_title">Time, level &amp; calories</string>
-    <string name="recipes_estimate_subtitle">Estimate this recipe with AI</string>
-    <string name="recipes_estimate_action">Estimate</string>
 </resources>

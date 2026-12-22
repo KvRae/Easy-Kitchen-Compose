@@ -10,9 +10,9 @@ import com.kvrae.easykitchen.data.repository.RecipeInfoRepository
 import com.kvrae.easykitchen.domain.model.DietProfile
 import com.kvrae.easykitchen.domain.usecases.AddToShoppingListUseCase
 import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
-import com.kvrae.easykitchen.domain.usecases.GetRecipeInfoUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveRecipeInfoUseCase
 import com.kvrae.easykitchen.utils.UiText
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -41,8 +41,7 @@ class RecipeInfoViewModelPantryTest {
         every { observePantry() } returns pantry
     }
     private val infoRepo = mockk<RecipeInfoRepository> {
-        coEvery { getInfo(any(), any()) } returns Result.failure(Exception("offline"))
-        coEvery { getCached(any()) } returns null
+        every { observeInfo(any()) } returns MutableStateFlow(null)
     }
     private val dietRepo = mockk<DietProfileRepository> {
         every { profile } returns MutableStateFlow(DietProfile())
@@ -60,7 +59,7 @@ class RecipeInfoViewModelPantryTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun vm() = RecipeInfoViewModel(
-        GetRecipeInfoUseCase(infoRepo),
+        ObserveRecipeInfoUseCase(infoRepo),
         ObserveDietProfileUseCase(dietRepo),
         CheckMealDietUseCase(),
         ObservePantryUseCase(pantryRepo),

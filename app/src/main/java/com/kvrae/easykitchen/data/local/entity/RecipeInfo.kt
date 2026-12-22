@@ -4,9 +4,8 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * AI-estimated facts about a recipe, cached forever: a recipe's ingredients and steps don't change,
- * so each recipe costs at most one Gemini call. [promptVersion] lets a future prompt change
- * invalidate old rows.
+ * Time, difficulty and calories of a recipe, saved from the server's recipes. [promptVersion]
+ * lets a future change invalidate old rows.
  */
 @Entity(tableName = "recipe_info")
 data class RecipeInfo(

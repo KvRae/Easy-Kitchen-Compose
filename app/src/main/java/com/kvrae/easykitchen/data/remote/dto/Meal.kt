@@ -1,6 +1,5 @@
 package com.kvrae.easykitchen.data.remote.dto
 
-import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
