@@ -10,7 +10,8 @@ interface MealRepository {
 }
 class MealRepositoryImpl(
     private val remoteDataSource: MealRemoteDataSource,
-    private val localDataSource: MealDao
+    private val localDataSource: MealDao,
+    private val recipeInfo: RecipeInfoRepository
 ) : MealRepository {
     override suspend fun getMeals(): Result<List<MealResponse>> {
         return try {
@@ -18,6 +19,7 @@ class MealRepositoryImpl(
             val remoteMeals = remoteDataSource.getMeals()
             // 2. Sync with local DB (atomic clear + insert)
             localDataSource.replaceAll(remoteMeals.map { it.toEntity() })
+            recipeInfo.saveFromServer(remoteMeals)
             Result.success(remoteMeals)
         } catch (e: Exception) {
             // 3. Fallback to local DB on failure (offline mode)

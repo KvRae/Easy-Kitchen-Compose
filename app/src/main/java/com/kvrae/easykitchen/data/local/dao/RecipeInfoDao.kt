@@ -16,4 +16,7 @@ interface RecipeInfoDao {
 
     @Upsert
     suspend fun upsert(info: RecipeInfo)
+
+    @Upsert
+    suspend fun upsertAll(infos: List<RecipeInfo>)
 }
