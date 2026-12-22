@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.data.local.entity.RecipeInfo
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.data.repository.DietProfileRepository
@@ -34,6 +35,7 @@ class RecipeInfoViewModelEstimateTest {
 
     private class FakeInfoRepo(var cached: RecipeInfo? = null, var fail: Boolean = false) : RecipeInfoRepository {
         var calls = 0
+        override suspend fun saveFromServer(meals: List<MealResponse>) = Unit
         override suspend fun getCached(mealId: String) = cached
         override suspend fun getInfo(mealId: String, request: RecipeInfoRequest): Result<RecipeInfo> {
             calls++

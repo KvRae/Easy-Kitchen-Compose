@@ -7,11 +7,13 @@ import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRequest
 import com.kvrae.easykitchen.data.repository.RecipeInfoRepositoryImpl.Companion.toEntity
+import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -25,6 +27,7 @@ class RecipeInfoRepositoryTest {
             rows[mealId]?.takeIf { it.promptVersion == promptVersion }
         override fun observe(mealId: String, promptVersion: Int): Flow<RecipeInfo?> = flowOf(rows[mealId])
         override suspend fun upsert(info: RecipeInfo) { rows[info.mealId] = info }
+        override suspend fun upsertAll(infos: List<RecipeInfo>) = infos.forEach { rows[it.mealId] = it }
     }
 
     private class FakeRemote(var answer: () -> RecipeInfoDto) : RecipeInfoRemoteDataSource {
@@ -52,6 +55,34 @@ class RecipeInfoRepositoryTest {
         assertEquals(1, remote.calls)
         assertEquals(first, second)
         assertEquals(45, dao.rows["1"]?.totalMinutes)
+    }
+
+    private fun meal(json: String) = Json { ignoreUnknownKeys = true; explicitNulls = false }
+        .decodeFromString(MealResponse.serializer(), json)
+
+    @Test
+    fun `info from the server needs no Gemini call`() = runTest {
+        val remote = FakeRemote { good }
+        val repo = RecipeInfoRepositoryImpl(FakeDao(), remote, scope = backgroundScope)
+        repo.saveFromServer(listOf(meal("""{"_id":"1","info":{"prepMinutes":10,"cookMinutes":20,"totalMinutes":30,"difficulty":"Easy","servings":2,"caloriesPerServing":410}}""")))
+
+        val info = repo.getInfo("1", request).getOrThrow()
+
+        assertEquals(410, info.caloriesPerServing)
+        assertEquals(30, repo.getCached("1")?.totalMinutes)
+        assertEquals(0, remote.calls)
+    }
+
+    @Test
+    fun `recipes without complete server info still use Gemini`() = runTest {
+        val remote = FakeRemote { good }
+        val repo = RecipeInfoRepositoryImpl(FakeDao(), remote, scope = backgroundScope)
+        repo.saveFromServer(listOf(meal("""{"_id":"1"}"""), meal("""{"_id":"2","info":{"servings":2}}""")))
+
+        repo.getInfo("1", request)
+        repo.getInfo("2", request)
+
+        assertEquals(2, remote.calls)
     }
 
     @Test

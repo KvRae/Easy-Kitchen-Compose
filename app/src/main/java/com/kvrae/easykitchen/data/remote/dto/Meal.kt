@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.data.remote.dto
 
+import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -103,6 +104,8 @@ data class MealResponse(
     val strSource: String?,
     @SerialName("strYoutube")
     val strYoutube: String?,
+    /** Time, difficulty and calories stored by the server. Null when it has none. */
+    val info: RecipeInfoDto? = null,
 )
 
 

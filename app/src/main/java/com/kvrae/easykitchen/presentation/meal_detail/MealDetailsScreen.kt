@@ -116,7 +116,6 @@ import com.kvrae.easykitchen.domain.util.RecipeShareText
 import com.kvrae.easykitchen.domain.util.MeasureScaler
 import com.kvrae.easykitchen.domain.util.RecipeStepParser
 import com.kvrae.easykitchen.domain.util.RecipeTimeDisplay
-import com.kvrae.easykitchen.utils.INGREDIENT_IMAGE_URL
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.RowScope
@@ -133,6 +132,10 @@ import com.kvrae.easykitchen.presentation.share.RecipeSharer
 import com.kvrae.easykitchen.utils.COOK_MODE_ROUTE
 import com.kvrae.easykitchen.utils.openUrl
 import com.kvrae.easykitchen.utils.openYoutube
+import com.kvrae.easykitchen.domain.util.IngredientImageSize
+import com.kvrae.easykitchen.domain.util.ingredientImageUrl
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ingredientPlaceholder
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
@@ -341,6 +344,7 @@ private fun Hero(meal: MealDetail, scrollPx: Int, collapse: Float) {
     ) {
         AsyncImage(
             model = meal.image,
+            error = mealPlaceholder(meal.name),
             contentDescription = meal.name,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -906,7 +910,8 @@ private fun IngredientRow(name: String, measure: String, atHome: Boolean, checke
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         AsyncImage(
-            model = "$INGREDIENT_IMAGE_URL$name-Small.png",
+            model = ingredientImageUrl(name, IngredientImageSize.SMALL),
+            error = ingredientPlaceholder(name),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier

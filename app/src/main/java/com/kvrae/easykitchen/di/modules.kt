@@ -183,7 +183,8 @@ val dataModule = module {
     single<MealRepository> {
         MealRepositoryImpl(
             get<MealRemoteDataSource>(),
-            get<MealDao>()
+            get<MealDao>(),
+            get()
         )
     }
 

@@ -18,13 +18,15 @@ interface MealRepository {
 
 class MealRepositoryImpl(
     private val remoteDataSource: MealRemoteDataSource,
-    private val localDataSource: MealDao
+    private val localDataSource: MealDao,
+    private val recipeInfo: RecipeInfoRepository
 ) : MealRepository {
     override fun observeMeals(): Flow<Result<List<MealResponse>>> = cacheThenNetwork(
         readCache = { localDataSource.getAllMeals().map { it.toResponse() } },
         fetchAndSave = {
             remoteDataSource.getMeals().also { remote ->
                 localDataSource.replaceAll(remote.map { it.toEntity() })
+                recipeInfo.saveFromServer(remote)
             }
         }
     )

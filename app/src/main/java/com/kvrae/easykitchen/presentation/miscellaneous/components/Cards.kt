@@ -54,7 +54,10 @@ import com.kvrae.easykitchen.data.remote.dto.Category
 import com.kvrae.easykitchen.data.remote.dto.Ingredient
 import com.kvrae.easykitchen.data.remote.dto.Meal
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
-import com.kvrae.easykitchen.utils.INGREDIENT_IMAGE_URL
+import androidx.compose.foundation.Image
+import com.kvrae.easykitchen.domain.util.ingredientImageUrl
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ingredientPlaceholder
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import com.valentinilk.shimmer.shimmer
 
 @Composable
@@ -88,6 +91,7 @@ fun MealCard(
         ) {
             SubcomposeAsyncImage(
                 model = meal.image.orEmpty(),
+                error = { Image(mealPlaceholder(meal.name), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) },
                 loading = {
                     Box {
                         MealShimmerCard()
@@ -242,6 +246,7 @@ fun MealByAreaAnsCategoryCard(
             ) {
                 SubcomposeAsyncImage(
                     model = meal.image,
+                    error = { Image(mealPlaceholder(meal.name), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) },
                     loading = {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -357,6 +362,7 @@ fun IngredientCard(
             ) {
                 SubcomposeAsyncImage(
                     model = ingredient.image,
+                    error = { Image(ingredientPlaceholder(ingredient.name), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) },
                     loading = {
                         CircularProgressIndicator(
                             color = MaterialTheme.colorScheme.primary,
@@ -443,6 +449,7 @@ fun MealImageCoveredCard(
 
         SubcomposeAsyncImage(
             model = meal.image,
+            error = { Image(mealPlaceholder(meal.name), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) },
             loading = {
                 MealCoveredImageShimmer()
             },
@@ -562,7 +569,8 @@ fun MealImageCoveredCard(
                         Log.d("Ingredients List", ingredinets[it])
                         val name = ingredinets[it]
                         SubcomposeAsyncImage(
-                            model = "$INGREDIENT_IMAGE_URL$name.png",
+                            model = ingredientImageUrl(name),
+                            error = { Image(ingredientPlaceholder(name), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) },
                             contentDescription = stringResource(R.string.meal_image),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier

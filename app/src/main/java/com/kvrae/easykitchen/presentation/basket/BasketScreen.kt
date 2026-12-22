@@ -78,7 +78,8 @@ import com.kvrae.easykitchen.presentation.ingrendient.IngredientViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.utils.FILTERED_MEALS_ROUTE
 import com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE
-import com.kvrae.easykitchen.utils.INGREDIENT_IMAGE_URL
+import com.kvrae.easykitchen.domain.util.ingredientImageUrl
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ingredientPlaceholder
 import org.koin.androidx.compose.koinViewModel
 import java.time.Instant
 import java.time.LocalDate
@@ -281,7 +282,8 @@ private fun PantryItemCard(
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
-            model = "$INGREDIENT_IMAGE_URL${item.name}.png",
+            model = ingredientImageUrl(item.name),
+            error = ingredientPlaceholder(item.name),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier

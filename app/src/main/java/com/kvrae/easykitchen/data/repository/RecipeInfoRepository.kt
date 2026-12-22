@@ -1,10 +1,13 @@
 package com.kvrae.easykitchen.data.repository
 
+import android.util.Log
 import com.kvrae.easykitchen.data.local.dao.RecipeInfoDao
 import com.kvrae.easykitchen.data.local.entity.RecipeInfo
 import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoDto
 import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRequest
+import com.kvrae.easykitchen.data.remote.dto.MealResponse
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -18,10 +21,14 @@ interface RecipeInfoRepository {
 
     /** Cached info only; never calls Gemini. */
     suspend fun getCached(mealId: String): RecipeInfo?
+
+    /** Caches the info that came with the server's recipes, so they need no Gemini call. */
+    suspend fun saveFromServer(meals: List<MealResponse>)
 }
 
 /**
  * Keeps Gemini usage low:
+ * - The server sends info with most recipes; Gemini is only asked about the others.
  * - Room cache that never expires (keyed by meal id + [PROMPT_VERSION]).
  * - Concurrent requests for the same recipe share one in-flight call.
  * - Calls run in the repository's own scope, so leaving the screen mid-request
@@ -40,6 +47,23 @@ class RecipeInfoRepositoryImpl(
     private val failedAt = mutableMapOf<String, Pair<Long, Throwable>>()
 
     override suspend fun getCached(mealId: String): RecipeInfo? = dao.get(mealId, PROMPT_VERSION)
+
+    override suspend fun saveFromServer(meals: List<MealResponse>) {
+        val infos = meals.mapNotNull { meal ->
+            val id = meal.idResponse?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            // An incomplete entry would hide the button that asks for an estimate
+            meal.info?.toEntity(id, clock())?.takeIf { it.totalMinutes != null && it.caloriesPerServing != null }
+        }
+        if (infos.isEmpty()) return
+        try {
+            dao.upsertAll(infos)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The recipes matter more: without this cache the app asks for an estimate as before
+            Log.w("RecipeInfoRepository", "Couldn't cache recipe info", e)
+        }
+    }
 
     override suspend fun getInfo(mealId: String, request: RecipeInfoRequest): Result<RecipeInfo> {
         dao.get(mealId, PROMPT_VERSION)?.let { return Result.success(it) }
@@ -85,7 +109,8 @@ class RecipeInfoRepositoryImpl(
             fun Int?.inRange(range: IntRange) = this?.takeIf { it in range }
             val prep = prepMinutes.inRange(0..24 * 60)
             val cook = cookMinutes.inRange(0..24 * 60)
-            val total = totalMinutes.inRange(1..3 * 24 * 60)
+            // Up to two weeks: some recipes ferment or dry for days
+            val total = totalMinutes.inRange(1..14 * 24 * 60)
                 ?: listOfNotNull(prep, cook).takeIf { it.isNotEmpty() }?.sum()?.takeIf { it > 0 }
             return RecipeInfo(
                 mealId = mealId,

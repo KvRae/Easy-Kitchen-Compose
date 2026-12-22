@@ -81,6 +81,7 @@ import com.kvrae.easykitchen.domain.model.MealSlot
 import com.kvrae.easykitchen.domain.model.ShoppingListItem
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -400,6 +401,7 @@ private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: ()
     ) {
         AsyncImage(
             model = meal.image,
+            error = mealPlaceholder(meal.name),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -575,6 +577,7 @@ private fun RecipePickerSheet(
                             ) {
                                 AsyncImage(
                                     model = meal.strMealThumb,
+                                    error = mealPlaceholder(meal.strMeal),
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
