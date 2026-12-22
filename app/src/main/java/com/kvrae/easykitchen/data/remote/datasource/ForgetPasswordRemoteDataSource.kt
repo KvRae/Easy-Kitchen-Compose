@@ -94,18 +94,26 @@ class VerifyOtpRemoteDataSourceImpl(
 }
 
 interface ResetPasswordRemoteDataSource {
-    suspend fun resetPassword(email: String, password: String): ResetPasswordResponse
+    suspend fun resetPassword(
+        email: String,
+        password: String,
+        resetToken: String?
+    ): ResetPasswordResponse
 }
 
 class ResetPasswordRemoteDataSourceImpl(
     private val client: HttpClient
 ) : ResetPasswordRemoteDataSource {
 
-    override suspend fun resetPassword(email: String, password: String): ResetPasswordResponse {
+    override suspend fun resetPassword(
+        email: String,
+        password: String,
+        resetToken: String?
+    ): ResetPasswordResponse {
         return try {
             val response = client.post(RESET_PASSWORD_URL) {
                 contentType(ContentType.Application.Json)
-                setBody(ResetPasswordRequest(email = email, password = password))
+                setBody(ResetPasswordRequest(email, password, resetToken))
             }
             if (response.status.isSuccess()) {
                 response.body()

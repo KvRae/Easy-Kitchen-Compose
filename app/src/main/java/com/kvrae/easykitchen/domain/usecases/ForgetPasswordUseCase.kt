@@ -18,7 +18,11 @@ class VerifyResetCodeUseCase(private val repository: ForgetPasswordRepository) {
 }
 
 class ResetPasswordUseCase(private val repository: ForgetPasswordRepository) {
-    suspend operator fun invoke(email: String, password: String): Result<ResetPasswordResponse> {
-        return repository.resetPassword(email, password)
+    suspend operator fun invoke(
+        email: String,
+        password: String,
+        resetToken: String?
+    ): Result<ResetPasswordResponse> {
+        return repository.resetPassword(email, password, resetToken)
     }
 }

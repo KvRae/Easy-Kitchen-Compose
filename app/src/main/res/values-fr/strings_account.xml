@@ -73,6 +73,7 @@
     <string name="account_fp_error_send_code">Impossible d\'envoyer le code</string>
     <string name="account_fp_error_invalid_code">Code invalide</string>
     <string name="account_fp_error_reset">Impossible de réinitialiser le mot de passe</string>
+    <string name="account_fp_error_verification_expired">Votre vérification a expiré. Demandez un nouveau code.</string>
     <string name="account_onboarding_get_started">Commencer</string>
     <string name="account_onboarding_skip">Passer</string>
     <string name="account_onboarding_next">Suivant</string>

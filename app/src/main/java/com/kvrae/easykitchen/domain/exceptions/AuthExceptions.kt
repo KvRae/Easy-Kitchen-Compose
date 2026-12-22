@@ -62,6 +62,9 @@ sealed class AuthException(message: String) : Exception(message) {
         class AccountNotFound(errorMessage: String = "Account not found. Please try again.") :
             PasswordReset(errorMessage)
 
+        class VerificationExpired :
+            PasswordReset("Your verification has expired. Please request a new code.")
+
         class ConnectionTimeout : PasswordReset("Connection timed out")
         class ServerUnreachable : PasswordReset("Unable to connect to server")
         class UnknownError(errorMessage: String) : PasswordReset(errorMessage)

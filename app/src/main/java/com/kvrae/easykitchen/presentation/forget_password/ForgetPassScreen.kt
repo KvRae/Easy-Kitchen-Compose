@@ -54,11 +54,18 @@ fun ForgetPasswordScreen(
         mutableStateOf(EMAIL_FPS_ROUTE)
     }
 
+    val verificationExpiredMessage = stringResource(R.string.account_fp_error_verification_expired)
+
+    // Clears the finished steps too, otherwise their success state would skip straight past them
+    val restartFlow: () -> Unit = {
+        viewModel.resetState()
+        navRoute.value = EMAIL_FPS_ROUTE
+    }
+
     // Function to handle back navigation
     val handleBackPress: () -> Unit = {
         when (navRoute.value) {
-            PASSWORD_FPS_ROUTE -> navRoute.value = OTP_FPS_ROUTE
-            OTP_FPS_ROUTE -> navRoute.value = EMAIL_FPS_ROUTE
+            PASSWORD_FPS_ROUTE, OTP_FPS_ROUTE -> restartFlow()
             else -> navController.popThenNavigateTo(
                 navigateRoute = LOGIN_SCREEN_ROUTE,
                 popRoute = FORGET_PASS_SCREEN_ROUTE
@@ -120,6 +127,12 @@ fun ForgetPasswordScreen(
                                 navigateRoute = LOGIN_SCREEN_ROUTE,
                                 popRoute = FORGET_PASS_SCREEN_ROUTE
                             )
+                        },
+                        onVerificationExpired = {
+                            restartFlow()
+                            scope.launch {
+                                snackbarHostState.showSnackbar(verificationExpiredMessage)
+                            }
                         },
                         onError = { error ->
                             scope.launch {
