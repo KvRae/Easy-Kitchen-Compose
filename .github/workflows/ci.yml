@@ -287,21 +287,36 @@ jobs:
       - name: 🔐 Grant Execute Permission for Gradlew
         run: chmod +x gradlew
 
-      # Placeholder: Decode signing keys for production
-      # - name: 🔑 Decode Production Keystore
-      #   run: |
-      #     echo "${{ secrets.PROD_KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.jks
+      # Secrets are added with scripts/set-release-secrets.sh
+      - name: 🔑 Decode Production Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PROD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::PROD_KEYSTORE_BASE64 is missing. Run scripts/set-release-secrets.sh first."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
-      - name: 🏗️ Build Production Release APK
-        run: ./gradlew assembleRelease
-        # Add production signing when ready:
-        # env:
-        #   KEYSTORE_PASSWORD: ${{ secrets.PROD_KEYSTORE_PASSWORD }}
-        #   KEY_ALIAS: ${{ secrets.PROD_KEY_ALIAS }}
-        #   KEY_PASSWORD: ${{ secrets.PROD_KEY_PASSWORD }}
+      - name: 🏗️ Build Signed APK and App Bundle
+        run: KEYSTORE_FILE="$RUNNER_TEMP/release.jks" ./gradlew assembleRelease bundleRelease
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.PROD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PROD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PROD_KEY_PASSWORD }}
+          API_KEY: ${{ secrets.API_KEY }}
+          BASE_URL: ${{ secrets.BASE_URL }}
 
-      - name: 🏗️ Build App Bundle (AAB)
-        run: ./gradlew bundleRelease
+      # A release that can't be installed or can't reach the server must not be published
+      - name: ✅ Check the APK
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "$APK"
+          mkdir "$RUNNER_TEMP/dex" && unzip -q "$APK" 'classes*.dex' -d "$RUNNER_TEMP/dex"
+          if grep -aq nullfood "$RUNNER_TEMP"/dex/*.dex; then
+            echo "::error::The APK has no server address. Check the BASE_URL secret."
+            exit 1
+          fi
 
       # Placeholder: Firebase App Distribution for Production
       - name: 🔥 Deploy to Firebase App Distribution (Production)

@@ -16,15 +16,19 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { properties.load(it) }
 }
 
+// local.properties on a computer, environment variables on GitHub Actions
+fun setting(name: String): String? =
+    properties.getProperty(name) ?: System.getenv(name)?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.kvrae.easykitchen"
     compileSdk = 36
 
     defaultConfig {
-        buildConfigField("String", "API_KEY", "\"${properties.getProperty("API_KEY")}\"")
-        buildConfigField("String", "BASE_URL", "\"${properties.getProperty("BASE_URL")}\"")
-        buildConfigField("String", "BASE_URL_TEST", "\"${properties.getProperty("BASE_URL_TEST")}\"")
-        buildConfigField("String", "CHAT_BASE_URL", "\"${properties.getProperty("CHAT_BASE_URL")}\"")
+        buildConfigField("String", "API_KEY", "\"${setting("API_KEY")}\"")
+        buildConfigField("String", "BASE_URL", "\"${setting("BASE_URL")}\"")
+        buildConfigField("String", "BASE_URL_TEST", "\"${setting("BASE_URL_TEST")}\"")
+        buildConfigField("String", "CHAT_BASE_URL", "\"${setting("CHAT_BASE_URL")}\"")
 
         applicationId = "com.kvrae.easykitchen"
         minSdk = 26
@@ -38,8 +42,21 @@ android {
         }
     }
 
+    signingConfigs {
+        // Without a keystore the release build still works, but the APK is unsigned
+        setting("KEYSTORE_FILE")?.let { path ->
+            create("release") {
+                storeFile = rootProject.file(path)
+                storePassword = setting("KEYSTORE_PASSWORD")
+                keyAlias = setting("KEY_ALIAS")
+                keyPassword = setting("KEY_PASSWORD") ?: setting("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
