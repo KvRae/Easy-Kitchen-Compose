@@ -24,6 +24,8 @@ data class ShareLabels(
     val ingredients: String = "Ingredients:",
     val video: String = "Video:",
     val source: String = "Recipe:",
+    val recipeCredit: String = "Recipe: %1\$s",
+    val photoCredit: String = "Photo: %1\$s",
     val footer: String = "Shared from Easy Kitchen",
     val more: String = "+ %1\$d more",
     val tagline: String = "Cook it tonight",
@@ -81,6 +83,8 @@ object RecipeShareText {
         }
         meal.youtube?.takeIf { it.isNotBlank() }?.let { append("\n").append(labels.video).append(' ').append(it).append('\n') }
         meal.source?.takeIf { it.isNotBlank() }?.let { append(labels.source).append(' ').append(it).append('\n') }
+        meal.credit?.recipeLine?.let { append(labels.recipeCredit.format(it)).append('\n') }
+        meal.credit?.photoLine?.let { append(labels.photoCredit.format(it)).append('\n') }
         append("\n").append(labels.footer)
     }
 

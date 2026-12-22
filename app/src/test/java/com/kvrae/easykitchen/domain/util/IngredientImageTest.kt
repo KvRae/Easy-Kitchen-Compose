@@ -40,6 +40,16 @@ class IngredientImageTest {
             "Tapioca" to IngredientKind.GRAIN,
             "Tempura Flour" to IngredientKind.GRAIN,
             "Wheat Flour" to IngredientKind.GRAIN,
+            "Smoked Fish" to IngredientKind.FISH,
+            "Baby shrimp" to IngredientKind.FISH,
+            "Fish Sauce" to IngredientKind.JAR,
+            "Feta Cheese" to IngredientKind.DAIRY,
+            "Whipped cream" to IngredientKind.DAIRY,
+            "Butternut Squash" to IngredientKind.OTHER,
+            "Elbow macaroni" to IngredientKind.GRAIN,
+            "Red kidney beans" to IngredientKind.GRAIN,
+            "Coconut Milk" to IngredientKind.JAR,
+            "Frozen strawberries" to IngredientKind.FRUIT,
             "Taro" to IngredientKind.OTHER
         )
         expected.forEach { (name, kind) -> assertEquals(name, kind, ingredientKind(name)) }

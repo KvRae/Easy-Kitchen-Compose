@@ -41,7 +41,7 @@ import com.kvrae.easykitchen.data.local.entity.ShoppingChecked
         RecipeInfo::class,
         CookLog::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 @TypeConverters(MealTypeConverters::class)
@@ -205,6 +205,12 @@ abstract class EasyKitchenDb: RoomDatabase() {
             }
         }
 
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `meal` ADD COLUMN `credit` TEXT")
+            }
+        }
+
         fun getInstance(context: Context): EasyKitchenDb {
             synchronized(this) {
                 return INSTANCE ?: databaseBuilder(
@@ -212,7 +218,7 @@ abstract class EasyKitchenDb: RoomDatabase() {
                     klass = EasyKitchenDb::class.java,
                     name = DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                     .fallbackToDestructiveMigration() // Force recreation if migration fails
                     .build().also { INSTANCE = it }
             }

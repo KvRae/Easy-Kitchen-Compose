@@ -93,6 +93,9 @@
 
     <!-- Recipe details -->
     <string name="recipes_view_original">Voir la recette d\'origine</string>
+    <string name="recipes_credit_recipe">Recette : %1$s</string>
+    <string name="recipes_credit_photo">Photo : %1$s</string>
+    <string name="recipes_credit_changes">Adaptée de l\'original. Le temps, le niveau et les calories sont des estimations.</string>
     <string name="recipes_share_recipe">Partager la recette</string>
     <string name="recipes_remove_saved">Retirer des favoris</string>
     <string name="recipes_save_recipe">Enregistrer la recette</string>
