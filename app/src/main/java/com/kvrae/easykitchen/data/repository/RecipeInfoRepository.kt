@@ -3,56 +3,30 @@ package com.kvrae.easykitchen.data.repository
 import android.util.Log
 import com.kvrae.easykitchen.data.local.dao.RecipeInfoDao
 import com.kvrae.easykitchen.data.local.entity.RecipeInfo
-import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoDto
-import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRemoteDataSource
-import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRequest
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
+import com.kvrae.easykitchen.data.remote.dto.RecipeInfoDto
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 
+/** Time, difficulty and calories of recipes. They come with the server's recipes and are kept for offline use. */
 interface RecipeInfoRepository {
-    /** Cached info if present, otherwise one Gemini call whose result is cached. */
-    suspend fun getInfo(mealId: String, request: RecipeInfoRequest): Result<RecipeInfo>
+    /** The saved info, updated when the server's arrives. Null when there is none. */
+    fun observeInfo(mealId: String): Flow<RecipeInfo?>
 
-    /** Cached info only; never calls Gemini. */
-    suspend fun getCached(mealId: String): RecipeInfo?
-
-    /** Caches the info that came with the server's recipes, so they need no Gemini call. */
     suspend fun saveFromServer(meals: List<MealResponse>)
 }
 
-/**
- * Keeps Gemini usage low:
- * - The server sends info with most recipes; Gemini is only asked about the others.
- * - Room cache that never expires (keyed by meal id + [PROMPT_VERSION]).
- * - Concurrent requests for the same recipe share one in-flight call.
- * - Calls run in the repository's own scope, so leaving the screen mid-request
- *   doesn't throw away an answer that was already paid for; it still gets cached.
- * - After a failure, the same recipe isn't retried for [FAILURE_COOLDOWN_MS].
- */
 class RecipeInfoRepositoryImpl(
     private val dao: RecipeInfoDao,
-    private val remote: RecipeInfoRemoteDataSource,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val clock: () -> Long = System::currentTimeMillis,
 ) : RecipeInfoRepository {
 
-    private val lock = Any()
-    private val inFlight = mutableMapOf<String, Deferred<Result<RecipeInfo>>>()
-    private val failedAt = mutableMapOf<String, Pair<Long, Throwable>>()
-
-    override suspend fun getCached(mealId: String): RecipeInfo? = dao.get(mealId, PROMPT_VERSION)
+    override fun observeInfo(mealId: String): Flow<RecipeInfo?> = dao.observe(mealId, PROMPT_VERSION)
 
     override suspend fun saveFromServer(meals: List<MealResponse>) {
         val infos = meals.mapNotNull { meal ->
             val id = meal.idResponse?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            // An incomplete entry would hide the button that asks for an estimate
-            meal.info?.toEntity(id, clock())?.takeIf { it.totalMinutes != null && it.caloriesPerServing != null }
+            meal.info?.toEntity(id, clock())
         }
         if (infos.isEmpty()) return
         try {
@@ -60,48 +34,14 @@ class RecipeInfoRepositoryImpl(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // The recipes matter more: without this cache the app asks for an estimate as before
-            Log.w("RecipeInfoRepository", "Couldn't cache recipe info", e)
+            // The recipes matter more, so they still load without their info
+            Log.w("RecipeInfoRepository", "Couldn't save recipe info", e)
         }
-    }
-
-    override suspend fun getInfo(mealId: String, request: RecipeInfoRequest): Result<RecipeInfo> {
-        dao.get(mealId, PROMPT_VERSION)?.let { return Result.success(it) }
-
-        val deferred = synchronized(lock) {
-            failedAt[mealId]?.let { (time, error) ->
-                if (clock() - time < FAILURE_COOLDOWN_MS) return Result.failure(error)
-                failedAt.remove(mealId)
-            }
-            inFlight.getOrPut(mealId) {
-                // LAZY so the job can't finish (and clean up) before it is registered.
-                scope.async(start = CoroutineStart.LAZY) { fetch(mealId, request) }
-            }
-        }
-        deferred.start()
-        return deferred.await()
-    }
-
-    private suspend fun fetch(mealId: String, request: RecipeInfoRequest): Result<RecipeInfo> {
-        val result = try {
-            // Re-check: an earlier call may have cached it while this one was queued.
-            val info = dao.get(mealId, PROMPT_VERSION)
-                ?: remote.estimate(request).toEntity(mealId, clock()).also { dao.upsert(it) }
-            Result.success(info)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-        synchronized(lock) {
-            inFlight.remove(mealId)
-            result.exceptionOrNull()?.let { failedAt[mealId] = clock() to it }
-        }
-        return result
     }
 
     companion object {
-        /** Bump when the prompt or fields change, so old cached rows are re-estimated. */
+        /** Bump when the fields change, so old saved rows are ignored until the server's replace them. */
         const val PROMPT_VERSION = 1
-        const val FAILURE_COOLDOWN_MS = 60_000L
 
         private val DIFFICULTIES = setOf("Easy", "Medium", "Hard")
 

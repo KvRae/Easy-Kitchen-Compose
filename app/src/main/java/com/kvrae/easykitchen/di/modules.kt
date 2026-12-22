@@ -81,10 +81,8 @@ import com.kvrae.easykitchen.data.repository.DietProfileRepository
 import com.kvrae.easykitchen.data.repository.DietProfileRepositoryImpl
 import com.kvrae.easykitchen.data.repository.RecipeInfoRepository
 import com.kvrae.easykitchen.data.repository.RecipeInfoRepositoryImpl
-import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRemoteDataSource
-import com.kvrae.easykitchen.data.remote.datasource.RecipeInfoRemoteDataSourceImpl
 import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
-import com.kvrae.easykitchen.domain.usecases.GetRecipeInfoUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveRecipeInfoUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveDietProfileUseCase
 import com.kvrae.easykitchen.presentation.diet.DietProfileViewModel
@@ -198,8 +196,7 @@ val dataModule = module {
 
     single<MealPlanRepository> { MealPlanRepositoryImpl(get()) }
     single<PantryRepository> { PantryRepositoryImpl(get(), get(), get()) }
-    single<RecipeInfoRemoteDataSource> { RecipeInfoRemoteDataSourceImpl() }
-    single<RecipeInfoRepository> { RecipeInfoRepositoryImpl(get(), get()) }
+    single<RecipeInfoRepository> { RecipeInfoRepositoryImpl(get()) }
     single<DietProfileRepository> { DietProfileRepositoryImpl(get()) }
     single<com.kvrae.easykitchen.data.repository.CookLogRepository> {
         com.kvrae.easykitchen.data.repository.CookLogRepositoryImpl(get())
@@ -246,7 +243,7 @@ val domainModule = module {
     factory { GetUserLocationUseCase(get()) }
     factory { FilterMealsByAreaUseCase() }
     factory { MatchMealsToPantryUseCase() }
-    factory { GetRecipeInfoUseCase(get()) }
+    factory { ObserveRecipeInfoUseCase(get()) }
     factory { ObserveDietProfileUseCase(get()) }
     factory { SaveDietProfileUseCase(get()) }
     factory { CheckMealDietUseCase() }

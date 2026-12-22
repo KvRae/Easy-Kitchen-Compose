@@ -3,7 +3,6 @@
     <!-- Common -->
     <string name="recipes_back">رجوع</string>
     <string name="recipes_close">إغلاق</string>
-    <string name="recipes_retry">إعادة المحاولة</string>
     <string name="recipes_done">تم</string>
     <string name="recipes_search">بحث</string>
     <plurals name="recipes_count">
@@ -109,7 +108,6 @@
     <string name="recipes_share_recipe">مشاركة الوصفة</string>
     <string name="recipes_remove_saved">إزالة من المحفوظات</string>
     <string name="recipes_save_recipe">حفظ الوصفة</string>
-    <string name="recipes_stats_error">تعذّر تقدير الوقت والسعرات</string>
     <string name="recipes_stat_total">المدة</string>
     <string name="recipes_stat_level">المستوى</string>
     <string name="recipes_stat_serves">حصص</string>
@@ -209,7 +207,4 @@
         <item quantity="many">%1$d مكوّنًا · لا شيء منها في مخزنك بعد</item>
         <item quantity="other">%1$d مكوّن · لا شيء منها في مخزنك بعد</item>
     </plurals>
-    <string name="recipes_estimate_title">الوقت والصعوبة والسعرات</string>
-    <string name="recipes_estimate_subtitle">قدّر هذه الوصفة بالذكاء الاصطناعي</string>
-    <string name="recipes_estimate_action">قدّر</string>
 </resources>

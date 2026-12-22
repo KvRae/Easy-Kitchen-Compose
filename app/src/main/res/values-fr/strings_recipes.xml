@@ -3,7 +3,6 @@
     <!-- Common -->
     <string name="recipes_back">Retour</string>
     <string name="recipes_close">Fermer</string>
-    <string name="recipes_retry">Réessayer</string>
     <string name="recipes_done">Fait</string>
     <string name="recipes_search">Rechercher</string>
     <plurals name="recipes_count">
@@ -97,7 +96,6 @@
     <string name="recipes_share_recipe">Partager la recette</string>
     <string name="recipes_remove_saved">Retirer des favoris</string>
     <string name="recipes_save_recipe">Enregistrer la recette</string>
-    <string name="recipes_stats_error">Impossible d\'estimer le temps et les calories</string>
     <string name="recipes_stat_total">Total</string>
     <string name="recipes_stat_level">Niveau</string>
     <string name="recipes_stat_serves">Portions</string>
@@ -179,7 +177,4 @@
         <item quantity="many">%1$d ingrédients · rien dans votre garde-manger</item>
         <item quantity="other">%1$d ingrédients · rien dans votre garde-manger</item>
     </plurals>
-    <string name="recipes_estimate_title">Temps, difficulté et calories</string>
-    <string name="recipes_estimate_subtitle">Estimer cette recette avec l\'IA</string>
-    <string name="recipes_estimate_action">Estimer</string>
 </resources>

@@ -30,7 +30,7 @@ class FoodScanRemoteDataSourceImpl : FoodScanRemoteDataSource {
             throw IllegalStateException("Photo scanning is not available right now.")
         }
         GenerativeModel(
-            modelName = RecipeInfoRemoteDataSourceImpl.MODEL_NAME,
+            modelName = "gemini-2.5-flash-lite",
             apiKey = CHAT_API_KEY,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
