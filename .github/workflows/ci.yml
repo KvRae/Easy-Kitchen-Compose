@@ -13,7 +13,8 @@ on:
 # Cancel in-progress runs for the same workflow
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Never stop a release halfway
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Java version for Android build
@@ -260,158 +261,162 @@ jobs:
           retention-days: 90
 
   # ============================================================================
-  # Stage 6: MAIN - Production Release
+  # Before merging to main: a release needs a new version
+  # ============================================================================
+  release-version:
+    name: Release Version Check
+    runs-on: ubuntu-latest
+    if: github.base_ref == 'main' || github.ref == 'refs/heads/main'
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Includes the tags of earlier releases
+
+      - name: Check the version is new
+        id: version
+        run: |
+          name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          code=$(grep -oP 'versionCode = \K\d+' app/build.gradle.kts)
+          if git rev-parse -q --verify "refs/tags/v$name" > /dev/null; then
+            echo "::error file=app/build.gradle.kts::v$name is already released. Raise versionName and versionCode."
+            exit 1
+          fi
+          last=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          if [ -n "$last" ]; then
+            last_code=$(git show "$last:app/build.gradle.kts" | grep -oP 'versionCode = \K\d+')
+            if [ "$code" -le "$last_code" ]; then
+              echo "::error file=app/build.gradle.kts::versionCode must be above $last_code (used by $last)."
+              exit 1
+            fi
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  # ============================================================================
+  # Stage 6: MAIN - signed build published as a GitHub Release
   # ============================================================================
   deploy-production:
-    name: 🚀 Deploy to Production
+    name: GitHub Release
     runs-on: ubuntu-latest
-    needs: build-and-test
+    needs: [ build-and-test, release-version ]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     environment: production
     permissions:
       contents: write  # Required for creating releases
+    env:
+      VERSION: ${{ needs.release-version.outputs.name }}
 
     steps:
-      - name: 📥 Checkout Code
+      - name: Checkout Code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0  # Full history for release notes
 
-      - name: ☕ Setup JDK
+      - name: Setup JDK
         uses: actions/setup-java@v4
         with:
           distribution: ${{ env.JAVA_DISTRIBUTION }}
           java-version: ${{ env.JAVA_VERSION }}
           cache: 'gradle'
 
-      - name: 🔐 Grant Execute Permission for Gradlew
-        run: chmod +x gradlew
-
-      # Placeholder: Decode signing keys for production
-      # - name: 🔑 Decode Production Keystore
-      #   run: |
-      #     echo "${{ secrets.PROD_KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.jks
-
-      - name: 🏗️ Build Production Release APK
-        run: ./gradlew assembleRelease
-        # Add production signing when ready:
-        # env:
-        #   KEYSTORE_PASSWORD: ${{ secrets.PROD_KEYSTORE_PASSWORD }}
-        #   KEY_ALIAS: ${{ secrets.PROD_KEY_ALIAS }}
-        #   KEY_PASSWORD: ${{ secrets.PROD_KEY_PASSWORD }}
-
-      - name: 🏗️ Build App Bundle (AAB)
-        run: ./gradlew bundleRelease
-
-      # Placeholder: Firebase App Distribution for Production
-      - name: 🔥 Deploy to Firebase App Distribution (Production)
-        if: false  # Enable when Firebase is configured
-        # uses: wzieba/Firebase-Distribution-Github-Action@v1
-        # with:
-        #   appId: ${{ secrets.FIREBASE_APP_ID_PROD }}
-        #   serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        #   groups: production-users
-        #   file: app/build/outputs/apk/release/app-release.apk
-        run: |
-          echo "🔥 Firebase App Distribution for PRODUCTION"
-          echo "Configure production Firebase distribution"
-
-      # Placeholder: Google Play Store Deployment
-      - name: 🎮 Deploy to Google Play Store (Internal Testing)
-        if: false  # Enable when Play Console is configured
-        # uses: r0adkll/upload-google-play@v1
-        # with:
-        #   serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        #   packageName: com.kvrae.easykitchen
-        #   releaseFiles: app/build/outputs/bundle/release/app-release.aab
-        #   track: internal
-        #   status: completed
-        run: |
-          echo "🎮 Google Play Store deployment placeholder"
-          echo "Bundle: app/build/outputs/bundle/release/app-release.aab"
-          echo "Configure Play Console API access"
-
-      # Create GitHub Release
-      - name: 📝 Extract Version Name
-        id: version
-        run: |
-          VERSION=$(grep "versionName" app/build.gradle.kts | grep -oP '"\K[^"]+')
-          VERSION_CODE=$(grep "versionCode" app/build.gradle.kts | grep -oP '\d+')
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "versionCode=$VERSION_CODE" >> $GITHUB_OUTPUT
-          echo "Version: $VERSION (Code: $VERSION_CODE)"
-
-      - name: 🏷️ Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: Easy Kitchen v${{ steps.version.outputs.version }}
-          body: |
-            ## 🍽️ Easy Kitchen Release v${{ steps.version.outputs.version }}
-            
-            ### 📦 Release Information
-            - **Version Name:** ${{ steps.version.outputs.version }}
-            - **Version Code:** ${{ steps.version.outputs.versionCode }}
-            - **Build Date:** ${{ github.event.head_commit.timestamp }}
-            - **Commit:** ${{ github.sha }}
-            
-            ### 📥 Downloads
-            - **APK:** Download the APK file below for direct installation
-            - **AAB:** App Bundle for Play Store distribution
-            
-            ### 📝 Changes
-            ${{ github.event.head_commit.message }}
-            
-            ### ℹ️ Installation Instructions
-            1. Download the APK file
-            2. Enable "Install from Unknown Sources" in your device settings
-            3. Open the APK file to install
-            
-            ---
-            Built with ❤️ using GitHub Actions
-          files: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
-          draft: false
-          prerelease: false
-          generate_release_notes: true
+      - name: Check and unpack the signing key
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 📋 Create Workflow Summary
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          API_KEY: ${{ secrets.API_KEY }}
         run: |
-          echo "## 🎉 Release Published Successfully!" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### 📦 Release Details" >> $GITHUB_STEP_SUMMARY
-          echo "- **Version:** v${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Version Code:** ${{ steps.version.outputs.versionCode }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Tag:** v${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### 🔗 Links" >> $GITHUB_STEP_SUMMARY
-          echo "- [View Release](https://github.com/${{ github.repository }}/releases/tag/v${{ steps.version.outputs.version }})" >> $GITHUB_STEP_SUMMARY
-          echo "- [Download APK](https://github.com/${{ github.repository }}/releases/download/v${{ steps.version.outputs.version }}/app-release.apk)" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### ✅ Artifacts" >> $GITHUB_STEP_SUMMARY
-          echo "- APK: \`app-release.apk\`" >> $GITHUB_STEP_SUMMARY
-          echo "- AAB: \`app-release.aab\`" >> $GITHUB_STEP_SUMMARY
+          missing=""
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD API_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets in the production environment:$missing"
+            exit 1
+          fi
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
-      - name: 📤 Upload Production Artifacts
+      - name: Build signed APK and AAB
+        env:
+          RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          API_KEY: ${{ secrets.API_KEY }}
+          BASE_URL: https://easykitchenbackend.onrender.com/api/
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease
+          mkdir release
+          cp app/build/outputs/apk/release/app-release.apk "release/easy-kitchen-v$VERSION.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "release/easy-kitchen-v$VERSION.aab"
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Check the APK is signed
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" verify --print-certs release/*.apk
+
+      - name: Keep the files for the AppGallery job
         uses: actions/upload-artifact@v4
         with:
-          name: app-production-${{ github.sha }}
-          path: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
-          retention-days: 90  # Keep production builds for 90 days
+          name: release
+          path: release/
+          retention-days: 90
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" release/* \
+            --target "$GITHUB_SHA" \
+            --title "Easy Kitchen v$VERSION" \
+            --generate-notes
 
   # ============================================================================
-  # Stage 7: Notifications (Optional)
+  # Stage 7: MAIN - draft on Huawei AppGallery (submitted for review by hand)
+  # ============================================================================
+  appgallery-draft:
+    name: AppGallery Draft
+    runs-on: ubuntu-latest
+    needs: deploy-production
+    environment: production
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download the signed APK
+        uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+
+      - name: Upload the draft
+        env:
+          AGC_CLIENT_ID: ${{ secrets.AGC_CLIENT_ID }}
+          AGC_CLIENT_SECRET: ${{ secrets.AGC_CLIENT_SECRET }}
+        run: |
+          if [ -z "$AGC_CLIENT_ID" ] || [ -z "$AGC_CLIENT_SECRET" ]; then
+            echo "::error::Add AGC_CLIENT_ID and AGC_CLIENT_SECRET to the production environment, then re-run this job."
+            exit 1
+          fi
+          python3 scripts/appgallery_draft.py com.kvrae.easykitchen release/*.apk
+
+  # ============================================================================
+  # Stage 8: Notifications (Optional)
   # ============================================================================
   notify:
     name: 📢 Send Notifications
     runs-on: ubuntu-latest
-    needs: [ deploy-develop, deploy-test, deploy-production ]
+    needs: [ deploy-develop, deploy-test, deploy-production, appgallery-draft ]
     if: always() && (needs.deploy-develop.result != 'skipped' || needs.deploy-test.result != 'skipped' || needs.deploy-production.result != 'skipped')
 
     steps:
