@@ -185,6 +185,7 @@ fun RecipeCard(
     ) {
         AsyncImage(
             model = image,
+            error = mealPlaceholder(title),
             contentDescription = title,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -251,6 +252,7 @@ fun RecipeTile(
         ) {
             AsyncImage(
                 model = image,
+                error = mealPlaceholder(title),
                 contentDescription = title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

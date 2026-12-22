@@ -72,7 +72,8 @@ import com.kvrae.easykitchen.domain.model.ScanConfidence
 import com.kvrae.easykitchen.domain.model.ScanSource
 import com.kvrae.easykitchen.presentation.ingrendient.IngredientState
 import com.kvrae.easykitchen.presentation.ingrendient.IngredientViewModel
-import com.kvrae.easykitchen.utils.INGREDIENT_IMAGE_URL
+import com.kvrae.easykitchen.domain.util.ingredientImageUrl
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ingredientPlaceholder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -323,7 +324,8 @@ private fun ReviewList(candidates: List<ScanCandidate>, onToggle: (String) -> Un
                     onCheckedChange = { onToggle(item.name) }
                 )
                 AsyncImage(
-                    model = "$INGREDIENT_IMAGE_URL${item.name}.png",
+                    model = ingredientImageUrl(item.name),
+                    error = ingredientPlaceholder(item.name),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier

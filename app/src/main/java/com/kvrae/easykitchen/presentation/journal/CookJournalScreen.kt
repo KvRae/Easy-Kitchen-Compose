@@ -61,6 +61,7 @@ import coil.compose.AsyncImage
 import com.kvrae.easykitchen.data.local.entity.CookLog
 import com.kvrae.easykitchen.domain.model.CookingStats
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -243,6 +244,7 @@ private fun LogRow(log: CookLog, onClick: () -> Unit, onDelete: () -> Unit) {
     ) {
         AsyncImage(
             model = log.image,
+            error = mealPlaceholder(log.mealName),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier

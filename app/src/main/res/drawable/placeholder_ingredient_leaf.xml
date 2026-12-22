@@ -1,0 +1,59 @@
+<!-- Shown when a picture is missing. Drawn for Easy Kitchen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M22,107a38,5 0 1,0 76,0a38,5 0 1,0 -76,0Z"
+        android:fillColor="#4A2C20"
+        android:fillAlpha="0.12" />
+    <path
+        android:pathData="M58,104C26,106 8,84 8,52C38,52 58,72 58,104Z"
+        android:fillColor="#55884A" />
+    <path
+        android:pathData="M62,104C94,106 112,84 112,52C82,52 62,72 62,104Z"
+        android:fillColor="#55884A" />
+    <path
+        android:pathData="M20,64Q44,74 57,100"
+        android:strokeColor="#7DAE68"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M100,64Q76,74 63,100"
+        android:strokeColor="#7DAE68"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M60,106C28,84 30,40 60,12C90,40 92,84 60,106Z"
+        android:fillColor="#7DAE68" />
+    <path
+        android:pathData="M60,24V54M60,84V104M60,40L50,33M60,40L70,33"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeAlpha="0.55" />
+    <path
+        android:pathData="M48.4,67a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z"
+        android:fillColor="#4A2C20" />
+    <path
+        android:pathData="M66.4,67a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z"
+        android:fillColor="#4A2C20" />
+    <path
+        android:pathData="M55.5,70q4.5,5 9,0"
+        android:strokeColor="#4A2C20"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M41.1,72a3.4,2.2 0 1,0 6.8,0a3.4,2.2 0 1,0 -6.8,0Z"
+        android:fillColor="#F7A08C"
+        android:fillAlpha="0.8" />
+    <path
+        android:pathData="M72.1,72a3.4,2.2 0 1,0 6.8,0a3.4,2.2 0 1,0 -6.8,0Z"
+        android:fillColor="#F7A08C"
+        android:fillAlpha="0.8" />
+</vector>

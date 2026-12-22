@@ -87,6 +87,7 @@ import com.kvrae.easykitchen.utils.MAIN_PANTRY_ROUTE
 import com.kvrae.easykitchen.utils.MAIN_PLAN_ROUTE
 import com.kvrae.easykitchen.utils.Screen
 import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import org.koin.androidx.compose.koinViewModel
 import java.util.Calendar
 
@@ -535,6 +536,7 @@ private fun TodayCard(
     ) {
         AsyncImage(
             model = next.image,
+            error = mealPlaceholder(next.name),
             contentDescription = next.name,
             contentScale = ContentScale.Crop,
             modifier = Modifier
