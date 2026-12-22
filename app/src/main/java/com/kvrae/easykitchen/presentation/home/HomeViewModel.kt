@@ -11,13 +11,16 @@ import com.kvrae.easykitchen.domain.usecases.FilterMealsByAreaUseCase
 import com.kvrae.easykitchen.domain.usecases.GetCategoryUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetUserLocationUseCase
-import kotlinx.coroutines.async
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
@@ -96,87 +99,77 @@ class HomeViewModel(
     private val _lastViewedMealId = MutableStateFlow<String?>(null)
     val lastViewedMealId: StateFlow<String?> = _lastViewedMealId
 
-    private var isDataLoaded = false
+    private var loadJob: Job? = null
 
     init {
         getData()
     }
 
-    fun getData(forceRefresh: Boolean = false) {
-        _homeState.value = HomeState.Loading
-        viewModelScope.launch {
-            try {
-                val categoryResult = async { categoryUseCase() }.await()
-                val mealResult = async { mealsUseCase() }.await()
-                val locationResult = async { getUserLocationUseCase() }.await()
-
-                // Store user location
-                locationResult.getOrNull()?.let {
-                    _userLocation.value = it
+    /** Loads Home. Content already on screen stays there while the server is asked for newer data. */
+    fun getData() {
+        loadLocation()
+        // One request is enough, especially while the server wakes up
+        if (loadJob?.isActive == true) return
+        if (_homeState.value !is HomeState.Success) _homeState.value = HomeState.Loading
+        loadJob = viewModelScope.launch {
+            val categories = categoryUseCase.observe()
+                .map<Result<List<CategoryResponse>>, Result<List<CategoryResponse>>?> { it }
+                // Recipes are enough to show Home, so don't wait for the categories
+                .onStart { emit(null) }
+            combine(mealsUseCase.observe(), categories, ::Pair)
+                .catch { e ->
+                    android.util.Log.e("HomeViewModel", "Error loading data", e)
+                    showError(UiText.Res(R.string.shell_error_unexpected))
                 }
-
-                _homeState.value = when {
-                    categoryResult.isSuccess && mealResult.isSuccess -> {
-                        val categories = categoryResult.getOrNull() ?: emptyList()
-                        val meals = mealResult.getOrNull() ?: emptyList()
-
-                        // Check if data is actually empty
-                        if (categories.isEmpty() && meals.isEmpty()) {
-                            HomeState.Error(UiText.Res(R.string.shell_error_no_recipes))
-                        } else {
-                            isDataLoaded = true
-                            HomeState.Success(meals, categories)
-                        }
-                    }
-
-                    categoryResult.isFailure && mealResult.isFailure -> {
-                        // Both failed - likely network or server issue
-                        val error = categoryResult.exceptionOrNull() ?: mealResult.exceptionOrNull()
-                        val message = when {
-                            error?.message?.contains("timeout", ignoreCase = true) == true ->
-                                UiText.Res(R.string.shell_error_timeout)
-
-                            error?.message?.contains(
-                                "Unable to resolve host",
-                                ignoreCase = true
-                            ) == true ->
-                                UiText.Res(R.string.shell_error_no_internet)
-
-                            error?.message?.contains("500", ignoreCase = true) == true ->
-                                UiText.Res(R.string.shell_error_server)
-
-                            else ->
-                                UiText.Res(R.string.shell_error_load_recipes_connection)
-                        }
-                        if (isDataLoaded) _homeState.value else HomeState.Error(message)
-                    }
-
-                    categoryResult.isFailure || mealResult.isFailure -> {
-                        // One failed - try to show partial data
-                        val categories = categoryResult.getOrNull() ?: emptyList()
-                        val meals = mealResult.getOrNull() ?: emptyList()
-
-                        if (categories.isNotEmpty() || meals.isNotEmpty()) {
-                            isDataLoaded = true
-                            HomeState.Success(meals, categories)
-                        } else {
-                            if (isDataLoaded) _homeState.value else HomeState.Error(UiText.Res(R.string.shell_error_load_recipes))
-                        }
-                    }
-
-                    else -> {
-                        if (isDataLoaded) _homeState.value else HomeState.Error(UiText.Res(R.string.shell_error_load_content))
-                    }
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("HomeViewModel", "Error loading data", e)
-                _homeState.value = if (isDataLoaded) {
-                    _homeState.value
-                } else {
-                    HomeState.Error(UiText.Res(R.string.shell_error_unexpected))
-                }
-            }
+                .collect { (mealResult, categoryResult) -> show(mealResult, categoryResult) }
         }
+    }
+
+    /** Location only adds a section to Home, so nothing waits for it. */
+    private fun loadLocation() {
+        viewModelScope.launch {
+            getUserLocationUseCase().onSuccess { _userLocation.value = it }
+        }
+    }
+
+    /** [categoryResult] is null until the categories have been loaded. */
+    private fun show(
+        mealResult: Result<List<MealResponse>>,
+        categoryResult: Result<List<CategoryResponse>>?,
+    ) {
+        val meals = mealResult.getOrNull().orEmpty()
+        val categories = categoryResult?.getOrNull().orEmpty()
+        when {
+            meals.isNotEmpty() || categories.isNotEmpty() ->
+                _homeState.value = HomeState.Success(meals, categories)
+
+            categoryResult == null -> Unit
+
+            mealResult.isSuccess && categoryResult.isSuccess ->
+                showError(UiText.Res(R.string.shell_error_no_recipes))
+
+            mealResult.isFailure && categoryResult.isFailure ->
+                showError(connectionError(categoryResult.exceptionOrNull()))
+
+            else -> showError(UiText.Res(R.string.shell_error_load_recipes))
+        }
+    }
+
+    /** Never replaces content with an error. */
+    private fun showError(message: UiText) {
+        if (_homeState.value !is HomeState.Success) _homeState.value = HomeState.Error(message)
+    }
+
+    private fun connectionError(error: Throwable?): UiText {
+        val message = error?.message.orEmpty()
+        return UiText.Res(
+            when {
+                message.contains("timeout", ignoreCase = true) -> R.string.shell_error_timeout
+                message.contains("Unable to resolve host", ignoreCase = true) -> R.string.shell_error_no_internet
+                message.contains("500") -> R.string.shell_error_server
+                else -> R.string.shell_error_load_recipes_connection
+            }
+        )
     }
 
     fun getMealsByLocation(meals: List<MealResponse>): List<MealResponse> {

@@ -4,12 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -20,6 +22,7 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.miscellaneous.components.MealCoveredImageShimmer
+import com.kvrae.easykitchen.presentation.miscellaneous.components.SlowServerHint
 
 
 @Composable
@@ -38,7 +41,12 @@ fun CircularLoadingScreen(
             rawRes = lottieRawRes,
             modifier = Modifier.size(size)
         )
-
+        SlowServerHint(
+            waiting = true,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 32.dp, vertical = 48.dp)
+        )
     }
 }
 
@@ -62,6 +70,14 @@ fun LoadingTransparentScreen(
                 rawRes = lottieRawRes,
                 modifier = Modifier.size(size)
             )
+            // Drawn on the dialog's dimmed background
+            SlowServerHint(
+                waiting = true,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 32.dp, vertical = 96.dp)
+            )
         }
 
     }
@@ -75,6 +91,10 @@ fun MealsImageCoveredListLoad(modifier: Modifier = Modifier) {
         ,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        SlowServerHint(
+            waiting = true,
+            modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp)
+        )
         repeat(4) {
             MealCoveredImageShimmer()
         }

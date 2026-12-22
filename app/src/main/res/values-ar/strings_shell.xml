@@ -17,7 +17,6 @@
     <string name="shell_greeting_afternoon">مساء الخير</string>
     <string name="shell_greeting_evening">مساء الخير</string>
     <string name="shell_greeting_late">جوع آخر الليل</string>
-    <string name="shell_greeting_with_name">%1$s، %2$s</string>
     <string name="shell_menu">القائمة</string>
     <string name="shell_saved_recipes">الوصفات المحفوظة</string>
     <string name="shell_new_chat">محادثة جديدة</string>
@@ -143,4 +142,5 @@
     <string name="shell_drawer_version">الإصدار %1$s</string>
     <string name="shell_language_content_note">الوصفات وخطواتها ومعظم أسماء المكوّنات تأتي من مكتبة وصفات باللغة الإنجليزية، لذلك تبقى بالإنجليزية. أما القوائم والأزرار والطاهي الذكي فتستخدم لغتك.</string>
     <string name="shell_language_content_note_short">تبقى الوصفات باللغة الإنجليزية.</string>
+    <string name="shell_server_waking_up">جارٍ تشغيل الخادم. قد يستغرق ذلك دقيقة…</string>
 </resources>

@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import com.kvrae.easykitchen.R
 import androidx.compose.ui.unit.sp
 import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
+import com.kvrae.easykitchen.presentation.miscellaneous.components.SlowServerHint
 import com.kvrae.easykitchen.presentation.miscellaneous.components.PasswordInput
 
 @Composable
@@ -206,6 +207,8 @@ fun PasswordFPScreen(
             },
             enabled = isButtonEnabled && !isLoading
         )
+
+        SlowServerHint(waiting = isLoading, modifier = Modifier.padding(top = 16.dp))
 
         Text(
             text = stringResource(R.string.account_fp_password_hint),

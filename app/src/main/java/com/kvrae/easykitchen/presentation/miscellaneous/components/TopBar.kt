@@ -57,14 +57,12 @@ fun TopBar(
     }
 
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
+    val displayName = if (name == MAIN_HOME_ROUTE) HomeGreeting.displayName(username) else ""
     ScreenHeader(
         modifier = modifier,
-        title = if (name == MAIN_HOME_ROUTE && username.isNotBlank()) {
-            stringResource(R.string.shell_greeting_with_name, stringResource(HomeGreeting.forHour(hour)), username)
-        } else {
-            title ?: name
-        },
-        subtitle = description,
+        title = displayName.ifEmpty { title ?: name },
+        subtitle = description.takeIf { displayName.isEmpty() },
+        overline = if (displayName.isEmpty()) null else stringResource(HomeGreeting.forHour(hour)),
     ) {
         when (name) {
             MAIN_HOME_ROUTE -> HeaderAction(Icons.Rounded.Menu, contentDescription = stringResource(R.string.shell_menu), onClick = onMenuClick)
