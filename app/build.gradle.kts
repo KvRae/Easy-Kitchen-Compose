@@ -16,15 +16,18 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { properties.load(it) }
 }
 
+/** A setting from local.properties, or from the environment on CI. */
+fun setting(name: String): String? = properties.getProperty(name) ?: System.getenv(name)
+
 android {
     namespace = "com.kvrae.easykitchen"
     compileSdk = 36
 
     defaultConfig {
-        buildConfigField("String", "API_KEY", "\"${properties.getProperty("API_KEY")}\"")
-        buildConfigField("String", "BASE_URL", "\"${properties.getProperty("BASE_URL")}\"")
-        buildConfigField("String", "BASE_URL_TEST", "\"${properties.getProperty("BASE_URL_TEST")}\"")
-        buildConfigField("String", "CHAT_BASE_URL", "\"${properties.getProperty("CHAT_BASE_URL")}\"")
+        buildConfigField("String", "API_KEY", "\"${setting("API_KEY")}\"")
+        buildConfigField("String", "BASE_URL", "\"${setting("BASE_URL")}\"")
+        buildConfigField("String", "BASE_URL_TEST", "\"${setting("BASE_URL_TEST")}\"")
+        buildConfigField("String", "CHAT_BASE_URL", "\"${setting("CHAT_BASE_URL")}\"")
 
         applicationId = "com.kvrae.easykitchen"
         minSdk = 26
@@ -38,8 +41,20 @@ android {
         }
     }
 
+    // Set by the release workflow; without it, release builds stay unsigned as before.
+    val releaseKeystore = System.getenv("RELEASE_KEYSTORE_FILE")
+    if (releaseKeystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseKeystore)
+            storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
