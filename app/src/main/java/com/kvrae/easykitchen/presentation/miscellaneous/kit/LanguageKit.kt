@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.kit
 
+import android.content.res.Configuration
+import android.view.View
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -28,12 +30,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -44,12 +47,14 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.app.LocaleManagerCompat
 import com.kvrae.easykitchen.R
@@ -59,6 +64,7 @@ import com.kvrae.easykitchen.utils.AppLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
@@ -78,30 +84,37 @@ internal enum class LanguageGreeting(val language: String, val hello: String, va
     }
 }
 
-/**
- * Survives the screen restart a language change causes (it lives in the process, not the
- * activity), so the new screen starts behind the same greeting.
- */
-private object LanguageTransition {
-    @Volatile
-    var arriving: LanguageGreeting? = null
+/** The language on screen. Static, so that a change redraws everything, also what only shows a date. */
+private val LocalAppLanguage = staticCompositionLocalOf { "en" }
+
+/** Shows [content] in the language of [configuration], and follows it when it changes. */
+@Composable
+fun ProvideLanguage(configuration: Configuration, content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalAppLanguage provides configuration.locales[0].language,
+        LocalConfiguration provides configuration,
+        LocalLayoutDirection provides
+            if (configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        content = content
+    )
 }
 
 /**
- * Changes the app language behind a greeting: it fades in, the recipes' translations are loaded
- * behind it, AppCompat restarts the screen, and the greeting fades away once the new screen is
- * drawn. So nobody sees a blank screen, recipes in the old language, or the layout turning around.
+ * Changes the app language behind a greeting: it fades in, the recipes' translations are loaded and
+ * the screens redrawn behind it, and it fades away once they are drawn. So nobody sees recipes in the
+ * old language, or the layout turning around.
  */
 class LanguageSwitcher internal constructor(
     private val scope: CoroutineScope,
     private val phoneLanguages: () -> List<String>,
+    private val shownLanguage: () -> String,
     private val loadRecipeTexts: suspend (String) -> Unit,
 ) {
-    internal var greeting by mutableStateOf(LanguageTransition.arriving)
+    internal var greeting by mutableStateOf<LanguageGreeting?>(null)
         private set
-    internal val veil = Animatable(if (greeting != null) 1f else 0f)
+    internal val veil = Animatable(0f)
 
-    /** The dots only move while they can: they are gone before the restart, which would freeze them. */
+    /** The dots are gone before the screens are redrawn, which would make them stutter. */
     internal var isLoading by mutableStateOf(false)
         private set
 
@@ -115,30 +128,16 @@ class LanguageSwitcher internal constructor(
             whileGreeting { loadRecipeTexts(next.language) }
             isLoading = false
             delay(DOTS_FADE_MS.toLong())
-            LanguageTransition.arriving = next
             language.apply()
-            // Normally the screen restarts and this scope is gone. If it doesn't (the language
-            // resolved to the one already shown), show the app again.
-            delay(RESTART_GRACE_MS)
-            LanguageTransition.arriving = null
-            leave()
+            // Android answers with a new configuration. It may be the language already on screen.
+            withTimeoutOrNull(MAX_CHANGE_MS) { snapshotFlow { shownLanguage() }.first { it == next.language } }
+            withTimeoutOrNull(MAX_SETTLE_MS) { awaitSmoothFrames() }
+            veil.animateTo(0f, tween(FADE_OUT_MS))
+            greeting = null
         }
     }
 
-    /** On the new screen: waits until it is drawn, then takes the greeting away. */
-    internal suspend fun arrive() {
-        if (LanguageTransition.arriving == null) return
-        LanguageTransition.arriving = null
-        withTimeoutOrNull(MAX_SETTLE_MS) { awaitSmoothFrames() }
-        leave()
-    }
-
-    private suspend fun leave() {
-        veil.animateTo(0f, tween(FADE_OUT_MS))
-        greeting = null
-    }
-
-    /** The first frames of a screen are slow; a fade that starts during them would stutter. */
+    /** The first frames in the new language are slow; a fade that starts during them would stutter. */
     private suspend fun awaitSmoothFrames() {
         var last = withFrameMillis { it }
         var smooth = 0
@@ -155,14 +154,14 @@ class LanguageSwitcher internal constructor(
         const val DOTS_FADE_MS = 150
         const val MIN_GREETING_MS = 600L
         const val MAX_LOADING_MS = 2_500L
-        private const val RESTART_GRACE_MS = 1_200L
+        private const val MAX_CHANGE_MS = 1_200L
         private const val MAX_SETTLE_MS = 1_500L
         private const val SMOOTH_FRAMES = 4
         private const val SMOOTH_FRAME_MS = 34L
 
         /**
          * Runs [load] while the greeting is up: long enough to read it, but never held up by a slow
-         * server. Texts that aren't there in time are loaded by the new screen.
+         * server. Texts that aren't there in time are loaded afterwards.
          */
         suspend fun whileGreeting(load: suspend () -> Unit) = coroutineScope {
             launch { delay(MIN_GREETING_MS) }
@@ -182,6 +181,7 @@ fun LanguageTransitionHost(content: @Composable () -> Unit) {
     val context = LocalContext.current.applicationContext
     val recipeTexts = koinInject<RecipeTextsRepository>()
     val scope = rememberCoroutineScope()
+    val shownLanguage = rememberUpdatedState(LocalAppLanguage.current)
     val switcher = remember {
         LanguageSwitcher(
             scope = scope,
@@ -189,10 +189,10 @@ fun LanguageTransitionHost(content: @Composable () -> Unit) {
                 val locales = LocaleManagerCompat.getSystemLocales(context)
                 List(locales.size()) { locales[it]?.language.orEmpty() }
             },
+            shownLanguage = { shownLanguage.value },
             loadRecipeTexts = recipeTexts::use,
         )
     }
-    LaunchedEffect(Unit) { switcher.arrive() }
 
     CompositionLocalProvider(LocalLanguageSwitcher provides switcher) {
         Box(Modifier.fillMaxSize()) {

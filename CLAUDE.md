@@ -48,7 +48,9 @@ In a short window (phone in landscape) the tabs move to `SideNavRail` and bars a
 
 Recipe data stays in English in the DTOs, Room, the planner and the pantry, because diet checks, pantry matching, timers and pictures read the English text. `RecipeTexts` (`domain/model`) translates when showing: use `LocalRecipeTexts.current` in screens, and `UiText.Ingredient/Area/Category` in ViewModels. Never store or compare a translated text. `RecipeTextsRepository` downloads `/api/translations/{fr|ar}` for the app's language and keeps it in `filesDir/translations`. Missing texts show in English. Translate a measure before scaling it.
 
-Numbers are always 0-9, also in Arabic: `MainActivity.attachBaseContext` sets the `nu=latn` locale, so format with the default locale or string resources and don't write ٠-٩ in `values-ar`.
+Numbers are always 0-9, also in Arabic: `MainActivity.useLocales` sets the `nu=latn` locale, so format with the default locale or string resources and don't write ٠-٩ in `values-ar`.
+
+Changing the language doesn't restart the activity (`configChanges` in the manifest): `ProvideLanguage` redraws every screen, behind the greeting of `LanguageTransitionHost`. So never keep a formatted text or a formatter in a `remember` without the locale as its key, and keep texts out of ViewModels (use `UiText`).
 
 ### AI chat
 
