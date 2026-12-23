@@ -267,7 +267,7 @@ private fun WeekSelector(
     onToday: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val formatter = remember { DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()) }
+    val formatter = Locale.getDefault().let { remember(it) { DateTimeFormatter.ofPattern("MMM d", it) } }
     Row(
         modifier = modifier
             .fillMaxWidth()

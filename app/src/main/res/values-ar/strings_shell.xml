@@ -140,8 +140,6 @@
     <string name="shell_drawer_scan_fridge">امسح الثلاجة</string>
     <string name="shell_drawer_scan_receipt">امسح إيصالًا</string>
     <string name="shell_drawer_version">الإصدار %1$s</string>
-    <string name="shell_language_content_note">الوصفات مترجمة من مكتبة باللغة الإنجليزية. وما لم يُترجم بعد يظهر بالإنجليزية.</string>
-    <string name="shell_language_content_note_short">الوصفات تتبع لغتك.</string>
     <string name="shell_server_waking_up">جارٍ تشغيل الخادم. قد يستغرق ذلك دقيقة…</string>
     <string name="shell_drawer_scan_meal">سعرات وجبة</string>
     <string name="shell_loading">جارٍ التحميل…</string>

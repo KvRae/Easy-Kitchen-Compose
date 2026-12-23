@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LanguageTransitionHost
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ProvideLanguage
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +16,7 @@ import androidx.compose.material3.Surface
 import android.graphics.Color
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Bundle
 import android.os.LocaleList
 import androidx.activity.SystemBarStyle
@@ -25,6 +27,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.kvrae.easykitchen.ui.theme.EasyKitchenTheme
 import com.kvrae.easykitchen.utils.App
 import com.kvrae.easykitchen.utils.ThemeMode
@@ -36,13 +40,35 @@ import kotlinx.coroutines.runBlocking
 
 // AppCompatActivity so the in-app language (AppCompatDelegate) applies on every Android version.
 class MainActivity : AppCompatActivity() {
+    /** The app's texts in the current language. Null only while the activity is being attached. */
+    private var localized: Resources? = null
+
+    /** Changes with the language, which the activity handles without restarting (see the manifest). */
+    private var configuration by mutableStateOf(Configuration())
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         // By now AppCompat has applied the language chosen in the app
-        val locales = baseContext.resources.configuration.locales
+        useLocales(baseContext.resources.configuration.locales)
+    }
+
+    override fun getResources(): Resources = localized ?: super.getResources()
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        useLocales(newConfig.locales)
+        window.decorView.layoutDirection = configuration.layoutDirection
+    }
+
+    private fun useLocales(locales: LocaleList) {
         val latin = Array(locales.size()) { locales[it].withLatinDigits() }
-        applyOverrideConfiguration(Configuration().apply { setLocales(LocaleList(*latin)) })
+        // Before the state below, because what it redraws formats dates in the default locale
         latin.firstOrNull()?.let(Locale::setDefault)
+        val resources = baseContext
+            .createConfigurationContext(Configuration().apply { setLocales(LocaleList(*latin)) })
+            .resources
+        localized = resources
+        configuration = Configuration(resources.configuration)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,7 +99,7 @@ class MainActivity : AppCompatActivity() {
                     // On a phone held sideways the camera cutout and the button bar are at the sides.
                     // Clipped, or the closed side menu would peek out there.
                     Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).clipToBounds()) {
-                        LanguageTransitionHost { App() }
+                        ProvideLanguage(configuration) { LanguageTransitionHost { App() } }
                     }
                 }
             }

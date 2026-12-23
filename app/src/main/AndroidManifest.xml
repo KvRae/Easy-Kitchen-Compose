@@ -45,8 +45,10 @@
                 android:value="true" />
         </service>
 
+        <!-- MainActivity changes the language itself: a restart shows an empty window for a moment. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="true"
             android:theme="@style/Theme.EasyKitchen">
             <intent-filter>

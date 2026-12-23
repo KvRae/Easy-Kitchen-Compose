@@ -1,7 +1,5 @@
 package com.kvrae.easykitchen.presentation.settings
 
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShowingNonEnglish
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.EnglishContentNote
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalLanguageSwitcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -139,9 +137,6 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                         Text(option.displayName(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         RadioButton(selected = option == language, onClick = null)
                     }
-                }
-                if (isShowingNonEnglish()) {
-                    EnglishContentNote(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp))
                 }
             }
 
