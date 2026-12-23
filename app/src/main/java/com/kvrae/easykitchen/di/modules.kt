@@ -1,5 +1,15 @@
 package com.kvrae.easykitchen.di
 
+import com.kvrae.easykitchen.presentation.nutrition.NutritionViewModel
+import com.kvrae.easykitchen.data.repository.NutritionRepositoryImpl
+import com.kvrae.easykitchen.data.repository.NutritionRepository
+import com.kvrae.easykitchen.domain.usecases.SummarizeNutritionUseCase
+import com.kvrae.easykitchen.domain.usecases.CalculateDailyNeedsUseCase
+import com.kvrae.easykitchen.domain.usecases.SaveBodyProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveBodyProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.DeleteFoodUseCase
+import com.kvrae.easykitchen.domain.usecases.LogFoodUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveFoodLogUseCase
 import org.koin.android.ext.koin.androidContext
 import java.io.File
 import com.kvrae.easykitchen.data.repository.RecipeTextsRepositoryImpl
@@ -232,6 +242,8 @@ val dataModule = module {
         com.kvrae.easykitchen.data.repository.CookLogRepositoryImpl(get())
     }
 
+    single<NutritionRepository> { NutritionRepositoryImpl(get(), get()) }
+
     single<AuthRepository> { AuthRepositoryImpl() }
 
     single<DeviceIdProvider> { DeviceIdProvider { get<UserPreferencesManager>().aiDeviceId() } }
@@ -316,6 +328,13 @@ val domainModule = module {
     factory { ToggleShoppingItemUseCase(get()) }
     factory { ClearShoppingChecksUseCase(get()) }
     factory { BuildShoppingListUseCase() }
+    factory { ObserveFoodLogUseCase(get()) }
+    factory { LogFoodUseCase(get()) }
+    factory { DeleteFoodUseCase(get()) }
+    factory { ObserveBodyProfileUseCase(get()) }
+    factory { SaveBodyProfileUseCase(get()) }
+    factory { CalculateDailyNeedsUseCase() }
+    factory { SummarizeNutritionUseCase() }
 }
 
 val presentationModule = module {
@@ -360,14 +379,16 @@ val presentationModule = module {
         )
     }
     viewModel { SavedMealsViewModel(get(), get(), get(), get()) }
-    viewModel { com.kvrae.easykitchen.presentation.scan.FoodScanViewModel(get(), get(), get(), get(), get()) }
+    viewModel { com.kvrae.easykitchen.presentation.scan.FoodScanViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel {
         MealPlannerViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(),
             get(), get(), get(), get(), get(), get()
         )
     }
     viewModel { DietProfileViewModel(get(), get()) }
+    viewModel { NutritionViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { com.kvrae.easykitchen.presentation.cook.CookModeViewModel() }
     viewModel {
         com.kvrae.easykitchen.presentation.cook.CookChefViewModel(
@@ -381,7 +402,7 @@ val presentationModule = module {
         )
     }
     viewModel {
-        com.kvrae.easykitchen.presentation.journal.CookJournalViewModel(get(), get(), get(), get(), get(), get())
+        com.kvrae.easykitchen.presentation.journal.CookJournalViewModel(get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { RecipeInfoViewModel(get(), get(), get(), get(), get()) }
     viewModel {
@@ -403,4 +424,5 @@ val databaseModule = module {
     single { get<EasyKitchenDb>().pantryDao }
     single { get<EasyKitchenDb>().recipeInfoDao }
     single { get<EasyKitchenDb>().cookLogDao }
+    single { get<EasyKitchenDb>().foodLogDao }
 }

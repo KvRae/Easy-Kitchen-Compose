@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.domain.usecases.LogFoodUseCase
+import com.kvrae.easykitchen.presentation.nutrition.FakeNutritionRepository
 import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.domain.model.AiQuota
 import com.kvrae.easykitchen.domain.model.AiProblem
@@ -43,12 +45,16 @@ class FoodScanViewModelTest {
         every { observePantry() } returns flowOf(listOf(PantryItem(key = "milk", name = "Milk")))
     }
 
+    private val foodLog = FakeNutritionRepository()
+
     private fun vm() = FoodScanViewModel(
         ScanFoodUseCase(scanRepo),
         PrepareScanCandidatesUseCase(),
         ObservePantryUseCase(pantryRepo),
         MoveBoughtToPantryUseCase(pantryRepo),
         ScanMealUseCase(scanRepo),
+        LogFoodUseCase(foodLog),
+        object : com.kvrae.easykitchen.domain.util.DateProvider { override fun todayKey() = "2026-12-23" },
     )
 
     @Before
@@ -146,5 +152,23 @@ class FoodScanViewModelTest {
         vm.retry()
         val error = vm.state.value as ScanState.Error
         assertEquals(AiProblem.EMAIL_UNCONFIRMED to true, error.problem to error.canRetry)
+    }
+
+    @Test
+    fun `a meal goes in today's food log once, at the time chosen`() {
+        val rice = MealFood("Riz", 200.0, Nutrition(260.0, 5.0, 56.0, 1.0, 1.0, 0.0), ScanConfidence.HIGH)
+        coEvery { scanRepo.scanMeal(any(), any()) } returns Result.success(ScannedMeal("", listOf(rice)))
+        val vm = vm()
+        vm.analyze(byteArrayOf(3), ScanSource.MEAL, emptyList())
+        vm.setPortion(2.0)
+        vm.setTime(com.kvrae.easykitchen.domain.model.EatingTime.BREAKFAST)
+        vm.addMealToDay("Scanned meal")
+        vm.addMealToDay("Scanned meal")
+
+        val eaten = foodLog.food.value.single()
+        assertEquals(listOf("Scanned meal", "2026-12-23", "BREAKFAST"), listOf(eaten.name, eaten.date, eaten.time))
+        assertEquals(520.0, eaten.calories, 0.0)
+        assertEquals(112.0, eaten.carbs!!, 0.0)
+        assertEquals(ScanState.Logged, vm.state.value)
     }
 }

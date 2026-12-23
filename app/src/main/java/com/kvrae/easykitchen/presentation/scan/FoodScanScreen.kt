@@ -130,6 +130,11 @@ fun FoodScanScreen(
     }
 
     LaunchedEffect(state) {
+        if (state is ScanState.Logged) {
+            snackbar.show(context.getString(R.string.nutrition_added_to_day))
+            cameraFile.delete()
+            navController.popBackStack()
+        }
         val added = state as? ScanState.Added ?: return@LaunchedEffect
         snackbar.show(context.resources.getQuantityString(R.plurals.kitchen_scan_added, added.count, added.count))
         cameraFile.delete()
@@ -145,16 +150,30 @@ fun FoodScanScreen(
             )
         },
         bottomBar = {
-            if (state is ScanState.Meal) {
-                OutlinedButton(
-                    onClick = { photoUri = null; viewModel.reset() },
+            val meal = state as? ScanState.Meal
+            if (meal != null) {
+                val unnamed = stringResource(R.string.nutrition_scanned_meal)
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = if (short) 4.dp else 16.dp)
-                        .height(if (short) 44.dp else 52.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) { Text(stringResource(R.string.kitchen_scan_new_photo)) }
+                        .padding(horizontal = 16.dp, vertical = if (short) 4.dp else 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { photoUri = null; viewModel.reset() },
+                        modifier = Modifier.height(if (short) 44.dp else 52.dp),
+                        shape = RoundedCornerShape(16.dp)
+                    ) { Text(stringResource(R.string.kitchen_scan_rescan)) }
+                    Button(
+                        onClick = { viewModel.addMealToDay(unnamed) },
+                        enabled = meal.total.calories > 0,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(if (short) 44.dp else 52.dp),
+                        shape = RoundedCornerShape(16.dp)
+                    ) { Text(stringResource(R.string.nutrition_add_to_day)) }
+                }
             }
             val review = state as? ScanState.Review
             if (review != null) {
@@ -196,7 +215,7 @@ fun FoodScanScreen(
         }
         val content: @Composable () -> Unit = {
             when (val s = state) {
-                ScanState.Idle, is ScanState.Added -> ScanIntro(
+                ScanState.Idle, ScanState.Logged, is ScanState.Added -> ScanIntro(
                     source = source,
                     onCamera = { takePicture.launch(cameraUri) },
                     onGallery = {
@@ -220,6 +239,7 @@ fun FoodScanScreen(
                 is ScanState.Meal -> MealNutritionContent(
                     state = s,
                     onPortion = viewModel::setPortion,
+                    onTime = viewModel::setTime,
                     onToggleFood = viewModel::toggleFood
                 )
                 is ScanState.Review -> ReviewList(candidates = s.candidates, onToggle = viewModel::toggle)

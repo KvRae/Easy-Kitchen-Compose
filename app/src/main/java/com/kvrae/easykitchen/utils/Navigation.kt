@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.utils
 
+import com.kvrae.easykitchen.presentation.nutrition.NutritionNeedsScreen
+import com.kvrae.easykitchen.presentation.nutrition.NutritionScreen
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.AppSnackbarHost
 import com.kvrae.easykitchen.presentation.meal_detail.ShortHeroHeight
 import com.kvrae.easykitchen.presentation.meal_detail.HeroHeight
@@ -75,6 +77,8 @@ const val SETTINGS_ROUTE = "settings"
 const val MEAL_PLANNER_ROUTE = "meal_planner"
 const val DIET_PROFILE_ROUTE = "diet_profile"
 const val COOK_MODE_ROUTE = "cook"
+const val NUTRITION_ROUTE = "nutrition"
+const val NUTRITION_NEEDS_ROUTE = "nutrition_needs"
 const val COOK_JOURNAL_ROUTE = "journal"
 const val ADD_INGREDIENTS_ROUTE = "add_ingredients"
 // Main screen routes
@@ -126,6 +130,10 @@ sealed class Screen(
     data object MealPlannerScreen : Screen(MEAL_PLANNER_ROUTE)
 
     data object DietProfileScreen : Screen(DIET_PROFILE_ROUTE)
+
+    data object NutritionScreen : Screen(NUTRITION_ROUTE)
+
+    data object NutritionNeedsScreen : Screen(NUTRITION_NEEDS_ROUTE)
 
     data object CookModeScreen : Screen(COOK_MODE_ROUTE)
 
@@ -295,6 +303,12 @@ fun Navigation(isNetworkOn: Boolean) {
         }
         composable(Screen.DietProfileScreen.route) {
             com.kvrae.easykitchen.presentation.diet.DietProfileScreen(navController = navController)
+        }
+        composable(Screen.NutritionScreen.route) {
+            NutritionScreen(navController = navController)
+        }
+        composable(Screen.NutritionNeedsScreen.route) {
+            NutritionNeedsScreen(navController = navController)
         }
         composable(Screen.MealPlannerScreen.route) {
             com.kvrae.easykitchen.presentation.planner.MealPlannerScreen(navController = navController)

@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import com.kvrae.easykitchen.domain.model.EatingTime
+import com.kvrae.easykitchen.domain.usecases.LogFoodUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveRecipeInfoUseCase
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.utils.UiText
 import androidx.lifecycle.ViewModel
@@ -32,6 +35,8 @@ class CookJournalViewModel(
     private val observeRecipeHistory: ObserveRecipeCookHistoryUseCase,
     private val computeStats: ComputeCookingStatsUseCase,
     private val dateProvider: DateProvider,
+    private val observeRecipeInfo: ObserveRecipeInfoUseCase,
+    private val logFood: LogFoodUseCase,
 ) : ViewModel() {
 
     val today: LocalDate get() = LocalDate.parse(dateProvider.todayKey())
@@ -48,10 +53,17 @@ class CookJournalViewModel(
 
     fun historyFor(mealId: String): Flow<RecipeCookHistory> = observeRecipeHistory(mealId)
 
-    fun log(meal: MealDetail, cookedOn: LocalDate, rating: Int?, note: String?) {
+    /** Null when the recipe's calories aren't known. */
+    fun caloriesPerServing(meal: MealDetail): Flow<Int?> = observeRecipeInfo(meal).map { it?.caloriesPerServing?.takeIf { kcal -> kcal > 0 } }
+
+    /** [servingsEaten] also go in the food log, if the recipe's calories are known. */
+    fun log(meal: MealDetail, cookedOn: LocalDate, rating: Int?, note: String?, servingsEaten: Double = 0.0, time: EatingTime = EatingTime.DINNER) {
         if (meal.id.isNullOrBlank()) return
         viewModelScope.launch {
             logCookedMeal(meal, cookedOn, rating, note)
+            if (servingsEaten > 0) caloriesPerServing(meal).first()?.let { calories ->
+                logFood.recipe(meal, servingsEaten, calories, cookedOn, time)
+            }
             val stats = computeStatsNow()
             _messages.send(
                 if (stats.currentStreak > 1) UiText.Plural(R.plurals.kitchen_journal_logged_streak, stats.currentStreak)

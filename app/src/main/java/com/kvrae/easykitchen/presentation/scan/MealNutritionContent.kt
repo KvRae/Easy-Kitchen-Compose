@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.presentation.nutrition.EatingTimeChips
+import com.kvrae.easykitchen.domain.model.EatingTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +44,7 @@ private val PORTIONS = listOf(0.5 to "½", 1.0 to "1", 1.5 to "1½", 2.0 to "2")
 fun MealNutritionContent(
     state: ScanState.Meal,
     onPortion: (Double) -> Unit,
+    onTime: (EatingTime) -> Unit,
     onToggleFood: (Int) -> Unit,
 ) {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -62,6 +65,12 @@ fun MealNutritionContent(
                         )
                     }
                 }
+            }
+        }
+        item(key = "time") {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.nutrition_eaten_at), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                EatingTimeChips(state.time, onTime)
             }
         }
         item(key = "foods") {

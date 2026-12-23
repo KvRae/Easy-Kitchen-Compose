@@ -1,5 +1,10 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import java.time.LocalTime
+import java.time.LocalDate
+import com.kvrae.easykitchen.domain.model.EatingTime
+import com.kvrae.easykitchen.domain.util.DateProvider
+import com.kvrae.easykitchen.domain.usecases.LogFoodUseCase
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.utils.aiErrorText
@@ -33,6 +38,7 @@ sealed interface ScanState {
         val meal: ScannedMeal,
         val portion: Double = 1.0,
         val excluded: Set<Int> = emptySet(),
+        val time: EatingTime = EatingTime.atHour(LocalTime.now().hour),
     ) : ScanState {
         val total: Nutrition = meal.foods
             .filterIndexed { index, _ -> index !in excluded }
@@ -41,6 +47,8 @@ sealed interface ScanState {
     /** [canRetry]: resending the same photo could help (network/quota), unlike "no food found". */
     data class Error(val message: UiText, val canRetry: Boolean = true, val problem: AiProblem? = null) : ScanState
     data class Added(val count: Int) : ScanState
+    /** The meal is in the food log. */
+    data object Logged : ScanState
 }
 
 class FoodScanViewModel(
@@ -49,6 +57,8 @@ class FoodScanViewModel(
     private val observePantry: ObservePantryUseCase,
     private val moveBoughtToPantry: MoveBoughtToPantryUseCase,
     private val scanMeal: ScanMealUseCase,
+    private val logFood: LogFoodUseCase,
+    private val dateProvider: DateProvider,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<ScanState>(ScanState.Idle)
@@ -97,6 +107,11 @@ class FoodScanViewModel(
         )
     }
 
+    fun setTime(time: EatingTime) {
+        val scanned = _state.value as? ScanState.Meal ?: return
+        _state.value = scanned.copy(time = time)
+    }
+
     fun setPortion(portion: Double) {
         val meal = _state.value as? ScanState.Meal ?: return
         _state.value = meal.copy(portion = portion)
@@ -131,6 +146,24 @@ class FoodScanViewModel(
             // Adds to the pantry and takes the same items off the shopping list, in one transaction.
             moveBoughtToPantry(toAdd.map { it.name })
             _state.value = ScanState.Added(toAdd.size)
+        }
+    }
+
+    private var isLogging = false
+
+    /** Adds what was eaten of the meal to today. [unnamed] is used when the AI gave no name. */
+    fun addMealToDay(unnamed: String) {
+        val scanned = _state.value as? ScanState.Meal ?: return
+        if (isLogging || scanned.total.calories <= 0) return
+        isLogging = true
+        viewModelScope.launch {
+            logFood.scanned(
+                name = scanned.meal.dish.ifBlank { unnamed },
+                nutrition = scanned.total,
+                date = LocalDate.parse(dateProvider.todayKey()),
+                time = scanned.time,
+            )
+            _state.value = ScanState.Logged
         }
     }
 

@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.presentation.nutrition.NutritionTodayCard
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
@@ -259,6 +260,8 @@ private fun HomeContent(
                 )
             }
         }
+
+        item(key = "nutrition") { NutritionTodayCard(onClick = { actions.open(Screen.NutritionScreen.route) }, modifier = pad) }
 
         if (dashboard.pantryPicks.isNotEmpty()) {
             val usingUp = dashboard.pantryPicks.any { it.usesSoon.isNotEmpty() }
