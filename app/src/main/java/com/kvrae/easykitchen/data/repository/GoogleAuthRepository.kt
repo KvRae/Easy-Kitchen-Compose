@@ -1,92 +1,44 @@
 package com.kvrae.easykitchen.data.repository
 
-import android.content.Context
+import android.app.Activity
 import android.util.Log
-import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
-import androidx.credentials.GetCredentialResponse
-import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import com.kvrae.easykitchen.data.remote.dto.User
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 
-/**
- * Repository for handling Google Sign-In via modern Credential Manager + Google Identity Services.
- * This mobile-first implementation retrieves an ID token using Credential Manager.
- * If you need verified profile (email/displayName), validate the token on a backend.
- */
+/** Lets the user pick a Google account and returns its ID token, which the server verifies. */
 interface AuthRepository {
-    suspend fun getGoogleUserFromCredentials(request: GetCredentialRequest): Result<User>
+    /**
+     * [activity] is the current screen: the account chooser can't open from the application context.
+     * [serverClientId] is the "Web application" OAuth client id, which must match CLIENT_ID on the server.
+     */
+    suspend fun getGoogleIdToken(activity: Activity, serverClientId: String): Result<String>
 }
 
-class AuthRepositoryImpl(private val context: Context) : AuthRepository {
+class AuthRepositoryImpl : AuthRepository {
 
-    override suspend fun getGoogleUserFromCredentials(request: GetCredentialRequest): Result<User> {
+    override suspend fun getGoogleIdToken(activity: Activity, serverClientId: String): Result<String> {
+        // For a button the user taps: always shows the chooser, and lets them add an account
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId).build())
+            .build()
         return try {
-            Log.d("AuthRepositoryImpl", "Starting credential retrieval...")
-            val credentialManager = CredentialManager.create(context)
-            Log.d("AuthRepositoryImpl", "CredentialManager created successfully")
-
-            Log.d(
-                "AuthRepositoryImpl",
-                "Calling getCredential with context: ${context.javaClass.simpleName}"
-            )
-            val response: GetCredentialResponse =
-                credentialManager.getCredential(context = context, request = request)
-            Log.d(
-                "AuthRepositoryImpl",
-                "Credential response received, type: ${response.credential.type}"
-            )
-
-            Log.d("AuthRepositoryImpl", "Creating GoogleIdTokenCredential from response data")
-            val credential = GoogleIdTokenCredential.createFrom(response.credential.data)
-            Log.d("AuthRepositoryImpl", "GoogleIdTokenCredential created from response")
-
-            val idToken = credential.idToken
-            val displayName = credential.displayName
-            val email = credential.id // This is the email address
-
-            Log.d(
-                "AuthRepositoryImpl",
-                "User email: $email, displayName: $displayName, idToken length: ${idToken.length}"
-            )
-
-            val user = User(
-                email = email, // Use the actual email instead of ID token
-                username = displayName
-                    ?: email.substringBefore("@") // Use display name or email prefix
-            )
-            Log.d("AuthRepositoryImpl", "User object created successfully: $user")
-            Result.success(user)
-        } catch (e: GetCredentialCancellationException) {
-            // User canceled OR provider requires re-auth (e.g., error 16). Clear any cached session.
-            Log.w(
-                "AuthRepositoryImpl",
-                "GetCredentialCancellationException caught: ${e.type}, message: ${e.message}",
-                e
-            )
-            runCatching {
-                CredentialManager.create(context)
-                    .clearCredentialState(ClearCredentialStateRequest())
-                Log.d("AuthRepositoryImpl", "Credential state cleared successfully")
-            }.onFailure {
-                Log.e("AuthRepositoryImpl", "Failed to clear credential state", it)
+            val credential = CredentialManager.create(activity).getCredential(activity, request).credential
+            if (credential !is CustomCredential ||
+                credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+            ) {
+                return Result.failure(IllegalStateException("Unexpected credential type"))
             }
-            // Surface the original exception so UI can show a friendly message without crashing
-            Result.failure(e)
+            Result.success(GoogleIdTokenCredential.createFrom(credential.data).idToken)
         } catch (e: GetCredentialException) {
-            // Surface credential-specific errors (e.g., reauth/account issues)
-            val message = "Credential error: ${e.javaClass.simpleName} (${e.type})"
-            Log.e("AuthRepositoryImpl", message, e)
+            Log.w("AuthRepository", "Google sign-in stopped: ${e.type} ${e.message}")
             Result.failure(e)
-        } catch (e: Exception) {
-            Log.e(
-                "AuthRepositoryImpl",
-                "Unexpected error getting credentials: ${e.javaClass.simpleName} - ${e.message}",
-                e
-            )
-            e.printStackTrace()
+        } catch (e: GoogleIdTokenParsingException) {
+            Log.e("AuthRepository", "Google returned an unreadable token", e)
             Result.failure(e)
         }
     }

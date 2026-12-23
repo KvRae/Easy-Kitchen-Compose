@@ -1,5 +1,11 @@
 package com.kvrae.easykitchen.utils
 
+import android.util.Log
+import androidx.compose.ui.platform.LocalContext
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.exceptions.ClearCredentialException
+import com.kvrae.easykitchen.BuildConfig
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -124,11 +130,20 @@ fun Navigation() {
     val isNetworkOn = rememberNetworkConnectivity()
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     // Signs out from anywhere (drawer or settings) and returns to the login screen.
     fun logout() {
         scope.launch {
             userPreferencesManager.clearUserData()
+            if (BuildConfig.GOOGLE_SIGN_IN) {
+                // So Google asks which account to use next time. Signing out works without it.
+                try {
+                    CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
+                } catch (e: ClearCredentialException) {
+                    Log.w("Navigation", "Couldn't clear the Google session: ${e.type}")
+                }
+            }
             navController.navigate(Screen.LoginScreen.route) {
                 popUpTo(Screen.MainScreen.route) { inclusive = true }
                 launchSingleTop = true

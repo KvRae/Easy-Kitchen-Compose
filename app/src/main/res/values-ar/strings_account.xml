@@ -34,6 +34,7 @@
     <string name="account_google_unavailable">تسجيل الدخول عبر Google غير متاح. جرّب تسجيل الدخول العادي.</string>
     <string name="account_google_auth_service_unavailable">خدمة المصادقة غير متاحة. حاول لاحقًا.</string>
     <string name="account_google_failed">فشل تسجيل الدخول عبر Google</string>
+    <string name="account_google_email_in_use">يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول بكلمة المرور.</string>
     <string name="account_register_title">انضم إلينا</string>
     <string name="account_register_subtitle">أنشئ حسابك لاكتشاف وصفات شهية</string>
     <string name="account_register_username_label">اسم المستخدم</string>

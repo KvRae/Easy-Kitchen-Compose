@@ -14,6 +14,9 @@ object LoginErrorMessageMapper {
             is AuthException.Login.InvalidCredentials ->
                 UiText.Res(R.string.account_login_error_invalid_credentials)
 
+            is AuthException.Login.EmailInUse ->
+                UiText.Res(R.string.account_google_email_in_use)
+
             is AuthException.Login.ConnectionTimeout ->
                 UiText.Res(R.string.account_login_error_timeout)
 

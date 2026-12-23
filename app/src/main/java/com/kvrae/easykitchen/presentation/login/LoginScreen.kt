@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.kvrae.easykitchen.BuildConfig
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.components.GoogleSignInButton
@@ -197,19 +198,21 @@ fun LoginUILayout(
                 Text(stringResource(R.string.login), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
 
-            Spacer(Modifier.height(16.dp))
-            OrDivider()
-            Spacer(Modifier.height(16.dp))
+            if (BuildConfig.GOOGLE_SIGN_IN) {
+                Spacer(Modifier.height(16.dp))
+                OrDivider()
+                Spacer(Modifier.height(16.dp))
 
-            GoogleSignInButton(
-                onSignInSuccess = {
-                    navController.navigate(MAIN_SCREEN_ROUTE) {
-                        launchSingleTop = true
-                        popUpTo(LOGIN_SCREEN_ROUTE) { inclusive = true }
-                    }
-                },
-                onSignInError = onError
-            )
+                GoogleSignInButton(
+                    onSignInSuccess = {
+                        navController.navigate(MAIN_SCREEN_ROUTE) {
+                            launchSingleTop = true
+                            popUpTo(LOGIN_SCREEN_ROUTE) { inclusive = true }
+                        }
+                    },
+                    onSignInError = onError
+                )
+            }
         }
 
         Spacer(Modifier.weight(1f))

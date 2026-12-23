@@ -11,6 +11,8 @@ sealed class AuthException(message: String) : Exception(message) {
     sealed class Login(message: String) : AuthException(message) {
         class InvalidCredentials(errorMessage: String = "Invalid username or password") :
             Login(errorMessage)
+        /** Google sign-in with the email of an account that has a password. */
+        class EmailInUse : Login("This email already has an account with a password")
         class ConnectionTimeout : Login("Connection timed out")
         class ServerUnreachable : Login("Unable to connect to server")
         class UnknownError(errorMessage: String) : Login("Error logging in: $errorMessage")

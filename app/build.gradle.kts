@@ -28,11 +28,14 @@ android {
         buildConfigField("String", "BASE_URL_TEST", "\"${setting("BASE_URL_TEST")}\"")
         buildConfigField("String", "CHAT_BASE_URL", "\"${setting("CHAT_BASE_URL")}\"")
 
+        // The AppGallery build turns this off: Google Sign-In needs Google services, which many Huawei phones lack.
+        buildConfigField("boolean", "GOOGLE_SIGN_IN", "${setting("GOOGLE_SIGN_IN")?.toBooleanStrict() ?: true}")
+
         applicationId = "com.kvrae.easykitchen"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
