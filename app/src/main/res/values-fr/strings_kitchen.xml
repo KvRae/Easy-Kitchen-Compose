@@ -260,4 +260,19 @@
     <string name="kitchen_meal_estimate_note">Ce sont des estimations de l\'IA à partir d\'une photo. Elles peuvent être loin de la réalité, par exemple avec de l\'huile ou des sauces cachées. Ce ne sont pas des conseils médicaux.</string>
     <string name="kitchen_pantry_cleared">Garde-manger vidé</string>
     <string name="kitchen_plan_week_cleared">Semaine vidée</string>
+    <string name="kitchen_portion_quarter">Un quart</string>
+    <string name="kitchen_portion_half">La moitié</string>
+    <string name="kitchen_portion_three_quarters">Trois quarts</string>
+    <string name="kitchen_portion_all">Tout</string>
+    <string name="kitchen_portion_double">Le double</string>
+    <string name="kitchen_portion_other">Autre quantité</string>
+    <string name="kitchen_portion_grams">Grammes</string>
+    <string name="kitchen_meal_wrong_dish">Mauvais plat ?</string>
+    <string name="kitchen_meal_what_is_it">Qu\'est-ce que c\'est ?</string>
+    <string name="kitchen_meal_we_thought">Nous avons cru que c\'était : %1$s.</string>
+    <string name="kitchen_meal_dish">Nom du plat</string>
+    <string name="kitchen_meal_dish_optional">Nom du plat (facultatif)</string>
+    <string name="kitchen_meal_again_hint">Une nouvelle estimation compte comme un scan du jour.</string>
+    <string name="kitchen_meal_estimate_again">Estimer à nouveau</string>
+    <string name="kitchen_meal_only_rename">Changer seulement le nom</string>
 </resources>

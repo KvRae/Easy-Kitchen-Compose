@@ -305,4 +305,19 @@
     <string name="kitchen_meal_estimate_note">هذه تقديرات من الذكاء الاصطناعي بناءً على صورة، وقد تختلف كثيرًا عن الواقع، مثلًا بسبب الزيت أو الصلصات غير الظاهرة. وهي ليست نصيحة طبية.</string>
     <string name="kitchen_pantry_cleared">تم إفراغ المخزن</string>
     <string name="kitchen_plan_week_cleared">تم مسح الأسبوع</string>
+    <string name="kitchen_portion_quarter">الربع</string>
+    <string name="kitchen_portion_half">النصف</string>
+    <string name="kitchen_portion_three_quarters">ثلاثة أرباع</string>
+    <string name="kitchen_portion_all">كلها</string>
+    <string name="kitchen_portion_double">الضعف</string>
+    <string name="kitchen_portion_other">كمية أخرى</string>
+    <string name="kitchen_portion_grams">غرامات</string>
+    <string name="kitchen_meal_wrong_dish">طبق خاطئ؟</string>
+    <string name="kitchen_meal_what_is_it">ما هذا الطبق؟</string>
+    <string name="kitchen_meal_we_thought">ظننا أنه: %1$s.</string>
+    <string name="kitchen_meal_dish">اسم الطبق</string>
+    <string name="kitchen_meal_dish_optional">اسم الطبق (اختياري)</string>
+    <string name="kitchen_meal_again_hint">إعادة التقدير تُحتسب من عمليات المسح المتاحة اليوم.</string>
+    <string name="kitchen_meal_estimate_again">أعد التقدير</string>
+    <string name="kitchen_meal_only_rename">غيّر الاسم فقط</string>
 </resources>

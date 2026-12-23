@@ -245,4 +245,19 @@
     <string name="kitchen_meal_estimate_note">These are AI estimates from a photo and can be well off, for example with hidden oil or sauces. They aren\'t medical advice.</string>
     <string name="kitchen_pantry_cleared">Pantry emptied</string>
     <string name="kitchen_plan_week_cleared">Week cleared</string>
+    <string name="kitchen_portion_quarter">A quarter</string>
+    <string name="kitchen_portion_half">Half</string>
+    <string name="kitchen_portion_three_quarters">Three quarters</string>
+    <string name="kitchen_portion_all">All of it</string>
+    <string name="kitchen_portion_double">Twice as much</string>
+    <string name="kitchen_portion_other">Other amount</string>
+    <string name="kitchen_portion_grams">Grams</string>
+    <string name="kitchen_meal_wrong_dish">Wrong dish?</string>
+    <string name="kitchen_meal_what_is_it">What is it?</string>
+    <string name="kitchen_meal_we_thought">We thought it was %1$s.</string>
+    <string name="kitchen_meal_dish">Name of the dish</string>
+    <string name="kitchen_meal_dish_optional">Name of the dish (optional)</string>
+    <string name="kitchen_meal_again_hint">Estimating again uses one of today\'s scans.</string>
+    <string name="kitchen_meal_estimate_again">Estimate again</string>
+    <string name="kitchen_meal_only_rename">Only change the name</string>
 </resources>

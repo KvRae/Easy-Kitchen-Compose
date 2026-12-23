@@ -43,6 +43,9 @@ class LogFoodUseCase(private val repository: NutritionRepository) {
         return log
     }
 
+    /** Saves changes to food that is in the log already. */
+    suspend fun change(log: FoodLog) = repository.updateFood(log)
+
     /** Servings of a recipe. Null, and nothing is added, when its calories aren't known. */
     suspend fun recipe(mealId: String?, name: String, info: RecipeInfo?, servings: Double, date: LocalDate, time: EatingTime): Long? {
         val calories = info?.caloriesPerServing?.takeIf { it > 0 } ?: return null

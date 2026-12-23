@@ -8,7 +8,7 @@ import kotlinx.coroutines.CancellationException
 
 interface FoodScanRepository {
     suspend fun scan(jpeg: ByteArray, source: ScanSource): Result<List<DetectedFood>>
-    suspend fun scanMeal(jpeg: ByteArray, language: String): Result<ScannedMeal>
+    suspend fun scanMeal(jpeg: ByteArray, language: String, dish: String = ""): Result<ScannedMeal>
 }
 
 /**
@@ -21,8 +21,8 @@ class FoodScanRepositoryImpl(private val remote: AiRemoteDataSource) : FoodScanR
     override suspend fun scan(jpeg: ByteArray, source: ScanSource): Result<List<DetectedFood>> =
         once(jpeg.contentHashCode() to source) { remote.scan(jpeg, source) }
 
-    override suspend fun scanMeal(jpeg: ByteArray, language: String): Result<ScannedMeal> =
-        once(jpeg.contentHashCode() to language) { remote.scanMeal(jpeg, language) }
+    override suspend fun scanMeal(jpeg: ByteArray, language: String, dish: String): Result<ScannedMeal> =
+        once(Triple(jpeg.contentHashCode(), language, dish)) { remote.scanMeal(jpeg, language, dish) }
 
     private suspend inline fun <reified T : Any> once(request: Any, send: () -> T): Result<T> {
         last?.let { (same, answer) -> if (same == request && answer is T) return Result.success(answer) }

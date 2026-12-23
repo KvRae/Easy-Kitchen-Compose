@@ -53,8 +53,8 @@ interface AiRemoteDataSource {
     /** Sends one JPEG and returns the foods in it. */
     suspend fun scan(jpeg: ByteArray, source: ScanSource): List<DetectedFood>
 
-    /** Sends a JPEG of a meal and returns the nutrition of each food, with names in [language]. */
-    suspend fun scanMeal(jpeg: ByteArray, language: String): ScannedMeal
+    /** Sends a JPEG of a meal and returns the nutrition of each food, with names in [language]. [dish] is what the user says it is. */
+    suspend fun scanMeal(jpeg: ByteArray, language: String, dish: String = ""): ScannedMeal
 }
 
 class AiRemoteDataSourceImpl(
@@ -78,8 +78,8 @@ class AiRemoteDataSourceImpl(
     override suspend fun scan(jpeg: ByteArray, source: ScanSource): List<DetectedFood> =
         sendPhoto(jpeg, source).read<AiScanResponse>().items.map { DetectedFood(it.name, confidence(it.confidence)) }
 
-    override suspend fun scanMeal(jpeg: ByteArray, language: String): ScannedMeal {
-        val meal = sendPhoto(jpeg, ScanSource.MEAL, language).read<AiMealResponse>()
+    override suspend fun scanMeal(jpeg: ByteArray, language: String, dish: String): ScannedMeal {
+        val meal = sendPhoto(jpeg, ScanSource.MEAL, language, dish).read<AiMealResponse>()
         return ScannedMeal(
             dish = meal.dish,
             foods = meal.items.map {
@@ -93,11 +93,12 @@ class AiRemoteDataSourceImpl(
         )
     }
 
-    private suspend fun sendPhoto(jpeg: ByteArray, source: ScanSource, language: String? = null) = request {
+    private suspend fun sendPhoto(jpeg: ByteArray, source: ScanSource, language: String? = null, dish: String = "") = request {
         client.post(AI_SCAN_URL) {
             identify(it)
             parameter("source", source.name.lowercase())
             language?.let { code -> parameter("lang", code) }
+            if (dish.isNotBlank()) parameter("dish", dish)
             contentType(ContentType.Image.JPEG)
             setBody(jpeg)
         }

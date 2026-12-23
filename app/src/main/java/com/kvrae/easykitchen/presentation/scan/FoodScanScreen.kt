@@ -107,6 +107,9 @@ fun FoodScanScreen(
     val snackbar = LocalAppSnackbar.current
     val unnamed = stringResource(R.string.nutrition_scanned_meal)
     var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var dish by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(Unit) { viewModel.messages.collect { snackbar.show(it.asString(context)) } }
 
     fun analyze(uri: Uri) {
         photoUri = uri
@@ -114,7 +117,7 @@ fun FoodScanScreen(
         scope.launch {
             val bytes = runCatching { withContext(Dispatchers.IO) { ScanImageLoader.loadJpeg(context, uri, source.maxImageSide) } }
             bytes.fold(
-                onSuccess = { viewModel.analyze(it, source, known, language, unnamed) },
+                onSuccess = { viewModel.analyze(it, source, known, language, unnamed, dish) },
                 onFailure = { viewModel.onImageError(UiText.Res(R.string.kitchen_scan_image_error)) }
             )
         }
@@ -165,6 +168,7 @@ fun FoodScanScreen(
                     OutlinedButton(
                         onClick = {
                             photoUri = null
+                            dish = ""
                             viewModel.undoMeal()
                             snackbar.show(context.getString(R.string.nutrition_scan_undone))
                         },
@@ -222,6 +226,8 @@ fun FoodScanScreen(
             when (val s = state) {
                 ScanState.Idle, is ScanState.Added -> ScanIntro(
                     source = source,
+                    dish = dish,
+                    onDish = { dish = it },
                     onCamera = { takePicture.launch(cameraUri) },
                     onGallery = {
                         pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -245,7 +251,9 @@ fun FoodScanScreen(
                     state = s,
                     onPortion = viewModel::setPortion,
                     onTime = viewModel::setTime,
-                    onToggleFood = viewModel::toggleFood
+                    onToggleFood = viewModel::toggleFood,
+                    onRename = viewModel::renameDish,
+                    onCorrect = viewModel::correctDish
                 )
                 is ScanState.Review -> ReviewList(candidates = s.candidates, onToggle = viewModel::toggle)
             }
@@ -306,7 +314,7 @@ private fun ScanSource.introText() = stringResource(
 )
 
 @Composable
-private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () -> Unit) {
+private fun ScanIntro(source: ScanSource, dish: String, onDish: (String) -> Unit, onCamera: () -> Unit, onGallery: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -331,6 +339,10 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(if (isShortWindow()) 16.dp else 32.dp))
+        if (source == ScanSource.MEAL) {
+            DishField(dish, onDish, stringResource(R.string.kitchen_meal_dish_optional))
+            Spacer(Modifier.height(16.dp))
+        }
         Button(
             onClick = onCamera,
             modifier = Modifier

@@ -113,4 +113,7 @@
     <string name="nutrition_scan_undone">Removed from My nutrition</string>
     <string name="nutrition_home_calories">%1$d kcal today</string>
     <string name="nutrition_drinks_short">Drinks</string>
+    <string name="nutrition_edit_food">Change this food</string>
+    <string name="nutrition_edit_portion">How much of these %1$d kcal did you eat?</string>
+    <string name="nutrition_edit_hint">Tap a food to change how much you ate.</string>
 </resources>

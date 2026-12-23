@@ -12,7 +12,7 @@ import org.junit.Test
 class FoodScanRepositoryTest {
 
     private class FakeRemote(var fail: Boolean = false) : AiRemoteDataSource {
-        override suspend fun scanMeal(jpeg: ByteArray, language: String): com.kvrae.easykitchen.domain.model.ScannedMeal {
+        override suspend fun scanMeal(jpeg: ByteArray, language: String, dish: String): com.kvrae.easykitchen.domain.model.ScannedMeal {
             mealCalls++
             return com.kvrae.easykitchen.domain.model.ScannedMeal(language, emptyList())
         }
@@ -68,5 +68,7 @@ class FoodScanRepositoryTest {
         assertEquals(1, remote.mealCalls)
         assertEquals("fr", repository.scanMeal(byteArrayOf(1), "fr").getOrThrow().dish)
         assertEquals(2, remote.mealCalls)
+        repeat(2) { repository.scanMeal(byteArrayOf(1), "fr", "Bsissa").getOrThrow() }
+        assertEquals(3, remote.mealCalls)
     }
 }

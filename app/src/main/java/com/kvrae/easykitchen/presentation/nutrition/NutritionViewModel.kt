@@ -126,6 +126,10 @@ class NutritionViewModel(
         viewModelScope.launch { logFood(food) }
     }
 
+    fun change(food: FoodLog) {
+        viewModelScope.launch { logFood.change(food) }
+    }
+
     fun remove(food: FoodLog) {
         viewModelScope.launch { deleteFood(food.id) }
     }
