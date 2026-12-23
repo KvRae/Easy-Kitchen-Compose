@@ -1,5 +1,15 @@
 package com.kvrae.easykitchen.presentation.splash
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
+import com.kvrae.easykitchen.ui.theme.BrandSaffron
+import com.kvrae.easykitchen.ui.theme.BrandTomato
+import com.kvrae.easykitchen.presentation.miscellaneous.components.EasyKitchenLogo
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -104,8 +114,9 @@ fun GradientSplashScreen() {
         startAnimation = true
     }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    // Brand colours, not theme colours: the dark scheme's pastel tints would wash out the splash.
+    val primaryColor = BrandTomato
+    val tertiaryColor = BrandSaffron
 
     Box(
         modifier = Modifier
@@ -122,11 +133,10 @@ fun GradientSplashScreen() {
             ),
         contentAlignment = Alignment.Center
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.logo_light),
-            contentDescription = "App Logo",
+        EasyKitchenLogo(
+            size = 200.dp,
+            onDark = true,
             modifier = Modifier
-                .size(200.dp)
                 .scale(scale)
                 .alpha(alpha)
         )

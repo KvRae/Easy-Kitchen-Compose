@@ -132,6 +132,8 @@ object ErrorMapper {
                 serverMessage ?: "Invalid password. Please use at least 6 characters."
             )
 
+            403 -> AuthException.PasswordReset.VerificationExpired()
+
             404 -> AuthException.PasswordReset.AccountNotFound(
                 serverMessage ?: "Account not found. Please try again."
             )

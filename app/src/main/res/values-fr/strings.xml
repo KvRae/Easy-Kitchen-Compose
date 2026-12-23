@@ -1,0 +1,22 @@
+<resources>
+    <string name="no_internet_connection">Pas de connexion Internet</string>
+    <string name="meal_image">Photo du plat</string>
+    <string name="search_meal">Rechercher des plats</string>
+    <string name="watch_this_video_text">Voulez-vous regarder cette vidéo ?</string>
+    <string name="favorite_icon_description">Favori</string>
+    <string name="warning_icon">Avertissement</string>
+    <string name="text_field_icon">Icône du champ de texte</string>
+    <string name="don_t_have_an_account">Pas encore de compte ?</string>
+    <string name="sign_up">S\'inscrire</string>
+    <string name="login">Se connecter</string>
+    <string name="sign_in_cancelled_by_user">Connexion annulée</string>
+    <string name="message">Message…</string>
+    <string name="remember_me">Se souvenir de moi</string>
+    <string name="forget_password">Mot de passe oublié ?</string>
+    <string name="ingredients">Ingrédients</string>
+    <string name="instructions">Instructions</string>
+    <string name="not_available">N/D</string>
+    <!-- Saved meals -->
+    <string name="saved_meals">Plats enregistrés</string>
+    <string name="saved_meals_subtitle">Les plats que vous avez mis en favoris</string>
+</resources>

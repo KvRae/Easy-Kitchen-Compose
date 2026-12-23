@@ -1,0 +1,50 @@
+<!-- Shown when a picture is missing. Drawn for Easy Kitchen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M22,105a40,5 0 1,0 80,0a40,5 0 1,0 -80,0Z"
+        android:fillColor="#4A2C20"
+        android:fillAlpha="0.12" />
+    <path
+        android:pathData="M18,60C15,32 46,14 76,20C108,26 114,62 97,84C82,102 50,107 34,96C23,88 19,76 18,60Z"
+        android:fillColor="#FFE6D8" />
+    <path
+        android:pathData="M26,60C24,38 50,23 75,28C100,33 105,61 91,79C78,94 52,98 39,89C30,82 27,73 26,60Z"
+        android:fillColor="#E8745C" />
+    <path
+        android:pathData="M40,40Q48,34 57,36M80,42Q90,48 90,58M50,87Q62,91 73,85"
+        android:strokeColor="#FFF4E0"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeAlpha="0.75" />
+    <path
+        android:pathData="M72.5,72a9.5,9.5 0 1,0 19.0,0a9.5,9.5 0 1,0 -19.0,0Z"
+        android:fillColor="#FFE6D8" />
+    <path
+        android:pathData="M77.8,72a4.2,4.2 0 1,0 8.4,0a4.2,4.2 0 1,0 -8.4,0Z"
+        android:fillColor="#E9B9A2" />
+    <path
+        android:pathData="M42.4,59a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z"
+        android:fillColor="#4A2C20" />
+    <path
+        android:pathData="M60.4,59a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z"
+        android:fillColor="#4A2C20" />
+    <path
+        android:pathData="M49.5,62q4.5,5 9,0"
+        android:strokeColor="#4A2C20"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M35.1,64a3.4,2.2 0 1,0 6.8,0a3.4,2.2 0 1,0 -6.8,0Z"
+        android:fillColor="#F7A08C"
+        android:fillAlpha="0.8" />
+    <path
+        android:pathData="M66.1,64a3.4,2.2 0 1,0 6.8,0a3.4,2.2 0 1,0 -6.8,0Z"
+        android:fillColor="#F7A08C"
+        android:fillAlpha="0.8" />
+</vector>

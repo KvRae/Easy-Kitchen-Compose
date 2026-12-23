@@ -103,6 +103,9 @@ data class MealResponse(
     val strSource: String?,
     @SerialName("strYoutube")
     val strYoutube: String?,
+    /** Time, difficulty and calories stored by the server. Null when it has none. */
+    val info: RecipeInfoDto? = null,
+    val credit: RecipeCredit? = null,
 )
 
 
@@ -131,6 +134,7 @@ data class MealDetail(
     val source: String? = null,
     val ingredients: List<String> = emptyList(),
     val measures: List<String> = emptyList(),
+    val credit: RecipeCredit? = null,
 )
 
 fun MealResponse.asDto(): Meal =
@@ -153,6 +157,7 @@ fun MealResponse.asMealDetail(): MealDetail =
         instructions = strInstructions,
         youtube = strYoutube,
         source = strSource,
+        credit = credit,
         ingredients =
         listOf(
             strIngredient1.orEmpty().trim(),

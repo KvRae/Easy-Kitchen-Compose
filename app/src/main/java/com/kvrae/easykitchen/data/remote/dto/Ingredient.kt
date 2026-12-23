@@ -1,8 +1,8 @@
 package com.kvrae.easykitchen.data.remote.dto
 
-import com.kvrae.easykitchen.utils.INGREDIENT_IMAGE_URL
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import com.kvrae.easykitchen.domain.util.ingredientImageUrl
 
 @Serializable
 data class IngredientResponse(
@@ -32,7 +32,7 @@ data class Ingredient(
     val id: String? = null,
     val name: String? = null,
     val description: String? = null,
-    val image: String? = "$INGREDIENT_IMAGE_URL$name.png"
+    val image: String? = ingredientImageUrl(name)
 )
 
 fun IngredientResponse.asDto() =

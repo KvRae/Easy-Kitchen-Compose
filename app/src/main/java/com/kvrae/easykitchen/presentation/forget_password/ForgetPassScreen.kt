@@ -26,6 +26,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.components.SnackbarType
@@ -52,11 +54,18 @@ fun ForgetPasswordScreen(
         mutableStateOf(EMAIL_FPS_ROUTE)
     }
 
+    val verificationExpiredMessage = stringResource(R.string.account_fp_error_verification_expired)
+
+    // Clears the finished steps too, otherwise their success state would skip straight past them
+    val restartFlow: () -> Unit = {
+        viewModel.resetState()
+        navRoute.value = EMAIL_FPS_ROUTE
+    }
+
     // Function to handle back navigation
     val handleBackPress: () -> Unit = {
         when (navRoute.value) {
-            PASSWORD_FPS_ROUTE -> navRoute.value = OTP_FPS_ROUTE
-            OTP_FPS_ROUTE -> navRoute.value = EMAIL_FPS_ROUTE
+            PASSWORD_FPS_ROUTE, OTP_FPS_ROUTE -> restartFlow()
             else -> navController.popThenNavigateTo(
                 navigateRoute = LOGIN_SCREEN_ROUTE,
                 popRoute = FORGET_PASS_SCREEN_ROUTE
@@ -66,9 +75,9 @@ fun ForgetPasswordScreen(
 
     // Get screen title based on current route
     val screenTitle = when (navRoute.value) {
-        PASSWORD_FPS_ROUTE -> "Reset Password"
-        OTP_FPS_ROUTE -> "Verify Code"
-        else -> "Forgot Password"
+        PASSWORD_FPS_ROUTE -> stringResource(R.string.account_fp_password_reset)
+        OTP_FPS_ROUTE -> stringResource(R.string.account_fp_otp_verify)
+        else -> stringResource(R.string.account_fp_title)
     }
 
     Box(
@@ -93,7 +102,7 @@ fun ForgetPasswordScreen(
                     IconButton(onClick = handleBackPress) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.account_back),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -118,6 +127,12 @@ fun ForgetPasswordScreen(
                                 navigateRoute = LOGIN_SCREEN_ROUTE,
                                 popRoute = FORGET_PASS_SCREEN_ROUTE
                             )
+                        },
+                        onVerificationExpired = {
+                            restartFlow()
+                            scope.launch {
+                                snackbarHostState.showSnackbar(verificationExpiredMessage)
+                            }
                         },
                         onError = { error ->
                             scope.launch {

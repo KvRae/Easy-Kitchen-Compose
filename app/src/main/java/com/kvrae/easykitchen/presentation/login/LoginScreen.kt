@@ -1,12 +1,8 @@
 package com.kvrae.easykitchen.presentation.login
 
-import android.content.Context
-import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,14 +11,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -33,31 +34,32 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
-import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
 import com.kvrae.easykitchen.presentation.miscellaneous.components.GoogleSignInButton
 import com.kvrae.easykitchen.presentation.miscellaneous.components.PasswordInput
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TextBoxForm
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TextFormButton
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TextInput
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.AuthHero
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.OrDivider
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.LoadingTransparentScreen
 import com.kvrae.easykitchen.utils.FORGET_PASS_SCREEN_ROUTE
 import com.kvrae.easykitchen.utils.LOGIN_SCREEN_ROUTE
 import com.kvrae.easykitchen.utils.MAIN_SCREEN_ROUTE
 import com.kvrae.easykitchen.utils.REGISTER_SCREEN_ROUTE
-import org.koin.androidx.compose.koinViewModel
-
+import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LoginScreen(
@@ -66,8 +68,8 @@ fun LoginScreen(
     val loginViewModel = koinViewModel<LoginViewModel>()
     val loginState = loginViewModel.loginState.collectAsState().value
     val mealsViewModel = koinViewModel<MealsViewModel>()
-    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         loginViewModel.resetLoginState()
@@ -76,40 +78,35 @@ fun LoginScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         LoginUILayout(
             navController = navController,
-            loginViewModel = loginViewModel
+            loginViewModel = loginViewModel,
+            onError = { message -> scope.launch { snackbarHostState.showSnackbar(message, withDismissAction = true) } }
         )
 
-        // Snackbar host for error messages
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
                 .padding(16.dp)
         )
 
         when (loginState) {
-            is LoginState.Loading -> {
-                LoadingTransparentScreen()
-            }
+            is LoginState.Loading -> LoadingTransparentScreen()
 
             is LoginState.Success -> {
                 LaunchedEffect(loginState) {
                     mealsViewModel.fetchMeals()
                     navController.navigate(MAIN_SCREEN_ROUTE) {
                         launchSingleTop = true
-                        popUpTo(LOGIN_SCREEN_ROUTE) {
-                            inclusive = true
-                        }
+                        popUpTo(LOGIN_SCREEN_ROUTE) { inclusive = true }
                     }
                 }
             }
 
             is LoginState.Error -> {
+                val errorMessage = loginState.message.asString()
                 LaunchedEffect(loginState.message) {
-                    snackbarHostState.showSnackbar(
-                        message = loginState.message,
-                        withDismissAction = true
-                    )
+                    snackbarHostState.showSnackbar(message = errorMessage, withDismissAction = true)
                     loginViewModel.resetLoginState()
                 }
             }
@@ -121,157 +118,105 @@ fun LoginScreen(
 
 @Composable
 fun LoginUILayout(
-    context: Context = LocalContext.current,
     navController: NavController,
-    loginViewModel: LoginViewModel
+    loginViewModel: LoginViewModel,
+    onError: (String) -> Unit,
 ) {
     val username = loginViewModel.userName.value
     val password = loginViewModel.password.value
-    val logo = if (!isSystemInDarkTheme()) R.drawable.logo_dark else R.drawable.logo_light
-    val scrollState = rememberScrollState()
-    var isVisible by remember { mutableStateOf(false) }
+    val canSubmit = username.isNotBlank() && password.isNotBlank()
+    val submit = { if (canSubmit) loginViewModel.login(username = username, password = password) }
 
-    LaunchedEffect(Unit) {
-        isVisible = true
-    }
-    val contentAlpha by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0f,
-        animationSpec = tween(600, delayMillis = 100),
-        label = "Content alpha"
-    )
+    var isVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { isVisible = true }
+    val reveal by animateFloatAsState(if (isVisible) 1f else 0f, tween(500, delayMillis = 80), label = "reveal")
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(scrollState)
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
+            .verticalScroll(rememberScrollState())
+            .imePadding()
+            .navigationBarsPadding()
     ) {
-        Spacer(modifier = Modifier.height(48.dp))
-        
-        Image(
-            painter = painterResource(logo),
-            contentDescription = "Logo",
-            modifier = Modifier
-                .size(160.dp)
-                .padding(bottom = 16.dp)
+        AuthHero(
+            title = stringResource(R.string.account_login_title),
+            subtitle = stringResource(R.string.account_login_subtitle),
         )
 
-        Text(
-            text = "Welcome Back",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.alpha(contentAlpha)
-        )
-
-        Text(
-            text = "Login to your account to continue",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .padding(bottom = 32.dp)
-                .alpha(contentAlpha)
-        )
-
-        TextInput(
-            value = username,
-            onValueChange = { loginViewModel.userName.value = it },
-            placeholder = "Username or Email",
-            label = "Username or Email",
-            leadingIcon = Icons.Rounded.Email,
-            modifier = Modifier.alpha(contentAlpha)
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        PasswordInput(
-            value = password,
-            onValueChange = { loginViewModel.password.value = it },
-            placeholder = "Enter your password",
-            label = "Password",
-            leadingIcon = Icons.Rounded.Lock,
-            modifier = Modifier.alpha(contentAlpha)
-        )
-
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .alpha(contentAlpha),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 24.dp)
+                .padding(top = 24.dp)
+                .alpha(reveal)
+                .offset(y = ((1f - reveal) * 24).dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            TextBoxForm(
-                text = stringResource(R.string.remember_me),
-                onClick = { loginViewModel.onRememberMeChanged() },
-                enabled = loginViewModel.rememberMe.value
+            TextInput(
+                value = username,
+                onValueChange = { loginViewModel.userName.value = it },
+                placeholder = stringResource(R.string.account_login_username_label),
+                label = stringResource(R.string.account_login_username_label),
+                leadingIcon = Icons.Rounded.Person,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             )
-            TextFormButton(
-                text = stringResource(R.string.forget_password),
-                onClick = { navController.navigate(FORGET_PASS_SCREEN_ROUTE) }
+            PasswordInput(
+                value = password,
+                onValueChange = { loginViewModel.password.value = it },
+                placeholder = stringResource(R.string.account_password_placeholder),
+                label = stringResource(R.string.account_password_label),
+                leadingIcon = Icons.Rounded.Lock,
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextBoxForm(
+                    text = stringResource(R.string.remember_me),
+                    onClick = { loginViewModel.onRememberMeChanged() },
+                    enabled = loginViewModel.rememberMe.value
+                )
+                TextFormButton(
+                    text = stringResource(R.string.forget_password),
+                    onClick = { navController.navigate(FORGET_PASS_SCREEN_ROUTE) }
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = submit,
+                enabled = canSubmit,
+                shape = CircleShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Text(stringResource(R.string.login), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+
+            Spacer(Modifier.height(16.dp))
+            OrDivider()
+            Spacer(Modifier.height(16.dp))
+
+            GoogleSignInButton(
+                onSignInSuccess = {
+                    navController.navigate(MAIN_SCREEN_ROUTE) {
+                        launchSingleTop = true
+                        popUpTo(LOGIN_SCREEN_ROUTE) { inclusive = true }
+                    }
+                },
+                onSignInError = onError
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        FormButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .alpha(contentAlpha),
-            text = stringResource(R.string.login),
-            onClick = {
-                loginViewModel.login(username = username, password = password)
-            }
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
+        Spacer(Modifier.weight(1f))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .alpha(contentAlpha),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            HorizontalDivider(
-                modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-            Text(
-                text = " OR ",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-            HorizontalDivider(
-                modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        GoogleSignInButton(
-            modifier = Modifier.alpha(contentAlpha),
-            onSignInSuccess = {
-                navController.navigate(MAIN_SCREEN_ROUTE) {
-                    launchSingleTop = true
-                    popUpTo(LOGIN_SCREEN_ROUTE) { inclusive = true }
-                }
-            },
-            onSignInError = {
-                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-            }
-        )
-        Spacer(modifier = Modifier.height(16.dp)) // Minimum Spacing
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(contentAlpha),
+                .padding(vertical = 16.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -285,7 +230,5 @@ fun LoginUILayout(
                 onClick = { navController.navigate(REGISTER_SCREEN_ROUTE) }
             )
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
     }
 }

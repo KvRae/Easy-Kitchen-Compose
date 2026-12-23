@@ -2,17 +2,50 @@ package com.kvrae.easykitchen.presentation.filtered_meals
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
-import com.kvrae.easykitchen.domain.usecases.FilterMealsByIngredientsUseCase
+import com.kvrae.easykitchen.domain.model.MealMatch
+import com.kvrae.easykitchen.domain.model.PantryMatchResult
+import com.kvrae.easykitchen.domain.usecases.AddToShoppingListUseCase
+import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.isCompatible
+import kotlinx.coroutines.flow.first
+import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.domain.usecases.MatchMealsToPantryUseCase
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class FilteredMealsViewModel(
     private val getMealsUseCase: GetMealsUseCase,
-    private val filterMealsByIngredientsUseCase: FilterMealsByIngredientsUseCase
+    private val matchMealsToPantryUseCase: MatchMealsToPantryUseCase,
+    private val addToShoppingListUseCase: AddToShoppingListUseCase,
+    private val observeDietProfile: ObserveDietProfileUseCase,
+    private val checkMealDiet: CheckMealDietUseCase,
 ) : ViewModel() {
+
+    /** Recipes matching the user's diet profile only. */
+    private suspend fun dietMeals(meals: List<MealResponse>): List<MealResponse> {
+        val profile = observeDietProfile().first()
+        return if (profile.isActive) meals.filter { checkMealDiet.isCompatible(it, profile) } else meals
+    }
+
+    private val _messages = Channel<UiText>(Channel.BUFFERED)
+    val messages: Flow<UiText> = _messages.receiveAsFlow()
+
+    /** Adds a recipe's missing ingredients to the shopping list. */
+    fun addMissingToShoppingList(match: MealMatch) {
+        if (match.missing.isEmpty()) return
+        viewModelScope.launch {
+            addToShoppingListUseCase(match.missing, forMeal = match.meal.strMeal)
+            _messages.send(UiText.Plural(R.plurals.recipes_added_items, match.missing.size))
+        }
+    }
 
     private val _filteredMealsState =
         MutableStateFlow<FilteredMealsState>(FilteredMealsState.Loading)
@@ -26,7 +59,7 @@ class FilteredMealsViewModel(
 
     fun filterMealsByIngredients(selectedIngredientNames: List<String>) {
         if (selectedIngredientNames.isEmpty()) {
-            _filteredMealsState.value = FilteredMealsState.Error("No ingredients selected")
+            _filteredMealsState.value = FilteredMealsState.Error(UiText.Res(R.string.recipes_err_no_ingredients))
             return
         }
 
@@ -38,34 +71,25 @@ class FilteredMealsViewModel(
 
                 result.fold(
                     onSuccess = { meals ->
-                        val (exact, partial) = filterMealsByIngredientsUseCase(
-                            meals = meals,
-                            selectedIngredientNames = selectedIngredientNames
+                        val result = matchMealsToPantryUseCase(
+                            meals = dietMeals(meals),
+                            haveIngredients = selectedIngredientNames
                         )
-
-                        _exactMatches.value = exact
-                        _partialMatches.value = partial
-
-                        if (exact.isEmpty() && partial.isEmpty()) {
-                            _filteredMealsState.value = FilteredMealsState.Error(
-                                "No meals found with the selected ingredients"
-                            )
+                        _filteredMealsState.value = if (result.isEmpty) {
+                            FilteredMealsState.Error(UiText.Res(R.string.recipes_err_none_with_ingredients))
                         } else {
-                            _filteredMealsState.value = FilteredMealsState.Success(
-                                exactMatches = exact,
-                                partialMatches = partial
-                            )
+                            FilteredMealsState.PantryMatches(result)
                         }
                     },
                     onFailure = { error ->
                         _filteredMealsState.value = FilteredMealsState.Error(
-                            error.message ?: "Failed to load meals"
+                            error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
                         )
                     }
                 )
             } catch (e: Exception) {
                 _filteredMealsState.value = FilteredMealsState.Error(
-                    e.message ?: "An unexpected error occurred"
+                    e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_err_unexpected)
                 )
             }
         }
@@ -73,7 +97,7 @@ class FilteredMealsViewModel(
 
     fun filterMealsByCategory(categoryName: String) {
         if (categoryName.isBlank()) {
-            _filteredMealsState.value = FilteredMealsState.Error("Category not provided")
+            _filteredMealsState.value = FilteredMealsState.Error(UiText.Res(R.string.recipes_err_no_category))
             return
         }
         viewModelScope.launch {
@@ -82,14 +106,14 @@ class FilteredMealsViewModel(
                 val result = getMealsUseCase()
                 result.fold(
                     onSuccess = { meals ->
-                        val matches = meals.filter {
+                        val matches = dietMeals(meals).filter {
                             it.strCategory.equals(categoryName, ignoreCase = true)
                         }
                         _exactMatches.value = matches
                         _partialMatches.value = emptyList()
                         if (matches.isEmpty()) {
                             _filteredMealsState.value = FilteredMealsState.Error(
-                                "No meals found in $categoryName"
+                                UiText.Res(R.string.recipes_err_none_in_category, categoryName)
                             )
                         } else {
                             _filteredMealsState.value = FilteredMealsState.Success(
@@ -100,13 +124,13 @@ class FilteredMealsViewModel(
                     },
                     onFailure = { error ->
                         _filteredMealsState.value = FilteredMealsState.Error(
-                            error.message ?: "Failed to load meals"
+                            error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
                         )
                     }
                 )
             } catch (e: Exception) {
                 _filteredMealsState.value = FilteredMealsState.Error(
-                    e.message ?: "An unexpected error occurred"
+                    e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_err_unexpected)
                 )
             }
         }
@@ -120,5 +144,8 @@ sealed class FilteredMealsState {
         val partialMatches: List<MealResponse>
     ) : FilteredMealsState()
 
-    data class Error(val message: String) : FilteredMealsState()
+    /** Ingredient search: recipes ranked by how many ingredients are missing. */
+    data class PantryMatches(val result: PantryMatchResult) : FilteredMealsState()
+
+    data class Error(val message: UiText) : FilteredMealsState()
 }

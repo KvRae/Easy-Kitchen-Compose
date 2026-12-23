@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="recipes_back">Back</string>
+    <string name="recipes_close">Close</string>
+    <string name="recipes_done">Done</string>
+    <string name="recipes_search">Search</string>
+    <plurals name="recipes_count">
+        <item quantity="one">%d recipe</item>
+        <item quantity="other">%d recipes</item>
+    </plurals>
+
+    <!-- Recipes tab -->
+    <string name="recipes_all">All</string>
+    <string name="recipes_clear">Clear</string>
+    <string name="recipes_no_match_title">No recipes match</string>
+    <string name="recipes_no_match_body">Try another word or category, or clear your filters.</string>
+    <string name="recipes_clear_filters">Clear filters</string>
+    <string name="recipes_error_load">Couldn\'t load recipes</string>
+    <string name="recipes_error_no_filter_results">No recipes match your filters</string>
+    <string name="recipes_search_hint">Search recipes</string>
+    <string name="recipes_clear_search">Clear search</string>
+    <string name="recipes_filters">Filters</string>
+
+    <!-- Filter sheet -->
+    <string name="recipes_filter_title">Filter recipes</string>
+    <string name="recipes_sort_by">Sort by</string>
+    <string name="recipes_categories">Categories</string>
+    <string name="recipes_areas">Cuisines</string>
+    <string name="recipes_clear_all">Clear all</string>
+    <string name="recipes_apply">Apply</string>
+    <string name="recipes_sort_az">A–Z</string>
+    <string name="recipes_sort_za">Z–A</string>
+    <string name="recipes_sort_category">Category</string>
+    <string name="recipes_sort_area">Cuisine</string>
+
+    <!-- Diet filter banner -->
+    <string name="recipes_diet_matching">Matching your diet</string>
+    <string name="recipes_diet_showing_all">Showing all recipes</string>
+    <plurals name="recipes_diet_hidden">
+        <item quantity="one">%1$s · %2$d hidden</item>
+        <item quantity="other">%1$s · %2$d hidden</item>
+    </plurals>
+
+    <!-- Saved recipes -->
+    <string name="recipes_saved_title">Saved recipes</string>
+    <string name="recipes_saved_subtitle_empty">Your favourites, in one place</string>
+    <string name="recipes_saved_empty">Nothing saved yet</string>
+    <string name="recipes_saved_empty_hint">Tap the heart on any recipe to keep it here</string>
+    <string name="recipes_removed">Removed %1$s</string>
+    <string name="recipes_undo">Undo</string>
+
+    <!-- Filtered recipes -->
+    <string name="recipes_what_you_can_cook">What you can cook</string>
+    <string name="recipes_in_category">Recipes in this category</string>
+    <string name="recipes_with_ingredients">With %1$s</string>
+    <plurals name="recipes_with_n_ingredients">
+        <item quantity="one">With your %d ingredient</item>
+        <item quantity="other">With your %d ingredients</item>
+    </plurals>
+    <string name="recipes_no_recipes_found">No recipes found</string>
+    <string name="recipes_uses_all">Uses all your ingredients</string>
+    <string name="recipes_uses_some">Uses some of them</string>
+    <string name="recipes_ready_to_cook">Ready to cook</string>
+    <string name="recipes_have_everything">You have everything</string>
+    <string name="recipes_almost_there">Almost there</string>
+    <string name="recipes_almost_there_sub">Just 1–%1$d things to get</string>
+    <string name="recipes_more_ideas">More ideas</string>
+    <string name="recipes_more_ideas_sub">Uses some of what you have</string>
+    <string name="recipes_badge_ready">Ready</string>
+    <string name="recipes_badge_missing">Missing %1$d</string>
+    <string name="recipes_needs">Needs %1$s</string>
+    <string name="recipes_add_missing_cd">Add missing to shopping list</string>
+    <plurals name="recipes_added_items">
+        <item quantity="one">Added %d item to your shopping list</item>
+        <item quantity="other">Added %d items to your shopping list</item>
+    </plurals>
+    <string name="recipes_err_no_ingredients">No ingredients selected</string>
+    <string name="recipes_err_none_with_ingredients">No recipes found with the selected ingredients</string>
+    <string name="recipes_err_unexpected">Something went wrong</string>
+    <string name="recipes_err_no_category">No category chosen</string>
+    <string name="recipes_err_none_in_category">No recipes found in %1$s</string>
+
+    <!-- Search -->
+    <string name="recipes_search_no_results">No recipes found for \"%1$s\"\n\nTry another word: a recipe name, category or cuisine.</string>
+    <string name="recipes_search_placeholder">Search recipes, categories, cuisines…</string>
+    <string name="recipes_start_searching">Start searching</string>
+    <string name="recipes_start_searching_body">Find recipes by name, category or cuisine</string>
+
+    <!-- Recipe details -->
+    <string name="recipes_view_original">View original recipe</string>
+    <string name="recipes_credit_recipe">Recipe: %1$s</string>
+    <string name="recipes_credit_photo">Photo: %1$s</string>
+    <string name="recipes_credit_changes">Adapted from the original. Time, level and calories are estimates.</string>
+    <string name="recipes_share_recipe">Share recipe</string>
+    <string name="recipes_remove_saved">Remove from saved</string>
+    <string name="recipes_save_recipe">Save recipe</string>
+    <string name="recipes_stat_total">Total</string>
+    <string name="recipes_stat_level">Level</string>
+    <string name="recipes_stat_serves">Serves</string>
+    <string name="recipes_stat_kcal">kcal</string>
+    <string name="recipes_stat_kcal_value">~%1$d</string>
+    <string name="recipes_ai_estimates">AI estimates</string>
+    <string name="recipes_time_min">%1$d min</string>
+    <string name="recipes_time_h">%1$d h</string>
+    <string name="recipes_time_h_min_short">%1$dh %2$d</string>
+    <string name="recipes_time_h_min">%1$d h %2$d min</string>
+    <string name="recipes_fits_diet">Fits your diet</string>
+    <string name="recipes_not_fit_diet">Doesn\'t fit your diet</string>
+    <string name="recipes_diet_conflict">%1$s: %2$s</string>
+    <plurals name="recipes_cooked_times">
+        <item quantity="one">You\'ve cooked this once</item>
+        <item quantity="other">You\'ve cooked this %d×</item>
+    </plurals>
+    <string name="recipes_cooked_last">%1$s · last %2$s</string>
+    <string name="recipes_plan_it">Plan it</string>
+    <string name="recipes_i_cooked_it">I cooked it</string>
+    <string name="recipes_video">Video</string>
+    <string name="recipes_ingredients">Ingredients</string>
+    <plurals name="recipes_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="recipes_have_all_at_home">You have everything at home</string>
+    <string name="recipes_nothing_from_pantry">Nothing from your pantry yet</string>
+    <string name="recipes_home_progress">%1$d of %2$d at home · %3$d to get</string>
+    <string name="recipes_tap_to_tick">Tap to tick off what you\'ve gathered</string>
+    <plurals name="recipes_add_missing_button">
+        <item quantity="one">Add the missing item to my list</item>
+        <item quantity="other">Add %d missing to my list</item>
+    </plurals>
+    <string name="recipes_at_home">At home</string>
+    <string name="recipes_steps">Steps</string>
+    <string name="recipes_steps_done">%1$d/%2$d done</string>
+    <string name="recipes_no_instructions">No instructions for this recipe yet.</string>
+    <string name="recipes_start_cooking">Start cooking</string>
+    <string name="recipes_add_to_plan">Add to plan</string>
+    <string name="recipes_already_have_everything">You already have everything</string>
+    <string name="recipes_added_one">Added %1$s to your shopping list</string>
+    <plurals name="recipes_added_ingredients">
+        <item quantity="one">Added %d ingredient to your shopping list</item>
+        <item quantity="other">Added %d ingredients to your shopping list</item>
+    </plurals>
+
+    <!-- Share card and message -->
+    <string name="recipes_share_kcal">%1$d kcal</string>
+    <string name="recipes_share_a_recipe">A recipe</string>
+    <string name="recipes_share_ingredients">Ingredients:</string>
+    <string name="recipes_share_video">Video:</string>
+    <string name="recipes_share_source">Recipe:</string>
+    <string name="recipes_share_footer">Shared from Easy Kitchen</string>
+    <string name="recipes_share_more">+ %1$d more</string>
+    <string name="recipes_share_tagline">Cook it tonight</string>
+    <!-- Details restyle -->
+    <string name="recipes_stat_hands_on">Hands-on</string>
+    <string name="recipes_stat_kcal_serving">kcal / serving</string>
+    <string name="recipes_time_note_resting">%1$s in total, incl. marinating or resting</string>
+    <string name="recipes_time_note_waiting">Mostly waiting time</string>
+    <string name="recipes_cooked_short">Cooked</string>
+    <string name="recipes_method">Method</string>
+    <string name="recipes_fewer_servings">Fewer servings</string>
+    <string name="recipes_more_servings">More servings</string>
+    <string name="recipes_all_done">All done. Enjoy your meal!</string>
+    <string name="recipes_up_next">UP NEXT</string>
+    <plurals name="recipes_servings_count">
+        <item quantity="one">%1$d serving</item>
+        <item quantity="other">%1$d servings</item>
+    </plurals>
+    <plurals name="recipes_none_in_pantry">
+        <item quantity="one">%1$d ingredient · none in your pantry yet</item>
+        <item quantity="other">%1$d ingredients · none in your pantry yet</item>
+    </plurals>
+</resources>

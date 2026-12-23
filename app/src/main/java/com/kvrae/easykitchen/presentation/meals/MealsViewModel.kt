@@ -3,17 +3,24 @@ package com.kvrae.easykitchen.presentation.meals
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.toSavedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.data.remote.dto.asDto
 import com.kvrae.easykitchen.domain.model.FilterOptions
 import com.kvrae.easykitchen.domain.model.MealFilter
 import com.kvrae.easykitchen.domain.model.SortOption
+import com.kvrae.easykitchen.domain.model.DietProfile
+import com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase
 import com.kvrae.easykitchen.domain.usecases.DeleteSavedMealUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.isCompatible
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveMealUseCase
+import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.utils.getMealCategoryByTime
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -23,7 +30,38 @@ class MealsViewModel(
     private val saveMealUseCase: SaveMealUseCase,
     private val deleteSavedMealUseCase: DeleteSavedMealUseCase,
     private val getSavedMealsUseCase: GetSavedMealsUseCase,
+    observeDietProfile: ObserveDietProfileUseCase,
+    private val checkMealDiet: CheckMealDietUseCase,
 ) : ViewModel() {
+
+    private val _dietProfile = MutableStateFlow(DietProfile())
+    val dietProfile: StateFlow<DietProfile> = _dietProfile
+
+    /** Whether the Meals list hides recipes that don't fit the diet profile. */
+    private val _dietFilterEnabled = MutableStateFlow(true)
+    val dietFilterEnabled: StateFlow<Boolean> = _dietFilterEnabled
+
+    /** How many recipes the diet filter is currently hiding. */
+    private val _hiddenByDiet = MutableStateFlow(0)
+    val hiddenByDiet: StateFlow<Int> = _hiddenByDiet
+
+    /** Diet compatibility per meal id, computed once per profile (keyword checks over ~20 ingredients). */
+    @Volatile
+    private var compatibilityCache: Pair<DietProfile, MutableMap<String, Boolean>> =
+        DietProfile() to java.util.concurrent.ConcurrentHashMap()
+
+    private fun fitsDiet(meal: MealResponse): Boolean {
+        val profile = _dietProfile.value
+        if (!profile.isActive) return true
+        if (compatibilityCache.first != profile) compatibilityCache = profile to java.util.concurrent.ConcurrentHashMap()
+        val key = meal.idResponse ?: return checkMealDiet.isCompatible(meal, profile)
+        return compatibilityCache.second.getOrPut(key) { checkMealDiet.isCompatible(meal, profile) }
+    }
+
+    fun setDietFilterEnabled(enabled: Boolean) {
+        _dietFilterEnabled.value = enabled
+        applyFilter(_currentFilter.value)
+    }
 
     private val _mealState = MutableStateFlow<MealState>(MealState.Loading)
     val mealState : StateFlow<MealState> = _mealState
@@ -51,37 +89,56 @@ class MealsViewModel(
     private val _savedMealIds = MutableStateFlow<Set<String>>(emptySet())
     val savedMealIds: StateFlow<Set<String>> = _savedMealIds
 
+    // Declared before init, which starts the first load
+    private var loadJob: Job? = null
+
     init {
         fetchMeals()
         refreshSavedMeals()
+        viewModelScope.launch {
+            observeDietProfile().collect { profile ->
+                _dietProfile.value = profile
+                applyFilter(_currentFilter.value)
+            }
+        }
     }
 
-    private fun refreshSavedMeals() {
+    /** Reloads saved ids, e.g. after the saved screen changed them. */
+    fun refreshSavedMeals() {
         viewModelScope.launch {
             val saved = getSavedMealsUseCase()
             _savedMealIds.value = saved.mapNotNull { it.id }.toSet()
         }
     }
 
+    /** Loads recipes. Recipes already on screen stay there while the server is asked for newer ones. */
     fun fetchMeals() {
-        viewModelScope.launch {
-            _mealState.value = MealState.Loading
-            val result = getMealsUseCase()
-            result.fold(
-                onSuccess = { data ->
-                    _meals.value = data
-                    _filteredMeals.value = data
-                    updateFilterOptions(data)
-                    _mealState.value = MealState.Success(data)
-                    applyFilter(_currentFilter.value)
-                },
-                onFailure = { error ->
-                    _meals.value = emptyList()
-                    _filteredMeals.value = emptyList()
-                    _mealState.value = MealState.Error(error.message ?: "Failed to load data")
-                }
-            )
+        // Several screens ask for this; one request is enough, especially while the server wakes up
+        if (loadJob?.isActive == true) return
+        if (_meals.value.isEmpty()) _mealState.value = MealState.Loading
+        loadJob = viewModelScope.launch {
+            getMealsUseCase.observe().collect { result ->
+                result.fold(
+                    onSuccess = { data ->
+                        _meals.value = data
+                        updateFilterOptions(data)
+                        if (data.isEmpty()) showNoResults() else applyFilter(_currentFilter.value)
+                    },
+                    onFailure = { error ->
+                        if (_meals.value.isEmpty()) {
+                            _mealState.value = MealState.Error(
+                                error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
+                            )
+                        }
+                    }
+                )
+            }
         }
+    }
+
+    private fun showNoResults() {
+        _filteredMeals.value = emptyList()
+        _mealState.value = MealState.Error(UiText.Res(R.string.recipes_error_no_filter_results))
     }
 
     fun updateSearchQuery(query: String) {
@@ -95,6 +152,8 @@ class MealsViewModel(
         viewModelScope.launch {
             _currentFilter.value = filter
             var filtered = _meals.value
+            // Nothing to filter yet: keep showing the loading or error state
+            if (filtered.isEmpty()) return@launch
 
             // Apply search query filter
             if (filter.searchQuery.isNotBlank()) {
@@ -122,6 +181,19 @@ class MealsViewModel(
                 }
             }
 
+            // Apply diet profile
+            if (_dietFilterEnabled.value && _dietProfile.value.isActive) {
+                val before = filtered.size
+                // Keyword checks over every recipe: keep them off the main thread.
+                val list = filtered
+                filtered = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    list.filter { fitsDiet(it) }
+                }
+                _hiddenByDiet.value = before - filtered.size
+            } else {
+                _hiddenByDiet.value = 0
+            }
+
             // Apply sorting
             filtered = when (filter.sortBy) {
                 SortOption.NAME_ASC -> filtered.sortedBy { it.strMeal }
@@ -130,20 +202,18 @@ class MealsViewModel(
                 SortOption.AREA -> filtered.sortedBy { it.strArea }
             }
 
-            _filteredMeals.value = filtered
-            _mealState.value = if (filtered.isEmpty()) {
-                MealState.Error("No meals found matching your filters")
+            if (filtered.isEmpty()) {
+                showNoResults()
             } else {
-                MealState.Success(filtered)
+                _filteredMeals.value = filtered
+                _mealState.value = MealState.Success(filtered)
             }
         }
     }
 
     fun clearFilters() {
         viewModelScope.launch {
-            _currentFilter.value = MealFilter()
-            _filteredMeals.value = _meals.value
-            _mealState.value = MealState.Success(_meals.value)
+            applyFilter(MealFilter())
         }
     }
 
@@ -209,5 +279,5 @@ class MealsViewModel(
 sealed class MealState {
     data object Loading: MealState()
     data class Success(val data : List<MealResponse>): MealState()
-    data class Error(val message: String): MealState()
+    data class Error(val message: UiText): MealState()
 }

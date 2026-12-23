@@ -31,8 +31,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.unit.sp
 import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
+import com.kvrae.easykitchen.presentation.miscellaneous.components.SlowServerHint
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TextInput
 
 @Composable
@@ -44,7 +48,8 @@ fun EmailFPScreen(
 ) {
     var emailValue by remember { mutableStateOf("") }
     var isVisible by remember { mutableStateOf(false) }
-    var emailError by remember { mutableStateOf<String?>(null) }
+    var emailError by remember { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
 
     val emailState by viewModel.emailInputState.collectAsState()
 
@@ -59,7 +64,7 @@ fun EmailFPScreen(
             }
 
             is EmailInputState.Error -> {
-                onError((emailState as EmailInputState.Error).message)
+                onError((emailState as EmailInputState.Error).message.asString(context))
             }
 
             else -> {}
@@ -99,14 +104,14 @@ fun EmailFPScreen(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Email,
-                contentDescription = "Email recovery icon",
+                contentDescription = stringResource(R.string.account_fp_email_icon_description),
                 modifier = Modifier.size(60.dp),
                 tint = MaterialTheme.colorScheme.onBackground
             )
         }
 
         Text(
-            text = "Recover Your Account",
+            text = stringResource(R.string.account_fp_email_title),
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp
@@ -119,7 +124,7 @@ fun EmailFPScreen(
         )
 
         Text(
-            text = "Enter your email address and we'll send you a verification code to reset your password",
+            text = stringResource(R.string.account_fp_email_description),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 lineHeight = 20.sp
@@ -142,7 +147,7 @@ fun EmailFPScreen(
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),
                 placeholder = "name@example.com",
-                label = "Email Address",
+                label = stringResource(R.string.account_email_label),
                 value = emailValue,
                 onValueChange = { newValue ->
                     emailValue = newValue
@@ -151,7 +156,7 @@ fun EmailFPScreen(
                 leadingIcon = Icons.Rounded.Email,
                 enabled = !isLoading,
                 isError = emailError != null,
-                errorText = emailError ?: ""
+                errorText = emailError?.let { stringResource(it) } ?: ""
             )
         }
 
@@ -162,7 +167,7 @@ fun EmailFPScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .alpha(contentAlpha),
-            text = if (isLoading) "Sending..." else "Send Recovery Code",
+            text = if (isLoading) stringResource(R.string.account_fp_email_sending) else stringResource(R.string.account_fp_email_send),
             onClick = {
                 if (isEmailValid) {
                     viewModel.requestPasswordReset(ForgotPasswordValidator.sanitizeEmail(emailValue))
@@ -171,8 +176,10 @@ fun EmailFPScreen(
             enabled = isEmailValid && !isLoading
         )
 
+        SlowServerHint(waiting = isLoading, modifier = Modifier.padding(top = 16.dp))
+
         Text(
-            text = "We'll never share your email with anyone else",
+            text = stringResource(R.string.account_fp_email_privacy_note),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             textAlign = TextAlign.Center,

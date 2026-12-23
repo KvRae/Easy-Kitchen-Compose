@@ -32,8 +32,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.domain.model.MealFilter
 import com.kvrae.easykitchen.domain.model.SortOption
 import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
@@ -71,14 +74,14 @@ fun FilterBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Filter Meals",
+                    text = stringResource(R.string.recipes_filter_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Close"
+                        contentDescription = stringResource(R.string.recipes_close)
                     )
                 }
             }
@@ -87,7 +90,7 @@ fun FilterBottomSheet(
 
             // Sort By Section
             Text(
-                text = "Sort By",
+                text = stringResource(R.string.recipes_sort_by),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
@@ -101,7 +104,7 @@ fun FilterBottomSheet(
                     FilterChip(
                         selected = tempFilter.sortBy == option,
                         onClick = { tempFilter = tempFilter.copy(sortBy = option) },
-                        label = { Text(getSortLabel(option)) },
+                        label = { Text(stringResource(sortLabelRes(option))) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -116,7 +119,7 @@ fun FilterBottomSheet(
 
             // Categories Section
             Text(
-                text = "Categories",
+                text = stringResource(R.string.recipes_categories),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
@@ -152,7 +155,7 @@ fun FilterBottomSheet(
 
             // Areas Section
             Text(
-                text = "Areas",
+                text = stringResource(R.string.recipes_areas),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
@@ -199,14 +202,14 @@ fun FilterBottomSheet(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Clear All")
+                    Text(stringResource(R.string.recipes_clear_all))
                 }
                 FormButton(
                     onClick = {
                         onApplyFilter(tempFilter)
                         onDismiss()
                     },
-                    text = "Apply",
+                    text = stringResource(R.string.recipes_apply),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -214,12 +217,13 @@ fun FilterBottomSheet(
     }
 }
 
-private fun getSortLabel(option: SortOption): String {
+@StringRes
+private fun sortLabelRes(option: SortOption): Int {
     return when (option) {
-        SortOption.NAME_ASC -> "A-Z"
-        SortOption.NAME_DESC -> "Z-A"
-        SortOption.CATEGORY -> "Category"
-        SortOption.AREA -> "Area"
+        SortOption.NAME_ASC -> R.string.recipes_sort_az
+        SortOption.NAME_DESC -> R.string.recipes_sort_za
+        SortOption.CATEGORY -> R.string.recipes_sort_category
+        SortOption.AREA -> R.string.recipes_sort_area
     }
 }
 

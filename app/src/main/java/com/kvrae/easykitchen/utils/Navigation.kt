@@ -13,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
@@ -51,13 +53,20 @@ const val MAIN_SCREEN_ROUTE = "main"
 const val MEAL_DETAILS_SCREEN_ROUTE = "details"
 const val FILTERED_MEALS_ROUTE = "filtered_meals"
 const val BASKET_ROUTE = "basket"
+const val FOOD_SCAN_ROUTE = "food_scan"
 const val SAVED_MEALS_ROUTE = "saved_meals"
 const val SETTINGS_ROUTE = "settings"
+const val MEAL_PLANNER_ROUTE = "meal_planner"
+const val DIET_PROFILE_ROUTE = "diet_profile"
+const val COOK_MODE_ROUTE = "cook"
+const val COOK_JOURNAL_ROUTE = "journal"
+const val ADD_INGREDIENTS_ROUTE = "add_ingredients"
 // Main screen routes
 const val MAIN_HOME_ROUTE = "Home"
-const val MAIN_MEALS_ROUTE = "Meals"
-const val MAIN_COMPOSE_ROUTE = "Planner"
-const val MAIN_CHAT_ROUTE = "Chief"
+const val MAIN_MEALS_ROUTE = "Recipes"
+const val MAIN_PLAN_ROUTE = "Plan"
+const val MAIN_PANTRY_ROUTE = "Pantry"
+const val MAIN_CHAT_ROUTE = "Chef"
 
 
 const val SEARCH_BAR_LAYOUT_ROUTE = "search"
@@ -90,9 +99,21 @@ sealed class Screen(
 
     data object BasketScreen : Screen(BASKET_ROUTE)
 
+    data object FoodScanScreen : Screen(FOOD_SCAN_ROUTE)
+
     data object SavedMealsScreen : Screen(SAVED_MEALS_ROUTE)
 
     data object SettingsScreen : Screen(SETTINGS_ROUTE)
+
+    data object MealPlannerScreen : Screen(MEAL_PLANNER_ROUTE)
+
+    data object DietProfileScreen : Screen(DIET_PROFILE_ROUTE)
+
+    data object CookModeScreen : Screen(COOK_MODE_ROUTE)
+
+    data object CookJournalScreen : Screen(COOK_JOURNAL_ROUTE)
+
+    data object AddIngredientsScreen : Screen(ADD_INGREDIENTS_ROUTE)
 }
 
 // setting the navigation composable
@@ -103,6 +124,17 @@ fun Navigation() {
     val isNetworkOn = rememberNetworkConnectivity()
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
+
+    // Signs out from anywhere (drawer or settings) and returns to the login screen.
+    fun logout() {
+        scope.launch {
+            userPreferencesManager.clearUserData()
+            navController.navigate(Screen.LoginScreen.route) {
+                popUpTo(Screen.MainScreen.route) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
 
     NavHost(navController = navController, startDestination = Screen.SplashScreen.route) {
         composable(Screen.SplashScreen.route) {
@@ -138,17 +170,7 @@ fun Navigation() {
             MainScreen(
                 navController = navController,
                 isNetworkOn = isNetworkOn,
-                onLogout = {
-                    scope.launch {
-                        userPreferencesManager.clearUserData()
-                        navController.navigate(Screen.LoginScreen.route) {
-                            popUpTo(Screen.MainScreen.route) {
-                                inclusive = true
-                            }
-                            launchSingleTop = true
-                        }
-                    }
-                }
+                onLogout = ::logout
             )
         }
         composable("${Screen.MealDetailsScreen.route}/{mealId}") { backStackEntry ->
@@ -166,7 +188,7 @@ fun Navigation() {
 
             when (meal) {
                 null if mealId == null -> {
-                    Text("Meal not found")
+                    Text(stringResource(R.string.shell_meal_not_found))
                 }
                 null -> {
                     // Show lightweight placeholder while fetching/looking up the meal
@@ -186,6 +208,25 @@ fun Navigation() {
                     )
                 }
             }
+        }
+        composable("${Screen.CookModeScreen.route}/{mealId}") { backStackEntry ->
+            val mealId = backStackEntry.arguments?.getString("mealId")
+            val meals by mealsViewModel.meals.collectAsState()
+            LaunchedEffect(mealId, meals) {
+                if (mealId != null && meals.isEmpty()) mealsViewModel.fetchMeals()
+            }
+            val meal = remember(meals, mealId) { meals.firstOrNull { it.idResponse == mealId } }
+            if (meal == null) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else {
+                com.kvrae.easykitchen.presentation.cook.CookModeScreen(
+                    navController = navController,
+                    meal = meal.asMealDetail(),
+                )
+            }
+        }
+        composable(Screen.CookJournalScreen.route) {
+            com.kvrae.easykitchen.presentation.journal.CookJournalScreen(navController = navController)
         }
         composable(Screen.SearchLayout.route) {
             SearchScreen(
@@ -212,12 +253,31 @@ fun Navigation() {
         composable(Screen.BasketScreen.route) {
             BasketScreen(navController = navController)
         }
+        composable(Screen.AddIngredientsScreen.route) {
+            com.kvrae.easykitchen.presentation.ingrendient.AddIngredientsScreen(navController = navController)
+        }
+        composable(
+            route = "${Screen.FoodScanScreen.route}?source={source}",
+            arguments = listOf(androidx.navigation.navArgument("source") { defaultValue = "FRIDGE" })
+        ) { backStackEntry ->
+            val source = backStackEntry.arguments?.getString("source")
+                ?.let { name -> com.kvrae.easykitchen.domain.model.ScanSource.entries.firstOrNull { it.name == name } }
+                ?: com.kvrae.easykitchen.domain.model.ScanSource.FRIDGE
+            com.kvrae.easykitchen.presentation.scan.FoodScanScreen(navController = navController, source = source)
+        }
         composable(Screen.SavedMealsScreen.route) {
             com.kvrae.easykitchen.presentation.meals.SavedMealsScreen(navController = navController)
         }
+        composable(Screen.DietProfileScreen.route) {
+            com.kvrae.easykitchen.presentation.diet.DietProfileScreen(navController = navController)
+        }
+        composable(Screen.MealPlannerScreen.route) {
+            com.kvrae.easykitchen.presentation.planner.MealPlannerScreen(navController = navController)
+        }
         composable(Screen.SettingsScreen.route) {
             com.kvrae.easykitchen.presentation.settings.SettingsScreen(
-                navController = navController
+                navController = navController,
+                onLogout = ::logout
             )
         }
     }

@@ -6,38 +6,63 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.domain.model.AiException
+import com.kvrae.easykitchen.domain.model.AiProblem
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
-import com.kvrae.easykitchen.domain.usecases.GeminiChatUseCase
-import com.kvrae.easykitchen.domain.usecases.GetMessageLimitStatusUseCase
-import com.kvrae.easykitchen.domain.usecases.TryConsumeMessageUseCase
+import com.kvrae.easykitchen.domain.usecases.AskChefUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveChefLimitUseCase
+import com.kvrae.easykitchen.domain.usecases.RefreshChefLimitUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.util.DateProvider
+import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.utils.aiErrorText
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 class ChatViewModel(
-    private val geminiChatUseCase: GeminiChatUseCase,
-    private val tryConsumeMessageUseCase: TryConsumeMessageUseCase,
-    private val getMessageLimitStatusUseCase: GetMessageLimitStatusUseCase
+    private val askChef: AskChefUseCase,
+    observeLimit: ObserveChefLimitUseCase,
+    private val refreshChefLimit: RefreshChefLimitUseCase,
+    observeDietProfile: ObserveDietProfileUseCase,
+    observePantry: ObservePantryUseCase,
+    private val buildChefContext: BuildChefContextUseCase,
+    private val dateProvider: DateProvider,
 ) : ViewModel() {
+
+    /** Diet + pantry preamble for the AI chef, or null when there's nothing to tell it. */
+    val chefContext: StateFlow<String?> = combine(observeDietProfile(), observePantry()) { profile, pantry ->
+        buildChefContext(profile, pantry, LocalDate.parse(dateProvider.todayKey()))
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** User can switch personalisation off, e.g. to ask about a dish for someone else. */
+    private val _personalize = MutableStateFlow(true)
+    val personalize: StateFlow<Boolean> = _personalize
+
+    fun setPersonalize(enabled: Boolean) {
+        _personalize.value = enabled
+    }
     private val _chatState = MutableStateFlow<ChatState>(ChatState.Idle)
     val chatState: StateFlow<ChatState> = _chatState
 
-    private val maxDailyMessages = 5
-
-    private val _messageLimitStatus = MutableStateFlow<MessageLimitStatus>(
-        MessageLimitStatus.Allowed(remaining = maxDailyMessages, maxPerDay = maxDailyMessages)
-    )
-    val messageLimitStatus: StateFlow<MessageLimitStatus> = _messageLimitStatus
+    val messageLimitStatus: StateFlow<MessageLimitStatus> = observeLimit()
 
     var userMessage by mutableStateOf("")
 
     val chatMessages = mutableStateListOf<Message>()
 
 
-    init {
-        viewModelScope.launch {
-            _messageLimitStatus.value = getMessageLimitStatusUseCase(maxDailyMessages)
-        }
+    /** Asks the server how many questions are left, e.g. when the tab opens on a new day. */
+    fun refreshLimit() {
+        viewModelScope.launch { refreshChefLimit() }
     }
 
     fun sendMessage() {
@@ -45,16 +70,7 @@ class ChatViewModel(
             try {
                 _chatState.value = ChatState.Idle
                 if (userMessage.isBlank()) {
-                    _chatState.value = ChatState.Error("Please enter a message")
-                    return@launch
-                }
-
-                val limitStatus = tryConsumeMessageUseCase(maxDailyMessages)
-                _messageLimitStatus.value = limitStatus
-                if (limitStatus is MessageLimitStatus.LimitReached) {
-                    _chatState.value = ChatState.Error(
-                        "You have reached the daily limit of ${limitStatus.maxPerDay} messages. Try again tomorrow."
-                    )
+                    _chatState.value = ChatState.Error(UiText.Res(R.string.account_chat_error_empty_message))
                     return@launch
                 }
 
@@ -64,7 +80,8 @@ class ChatViewModel(
                 _chatState.value = ChatState.Loading
                 chatMessages.add(Message(Role.USER, currentMessage))
 
-                val response = geminiChatUseCase(currentMessage)
+                val context = if (_personalize.value) chefContext.value else null
+                val response = askChef(buildChefContext.wrap(context, currentMessage))
 
                 response.fold(
                     onSuccess = { result ->
@@ -72,19 +89,24 @@ class ChatViewModel(
                         chatMessages.add(Message(Role.ASSISTANT, result))
                     },
                     onFailure = { error ->
-                        val errorMsg = error.message ?: "Unable to get a response from Chef"
-                        _chatState.value = ChatState.Error(errorMsg)
+                        _chatState.value = errorState(error)
                         // Don't add error messages to chat history to keep it clean
                     }
                 )
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                val errorMsg = e.message ?: "An unexpected error occurred. Please try again."
-                _chatState.value = ChatState.Error(errorMsg)
+                _chatState.value = errorState(e)
             }
 
         }
     }
+
+    private fun errorState(error: Throwable) = ChatState.Error(
+        message = aiErrorText(error, limitReached = R.plurals.account_chat_limit_reached),
+        isNetworkError = (error as? AiException)?.problem == AiProblem.OFFLINE
+    )
 
     fun clearMessages() {
         chatMessages.clear()
@@ -97,7 +119,7 @@ sealed class ChatState {
     data object Idle : ChatState()
     data object Loading : ChatState()
     data class Success(val response: String) : ChatState()
-    data class Error(val message: String) : ChatState()
+    data class Error(val message: UiText, val isNetworkError: Boolean = false) : ChatState()
 }
 
 data class Message(

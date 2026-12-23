@@ -1,0 +1,22 @@
+<resources>
+    <string name="no_internet_connection">لا يوجد اتصال بالإنترنت</string>
+    <string name="meal_image">صورة الطبق</string>
+    <string name="search_meal">ابحث عن الأطباق</string>
+    <string name="watch_this_video_text">هل تريد مشاهدة هذا الفيديو؟</string>
+    <string name="favorite_icon_description">المفضلة</string>
+    <string name="warning_icon">تحذير</string>
+    <string name="text_field_icon">أيقونة حقل النص</string>
+    <string name="don_t_have_an_account">ليس لديك حساب؟</string>
+    <string name="sign_up">إنشاء حساب</string>
+    <string name="login">تسجيل الدخول</string>
+    <string name="sign_in_cancelled_by_user">تم إلغاء تسجيل الدخول</string>
+    <string name="message">رسالة…</string>
+    <string name="remember_me">تذكّرني</string>
+    <string name="forget_password">نسيت كلمة المرور؟</string>
+    <string name="ingredients">المكونات</string>
+    <string name="instructions">طريقة التحضير</string>
+    <string name="not_available">غير متوفر</string>
+    <!-- Saved meals -->
+    <string name="saved_meals">الأطباق المحفوظة</string>
+    <string name="saved_meals_subtitle">الأطباق التي أضفتها إلى المفضلة</string>
+</resources>

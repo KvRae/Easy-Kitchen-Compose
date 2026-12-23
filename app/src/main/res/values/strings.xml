@@ -1,21 +1,21 @@
 <resources>
-    <string name="app_name">Easy Kitchen</string>
-    <string name="no_internet_connection">No Internet Connection</string>
-    <string name="meal_image">meal image</string>
-    <string name="search_meal">Search For meals</string>
+    <string name="app_name" translatable="false">Easy Kitchen</string>
+    <string name="no_internet_connection">No internet connection</string>
+    <string name="meal_image">Meal image</string>
+    <string name="search_meal">Search for meals</string>
     <string name="watch_this_video_text">Do you want to watch this video?</string>
-    <string name="favorite_icon_description">Favorite Icon Button</string>
-    <string name="warning_icon">Warning Icon</string>
-    <string name="empty_string" />
-    <string name="text_field_icon">Text Filed Icon</string>
+    <string name="favorite_icon_description">Favorite</string>
+    <string name="warning_icon">Warning</string>
+    <string name="empty_string" translatable="false" />
+    <string name="text_field_icon">Text field icon</string>
     <string name="don_t_have_an_account">Don\'t have an account?</string>
-    <string name="sign_up">Sign Up</string>
-    <string name="login">Login</string>
-    <string name="sign_in_cancelled_by_user">Sign-in cancelled by user</string>
+    <string name="sign_up">Sign up</string>
+    <string name="login">Log in</string>
+    <string name="sign_in_cancelled_by_user">Sign-in cancelled</string>
     <string name="message">Message…</string>
-    <string name="remember_me">Remember Me</string>
-    <string name="forget_password">Forget Password?</string>
-    <string name="default_web_client_id">291647479976-m4mnp1cosgcivjjjmjapj2l5cso8o6kq.apps.googleusercontent.com</string>
+    <string name="remember_me">Remember me</string>
+    <string name="forget_password">Forgot password?</string>
+    <string name="default_web_client_id" translatable="false">291647479976-m4mnp1cosgcivjjjmjapj2l5cso8o6kq.apps.googleusercontent.com</string>
     <string name="ingredients">Ingredients</string>
     <string name="instructions">Instructions</string>
     <string name="not_available">N/A</string>

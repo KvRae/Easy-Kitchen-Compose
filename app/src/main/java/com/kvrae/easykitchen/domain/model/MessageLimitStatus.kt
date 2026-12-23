@@ -10,3 +10,6 @@ sealed class MessageLimitStatus {
         val maxPerDay: Int
     ) : MessageLimitStatus()
 }
+
+/** AI chef questions per day, shown until the server says how many there really are. */
+const val CHEF_MESSAGES_PER_DAY = 5

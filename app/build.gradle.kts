@@ -16,21 +16,23 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { properties.load(it) }
 }
 
+/** A setting from local.properties, or from the environment on CI. */
+fun setting(name: String): String? = properties.getProperty(name) ?: System.getenv(name)
+
 android {
     namespace = "com.kvrae.easykitchen"
     compileSdk = 36
 
     defaultConfig {
-        buildConfigField("String", "API_KEY", "\"${properties.getProperty("API_KEY")}\"")
-        buildConfigField("String", "BASE_URL", "\"${properties.getProperty("BASE_URL")}\"")
-        buildConfigField("String", "BASE_URL_TEST", "\"${properties.getProperty("BASE_URL_TEST")}\"")
-        buildConfigField("String", "CHAT_BASE_URL", "\"${properties.getProperty("CHAT_BASE_URL")}\"")
+        buildConfigField("String", "BASE_URL", "\"${setting("BASE_URL")}\"")
+        buildConfigField("String", "BASE_URL_TEST", "\"${setting("BASE_URL_TEST")}\"")
+        buildConfigField("String", "CHAT_BASE_URL", "\"${setting("CHAT_BASE_URL")}\"")
 
         applicationId = "com.kvrae.easykitchen"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -38,9 +40,22 @@ android {
         }
     }
 
+    // Set by the release workflow; without it, release builds stay unsigned as before.
+    val releaseKeystore = System.getenv("RELEASE_KEYSTORE_FILE")
+    if (releaseKeystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseKeystore)
+            storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -55,10 +70,6 @@ android {
         buildConfig = true
         compose = true
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
     kotlinOptions {
         freeCompilerArgs = listOf("-XXLanguage:+WhenGuards")
     }
@@ -66,13 +77,6 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-    sourceSets {
-        getByName("main") {
-            assets {
-                srcDirs("src\\main\\assets", "src\\main\\assets")
-            }
         }
     }
     room {
@@ -90,6 +94,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
@@ -111,7 +116,6 @@ dependencies {
     // Room
     implementation(libs.bundles.room)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.google.identity.googleid)
     ksp(libs.androidx.room.compiler)
     // google auth
     implementation(libs.google.auth.service)
@@ -128,7 +132,6 @@ dependencies {
     implementation(libs.google.accompanist.permissions)
 
     // Gemini
-    implementation(libs.google.generativeai)
 
     // Credential Manager and Google Identity
     implementation(libs.androidx.credentials)

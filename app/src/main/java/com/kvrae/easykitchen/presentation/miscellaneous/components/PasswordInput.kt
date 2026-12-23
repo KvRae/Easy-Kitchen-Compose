@@ -119,7 +119,7 @@ fun PasswordInput(
                         } else {
                             Icons.Rounded.VisibilityOff
                         },
-                        contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+                        contentDescription = stringResource(if (isPasswordVisible) R.string.shell_hide_password else R.string.shell_show_password),
                         tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

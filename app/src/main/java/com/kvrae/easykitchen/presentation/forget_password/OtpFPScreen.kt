@@ -32,8 +32,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import androidx.compose.ui.unit.sp
 import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
+import com.kvrae.easykitchen.presentation.miscellaneous.components.SlowServerHint
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TextInput
 
 @Composable
@@ -45,7 +49,8 @@ fun OtpFPScreen(
 ) {
     var otpValue by remember { mutableStateOf("") }
     var isVisible by remember { mutableStateOf(false) }
-    var otpError by remember { mutableStateOf<String?>(null) }
+    var otpError by remember { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
 
     val otpState by viewModel.otpVerificationState.collectAsState()
 
@@ -60,7 +65,7 @@ fun OtpFPScreen(
             }
 
             is OtpVerificationState.Error -> {
-                onError((otpState as OtpVerificationState.Error).message)
+                onError((otpState as OtpVerificationState.Error).message.asString(context))
             }
 
             else -> {}
@@ -100,14 +105,14 @@ fun OtpFPScreen(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Lock,
-                contentDescription = "Verification icon",
+                contentDescription = stringResource(R.string.account_fp_otp_icon_description),
                 modifier = Modifier.size(60.dp),
                 tint = MaterialTheme.colorScheme.onBackground
             )
         }
 
         Text(
-            text = "Verify Your Email",
+            text = stringResource(R.string.account_fp_otp_title),
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp
@@ -120,7 +125,7 @@ fun OtpFPScreen(
         )
 
         Text(
-            text = "We've sent a verification code to your email address. Please enter it below to continue.",
+            text = stringResource(R.string.account_fp_otp_description),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 lineHeight = 20.sp
@@ -143,7 +148,7 @@ fun OtpFPScreen(
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),
                 placeholder = "000000",
-                label = "Verification Code",
+                label = stringResource(R.string.account_fp_otp_label),
                 value = otpValue,
                 onValueChange = { newValue ->
                     val sanitized = ForgotPasswordValidator.sanitizeOtp(newValue)
@@ -153,7 +158,7 @@ fun OtpFPScreen(
                 leadingIcon = Icons.Rounded.CheckCircle,
                 enabled = !isLoading,
                 isError = otpError != null,
-                errorText = otpError ?: ""
+                errorText = otpError?.let { stringResource(it) } ?: ""
             )
         }
 
@@ -164,7 +169,7 @@ fun OtpFPScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .alpha(contentAlpha),
-            text = if (isLoading) "Verifying..." else "Verify Code",
+            text = if (isLoading) stringResource(R.string.account_fp_otp_verifying) else stringResource(R.string.account_fp_otp_verify),
             onClick = {
                 if (isOtpValid) {
                     viewModel.verifyResetCode(otpValue)
@@ -173,8 +178,10 @@ fun OtpFPScreen(
             enabled = isOtpValid && !isLoading
         )
 
+        SlowServerHint(waiting = isLoading, modifier = Modifier.padding(top = 16.dp))
+
         Text(
-            text = "Didn't receive the code? Check your spam folder or request a new one.",
+            text = stringResource(R.string.account_fp_otp_help),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             textAlign = TextAlign.Center,

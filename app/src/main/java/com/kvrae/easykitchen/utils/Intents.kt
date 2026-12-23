@@ -4,11 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.core.net.toUri
+import com.kvrae.easykitchen.R
 
 fun openYoutube(
     uri: String,
     context: Context,
-    errorText: String = "Youtube not installed"
+    errorText: String? = null
 ) {
     try {
         val intent = Intent(Intent.ACTION_VIEW, uri.toUri())
@@ -16,11 +17,8 @@ fun openYoutube(
         intent.setPackage("com.google.android.youtube")
         context.startActivity(intent)
     } catch (_: Exception) {
-        Toast.makeText(
-            context,
-            errorText,
-            Toast.LENGTH_SHORT
-        ).show()
+        // No YouTube app: fall back to the browser.
+        openUrl(uri, context, errorText)
     }
 }
 
@@ -28,7 +26,7 @@ fun openYoutube(
 fun openUrl(
     uri: String,
     context: Context,
-    errorText: String = "Browser not installed"
+    errorText: String? = null
 ) {
     try {
         val intent = Intent(Intent.ACTION_VIEW, uri.toUri())
@@ -37,7 +35,7 @@ fun openUrl(
     } catch (_: Exception) {
         Toast.makeText(
             context,
-            errorText,
+            errorText ?: context.getString(R.string.shell_browser_missing),
             Toast.LENGTH_SHORT
         ).show()
     }

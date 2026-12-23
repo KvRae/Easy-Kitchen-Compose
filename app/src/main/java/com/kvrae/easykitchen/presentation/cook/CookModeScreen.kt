@@ -1,0 +1,486 @@
+package com.kvrae.easykitchen.presentation.cook
+
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Done
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.kvrae.easykitchen.data.remote.dto.MealDetail
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
+
+/**
+ * Hands-busy cooking view: one step per page in large type, the screen kept awake,
+ * and one-tap timers for durations found in each step.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CookModeScreen(navController: NavController, meal: MealDetail) {
+    val viewModel = koinViewModel<CookModeViewModel>()
+    LaunchedEffect(meal.id) { viewModel.load(meal) }
+    val steps by viewModel.steps.collectAsState()
+    val timers by viewModel.timers.collectAsState()
+    val checked by viewModel.checkedIngredients.collectAsState()
+
+    val pagerState = rememberPagerState { steps.size }
+    val scope = rememberCoroutineScope()
+    var showIngredients by rememberSaveable { mutableStateOf(false) }
+    var confirmExit by remember { mutableStateOf(false) }
+    var showLogCooked by remember { mutableStateOf(false) }
+    var showChef by rememberSaveable { mutableStateOf(false) }
+    val chefViewModel = koinViewModel<CookChefViewModel>()
+    val chefExchanges by chefViewModel.exchanges.collectAsState()
+    val chefLimit by chefViewModel.limit.collectAsState()
+    val journalViewModel = koinViewModel<com.kvrae.easykitchen.presentation.journal.CookJournalViewModel>()
+    val context = LocalContext.current
+
+    KeepScreenOn()
+
+    LaunchedEffect(Unit) {
+        viewModel.finished.collect { alertTimerDone(context) }
+    }
+
+    val hasActiveTimers = timers.any { it.isRunning }
+    fun exit() {
+        if (hasActiveTimers) confirmExit = true else navController.popBackStack()
+    }
+    BackHandler(enabled = hasActiveTimers) { confirmExit = true }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                navigationIcon = {
+                    IconButton(onClick = ::exit) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.kitchen_cook_exit)) }
+                },
+                title = {
+                    Column {
+                        Text(
+                            meal.name.orEmpty(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (steps.isNotEmpty()) {
+                            Text(
+                                stringResource(R.string.kitchen_cook_step_of, pagerState.currentPage + 1, steps.size),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    TextButton(onClick = { showIngredients = true }) {
+                        Icon(Icons.AutoMirrored.Rounded.List, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.kitchen_cook_ingredients))
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            if (steps.isNotEmpty()) {
+                val isFirst = pagerState.currentPage == 0
+                val isLast = pagerState.currentPage == steps.lastIndex
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+                        enabled = !isFirst,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.kitchen_cook_back))
+                    }
+                    Button(
+                        onClick = {
+                            if (isLast) {
+                                if (hasActiveTimers) confirmExit = true else showLogCooked = true
+                            }
+                            else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(stringResource(if (isLast) R.string.kitchen_cook_finish else R.string.kitchen_cook_next))
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            if (isLast) Icons.Rounded.Done else Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null
+                        )
+                    }
+                }
+            }
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+        ) {
+            if (steps.isEmpty()) {
+                Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.kitchen_cook_no_steps), style = MaterialTheme.typography.bodyLarge)
+                }
+                return@Column
+            }
+            LinearProgressIndicator(
+                progress = { (pagerState.currentPage + 1f) / steps.size },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+            )
+            if (timers.isNotEmpty()) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(timers, key = { it.id }) { timer ->
+                        TimerCard(
+                            timer = timer,
+                            onPause = { viewModel.pause(timer.id) },
+                            onResume = { viewModel.resume(timer.id) },
+                            onAddMinute = { viewModel.addMinute(timer.id) },
+                            onCancel = { viewModel.cancel(timer.id) },
+                        )
+                    }
+                }
+            }
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                pageSpacing = 16.dp
+            ) { page ->
+                StepPage(
+                    index = page,
+                    step = steps[page],
+                    onAskChef = {
+                        chefViewModel.refreshLimit()
+                        showChef = true
+                    },
+                    onStartTimer = { detected ->
+                        viewModel.startTimer(context.getString(R.string.kitchen_cook_timer_label, page + 1, detected.text), detected.seconds)
+                    }
+                )
+            }
+        }
+    }
+
+    if (showChef) {
+        ModalBottomSheet(
+            onDismissRequest = { showChef = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            val stepIndex = pagerState.currentPage
+            AskChefSheet(
+                stepNumber = stepIndex + 1,
+                exchanges = chefExchanges,
+                limit = chefLimit,
+                onAsk = { question -> chefViewModel.ask(meal, steps.map { it.text }, stepIndex, question) }
+            )
+        }
+    }
+
+    if (showIngredients) {
+        ModalBottomSheet(onDismissRequest = { showIngredients = false }) {
+            IngredientsChecklist(meal = meal, checked = checked, onToggle = viewModel::toggleIngredient)
+        }
+    }
+
+    if (showLogCooked) {
+        com.kvrae.easykitchen.presentation.journal.LogCookedDialog(
+            mealName = meal.name.orEmpty(),
+            today = journalViewModel.today,
+            dismissLabel = stringResource(R.string.kitchen_cook_skip),
+            onDismiss = {
+                showLogCooked = false
+                navController.popBackStack()
+            },
+            onSave = { day, rating, note ->
+                journalViewModel.log(meal, day, rating, note)
+                android.widget.Toast.makeText(context, context.getString(R.string.kitchen_journal_logged), android.widget.Toast.LENGTH_SHORT).show()
+                showLogCooked = false
+                navController.popBackStack()
+            }
+        )
+    }
+
+    if (confirmExit) {
+        AlertDialog(
+            onDismissRequest = { confirmExit = false },
+            title = { Text(stringResource(R.string.kitchen_cook_leave_title)) },
+            text = { Text(stringResource(R.string.kitchen_cook_leave_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmExit = false
+                    navController.popBackStack()
+                }) { Text(stringResource(R.string.kitchen_cook_leave)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(stringResource(R.string.kitchen_cook_keep_cooking)) } }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StepPage(
+    index: Int,
+    step: CookStep,
+    onAskChef: () -> Unit,
+    onStartTimer: (com.kvrae.easykitchen.domain.util.DetectedTimer) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = 16.dp)
+    ) {
+        Text(
+            stringResource(R.string.kitchen_cook_step_number, index + 1),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            step.text,
+            style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, lineHeight = 36.sp),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        if (step.timers.isNotEmpty()) {
+            Spacer(Modifier.height(24.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                step.timers.forEach { timer ->
+                    AssistChip(
+                        onClick = { onStartTimer(timer) },
+                        label = { Text(stringResource(R.string.kitchen_cook_start_timer, formatClock(timer.seconds * 1000L))) },
+                        leadingIcon = { Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(28.dp))
+        FilledTonalButton(onClick = onAskChef, shape = CircleShape) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.kitchen_cook_chef_button), fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun TimerCard(
+    timer: CookTimer,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onAddMinute: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val done = timer.isFinished
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = if (done) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Column(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
+            Text(
+                timer.label,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.width(150.dp)
+            )
+            Text(
+                if (done) stringResource(R.string.kitchen_cook_timer_done) else formatClock(timer.remainingMillis),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!done) {
+                    IconButton(onClick = if (timer.isRunning) onPause else onResume, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            if (timer.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = stringResource(if (timer.isRunning) R.string.kitchen_cook_pause else R.string.kitchen_cook_resume)
+                        )
+                    }
+                }
+                TextButton(onClick = onAddMinute) { Text(stringResource(R.string.kitchen_cook_add_minute)) }
+                IconButton(onClick = onCancel, modifier = Modifier.size(36.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(if (done) R.string.kitchen_cook_dismiss else R.string.kitchen_cook_cancel_timer))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IngredientsChecklist(meal: MealDetail, checked: Set<Int>, onToggle: (Int) -> Unit) {
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+        item {
+            Text(stringResource(R.string.kitchen_cook_ingredients), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.kitchen_cook_tick_off),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+        items(meal.ingredients.size) { index ->
+            val isChecked = index in checked
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onToggle(index) }
+                    .padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(checked = isChecked, onCheckedChange = { onToggle(index) })
+                Text(
+                    meal.ingredients[index],
+                    style = MaterialTheme.typography.bodyLarge,
+                    textDecoration = if (isChecked) TextDecoration.LineThrough else null,
+                    modifier = Modifier.weight(1f)
+                )
+                meal.measures.getOrNull(index)?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Keeps the display awake while cook mode is on screen. */
+@Composable
+private fun KeepScreenOn() {
+    val view = LocalView.current
+    val prefs = org.koin.compose.koinInject<com.kvrae.easykitchen.utils.UserPreferencesManager>()
+    val enabled by prefs.keepScreenOnWhileCooking.collectAsState(initial = true)
+    DisposableEffect(view, enabled) {
+        view.keepScreenOn = enabled
+        onDispose { view.keepScreenOn = false }
+    }
+}
+
+/** Plays the alarm sound and vibrates for a few seconds. */
+private suspend fun alertTimerDone(context: Context) {
+    val vibrator = context.getSystemService(Vibrator::class.java)
+    vibrator?.takeIf { it.hasVibrator() }?.vibrate(
+        VibrationEffect.createWaveform(longArrayOf(0, 400, 200, 400, 200, 400), -1)
+    )
+    val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+    val ringtone = uri?.let { RingtoneManager.getRingtone(context, it) } ?: return
+    ringtone.audioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+    try {
+        ringtone.play()
+        delay(4_000)
+    } finally {
+        ringtone.stop()
+    }
+}

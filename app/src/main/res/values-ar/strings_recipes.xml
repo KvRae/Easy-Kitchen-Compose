@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="recipes_back">رجوع</string>
+    <string name="recipes_close">إغلاق</string>
+    <string name="recipes_done">تم</string>
+    <string name="recipes_search">بحث</string>
+    <plurals name="recipes_count">
+        <item quantity="zero">لا توجد وصفات</item>
+        <item quantity="one">وصفة واحدة</item>
+        <item quantity="two">وصفتان</item>
+        <item quantity="few">%d وصفات</item>
+        <item quantity="many">%d وصفة</item>
+        <item quantity="other">%d وصفة</item>
+    </plurals>
+
+    <!-- Recipes tab -->
+    <string name="recipes_all">الكل</string>
+    <string name="recipes_clear">مسح</string>
+    <string name="recipes_no_match_title">لا توجد وصفات مطابقة</string>
+    <string name="recipes_no_match_body">جرّب كلمة أو فئة أخرى، أو امسح عوامل التصفية.</string>
+    <string name="recipes_clear_filters">مسح عوامل التصفية</string>
+    <string name="recipes_error_load">تعذّر تحميل الوصفات</string>
+    <string name="recipes_error_no_filter_results">لا توجد وصفات تطابق عوامل التصفية</string>
+    <string name="recipes_search_hint">ابحث عن وصفة</string>
+    <string name="recipes_clear_search">مسح البحث</string>
+    <string name="recipes_filters">التصفية</string>
+
+    <!-- Filter sheet -->
+    <string name="recipes_filter_title">تصفية الوصفات</string>
+    <string name="recipes_sort_by">ترتيب حسب</string>
+    <string name="recipes_categories">الفئات</string>
+    <string name="recipes_areas">المطابخ</string>
+    <string name="recipes_clear_all">مسح الكل</string>
+    <string name="recipes_apply">تطبيق</string>
+    <string name="recipes_sort_az">أ–ي</string>
+    <string name="recipes_sort_za">ي–أ</string>
+    <string name="recipes_sort_category">الفئة</string>
+    <string name="recipes_sort_area">المطبخ</string>
+
+    <!-- Diet filter banner -->
+    <string name="recipes_diet_matching">مناسبة لنظامك الغذائي</string>
+    <string name="recipes_diet_showing_all">عرض كل الوصفات</string>
+    <plurals name="recipes_diet_hidden">
+        <item quantity="zero">%1$s</item>
+        <item quantity="one">%1$s · وصفة مخفية</item>
+        <item quantity="two">%1$s · وصفتان مخفيتان</item>
+        <item quantity="few">%1$s · %2$d وصفات مخفية</item>
+        <item quantity="many">%1$s · %2$d وصفة مخفية</item>
+        <item quantity="other">%1$s · %2$d وصفة مخفية</item>
+    </plurals>
+
+    <!-- Saved recipes -->
+    <string name="recipes_saved_title">الوصفات المحفوظة</string>
+    <string name="recipes_saved_subtitle_empty">وصفاتك المفضلة في مكان واحد</string>
+    <string name="recipes_saved_empty">لا شيء محفوظ بعد</string>
+    <string name="recipes_saved_empty_hint">اضغط على القلب في أي وصفة لحفظها هنا</string>
+    <string name="recipes_removed">تمت إزالة %1$s</string>
+    <string name="recipes_undo">تراجع</string>
+
+    <!-- Filtered recipes -->
+    <string name="recipes_what_you_can_cook">ما يمكنك طهيه</string>
+    <string name="recipes_in_category">وصفات هذه الفئة</string>
+    <string name="recipes_with_ingredients">مع %1$s</string>
+    <plurals name="recipes_with_n_ingredients">
+        <item quantity="zero">بدون مكونات</item>
+        <item quantity="one">بمكوّنك</item>
+        <item quantity="two">بمكوّنيك</item>
+        <item quantity="few">بمكوّناتك الـ%d</item>
+        <item quantity="many">بمكوّناتك الـ%d</item>
+        <item quantity="other">بمكوّناتك الـ%d</item>
+    </plurals>
+    <string name="recipes_no_recipes_found">لم نجد وصفات</string>
+    <string name="recipes_uses_all">تستخدم كل مكوّناتك</string>
+    <string name="recipes_uses_some">تستخدم بعضها</string>
+    <string name="recipes_ready_to_cook">جاهزة للطهي</string>
+    <string name="recipes_have_everything">لديك كل شيء</string>
+    <string name="recipes_almost_there">اقتربت</string>
+    <string name="recipes_almost_there_sub">ينقصك من 1 إلى %1$d فقط</string>
+    <string name="recipes_more_ideas">أفكار أخرى</string>
+    <string name="recipes_more_ideas_sub">تستخدم بعض ما لديك</string>
+    <string name="recipes_badge_ready">جاهزة</string>
+    <string name="recipes_badge_missing">ينقص %1$d</string>
+    <string name="recipes_needs">تحتاج: %1$s</string>
+    <string name="recipes_add_missing_cd">أضف الناقص إلى قائمة التسوق</string>
+    <plurals name="recipes_added_items">
+        <item quantity="zero">لم تتم إضافة أي عنصر إلى قائمة التسوق</item>
+        <item quantity="one">تمت إضافة عنصر واحد إلى قائمة التسوق</item>
+        <item quantity="two">تمت إضافة عنصرين إلى قائمة التسوق</item>
+        <item quantity="few">تمت إضافة %d عناصر إلى قائمة التسوق</item>
+        <item quantity="many">تمت إضافة %d عنصرًا إلى قائمة التسوق</item>
+        <item quantity="other">تمت إضافة %d عنصر إلى قائمة التسوق</item>
+    </plurals>
+    <string name="recipes_err_no_ingredients">لم تختر أي مكوّن</string>
+    <string name="recipes_err_none_with_ingredients">لا توجد وصفات بالمكوّنات المختارة</string>
+    <string name="recipes_err_unexpected">حدث خطأ ما</string>
+    <string name="recipes_err_no_category">لم تختر أي فئة</string>
+    <string name="recipes_err_none_in_category">لا توجد وصفات في %1$s</string>
+
+    <!-- Search -->
+    <string name="recipes_search_no_results">لا توجد وصفات لـ«%1$s»\n\nجرّب كلمة أخرى: اسم وصفة أو فئة أو مطبخ.</string>
+    <string name="recipes_search_placeholder">ابحث عن وصفات، فئات، مطابخ…</string>
+    <string name="recipes_start_searching">ابدأ البحث</string>
+    <string name="recipes_start_searching_body">ابحث عن الوصفات بالاسم أو الفئة أو المطبخ</string>
+
+    <!-- Recipe details -->
+    <string name="recipes_view_original">عرض الوصفة الأصلية</string>
+    <string name="recipes_credit_recipe">الوصفة: %1$s</string>
+    <string name="recipes_credit_photo">الصورة: %1$s</string>
+    <string name="recipes_credit_changes">مقتبسة من الأصل. الوقت والمستوى والسعرات تقديرية.</string>
+    <string name="recipes_share_recipe">مشاركة الوصفة</string>
+    <string name="recipes_remove_saved">إزالة من المحفوظات</string>
+    <string name="recipes_save_recipe">حفظ الوصفة</string>
+    <string name="recipes_stat_total">المدة</string>
+    <string name="recipes_stat_level">المستوى</string>
+    <string name="recipes_stat_serves">حصص</string>
+    <string name="recipes_stat_kcal">سعرة</string>
+    <string name="recipes_stat_kcal_value">~%1$d</string>
+    <string name="recipes_ai_estimates">تقديرات بالذكاء الاصطناعي</string>
+    <string name="recipes_time_min">%1$d د</string>
+    <string name="recipes_time_h">%1$d س</string>
+    <string name="recipes_time_h_min_short">%1$d س %2$d د</string>
+    <string name="recipes_time_h_min">%1$d س %2$d د</string>
+    <string name="recipes_fits_diet">مناسبة لنظامك الغذائي</string>
+    <string name="recipes_not_fit_diet">غير مناسبة لنظامك الغذائي</string>
+    <string name="recipes_diet_conflict">%1$s: %2$s</string>
+    <plurals name="recipes_cooked_times">
+        <item quantity="zero">لم تطهها بعد</item>
+        <item quantity="one">طهوتها مرة واحدة</item>
+        <item quantity="two">طهوتها مرتين</item>
+        <item quantity="few">طهوتها %d مرات</item>
+        <item quantity="many">طهوتها %d مرة</item>
+        <item quantity="other">طهوتها %d مرة</item>
+    </plurals>
+    <string name="recipes_cooked_last">%1$s · آخر مرة %2$s</string>
+    <string name="recipes_plan_it">خطّط لها</string>
+    <string name="recipes_i_cooked_it">طهوتها</string>
+    <string name="recipes_video">فيديو</string>
+    <string name="recipes_ingredients">المكوّنات</string>
+    <plurals name="recipes_items">
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%d عناصر</item>
+        <item quantity="many">%d عنصرًا</item>
+        <item quantity="other">%d عنصر</item>
+    </plurals>
+    <string name="recipes_have_all_at_home">لديك كل شيء في المنزل</string>
+    <string name="recipes_nothing_from_pantry">لا شيء من مخزنك بعد</string>
+    <string name="recipes_home_progress">%1$d من %2$d في المنزل · %3$d للشراء</string>
+    <string name="recipes_tap_to_tick">اضغط لتأشير ما جمعته</string>
+    <plurals name="recipes_add_missing_button">
+        <item quantity="zero">لا شيء ناقص</item>
+        <item quantity="one">أضف العنصر الناقص إلى قائمتي</item>
+        <item quantity="two">أضف العنصرين الناقصين إلى قائمتي</item>
+        <item quantity="few">أضف %d عناصر ناقصة إلى قائمتي</item>
+        <item quantity="many">أضف %d عنصرًا ناقصًا إلى قائمتي</item>
+        <item quantity="other">أضف %d عنصر ناقص إلى قائمتي</item>
+    </plurals>
+    <string name="recipes_at_home">في المنزل</string>
+    <string name="recipes_steps">الخطوات</string>
+    <string name="recipes_steps_done">تم %1$d/%2$d</string>
+    <string name="recipes_no_instructions">لا توجد تعليمات لهذه الوصفة بعد.</string>
+    <string name="recipes_start_cooking">ابدأ الطهي</string>
+    <string name="recipes_add_to_plan">أضف إلى الخطة</string>
+    <string name="recipes_already_have_everything">لديك كل شيء بالفعل</string>
+    <string name="recipes_added_one">تمت إضافة %1$s إلى قائمة التسوق</string>
+    <plurals name="recipes_added_ingredients">
+        <item quantity="zero">لم تتم إضافة أي مكوّن إلى قائمة التسوق</item>
+        <item quantity="one">تمت إضافة مكوّن واحد إلى قائمة التسوق</item>
+        <item quantity="two">تمت إضافة مكوّنين إلى قائمة التسوق</item>
+        <item quantity="few">تمت إضافة %d مكوّنات إلى قائمة التسوق</item>
+        <item quantity="many">تمت إضافة %d مكوّنًا إلى قائمة التسوق</item>
+        <item quantity="other">تمت إضافة %d مكوّن إلى قائمة التسوق</item>
+    </plurals>
+
+    <!-- Share card and message -->
+    <string name="recipes_share_kcal">%1$d سعرة</string>
+    <string name="recipes_share_a_recipe">وصفة</string>
+    <string name="recipes_share_ingredients">المكوّنات:</string>
+    <string name="recipes_share_video">فيديو:</string>
+    <string name="recipes_share_source">الوصفة:</string>
+    <string name="recipes_share_footer">تمت المشاركة من Easy Kitchen</string>
+    <string name="recipes_share_more">+ %1$d أخرى</string>
+    <string name="recipes_share_tagline">اطهها الليلة</string>
+    <!-- Details restyle -->
+    <string name="recipes_stat_hands_on">وقت العمل</string>
+    <string name="recipes_stat_kcal_serving">سعرة / حصة</string>
+    <string name="recipes_time_note_resting">%1$s إجمالًا، مع وقت النقع أو الراحة</string>
+    <string name="recipes_time_note_waiting">معظمه وقت انتظار</string>
+    <string name="recipes_cooked_short">طبختها</string>
+    <string name="recipes_method">طريقة التحضير</string>
+    <string name="recipes_fewer_servings">حصص أقل</string>
+    <string name="recipes_more_servings">حصص أكثر</string>
+    <string name="recipes_all_done">انتهيت. بالهناء والشفاء!</string>
+    <string name="recipes_up_next">التالي</string>
+    <plurals name="recipes_servings_count">
+        <item quantity="zero">%1$d حصة</item>
+        <item quantity="one">حصة واحدة</item>
+        <item quantity="two">حصتان</item>
+        <item quantity="few">%1$d حصص</item>
+        <item quantity="many">%1$d حصة</item>
+        <item quantity="other">%1$d حصة</item>
+    </plurals>
+    <plurals name="recipes_none_in_pantry">
+        <item quantity="zero">%1$d مكوّن · لا شيء منها في مخزنك بعد</item>
+        <item quantity="one">مكوّن واحد · ليس في مخزنك بعد</item>
+        <item quantity="two">مكوّنان · لا شيء منهما في مخزنك بعد</item>
+        <item quantity="few">%1$d مكوّنات · لا شيء منها في مخزنك بعد</item>
+        <item quantity="many">%1$d مكوّنًا · لا شيء منها في مخزنك بعد</item>
+        <item quantity="other">%1$d مكوّن · لا شيء منها في مخزنك بعد</item>
+    </plurals>
+</resources>

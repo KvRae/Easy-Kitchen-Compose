@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.kvrae.easykitchen.data.local.entity.Meal
 
 @Dao
@@ -22,4 +23,11 @@ interface MealDao {
 
     @Query("SELECT COUNT(*) FROM meal")
     suspend fun getMealCount(): Int
+
+    /** Atomically replaces the cached meals so a failed insert never leaves the cache empty. */
+    @Transaction
+    suspend fun replaceAll(meals: List<Meal>) {
+        deleteAllMeals()
+        insertMeals(meals)
+    }
 }

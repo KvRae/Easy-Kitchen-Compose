@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -53,7 +54,10 @@ import com.kvrae.easykitchen.data.remote.dto.Category
 import com.kvrae.easykitchen.data.remote.dto.Ingredient
 import com.kvrae.easykitchen.data.remote.dto.Meal
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
-import com.kvrae.easykitchen.utils.INGREDIENT_IMAGE_URL
+import androidx.compose.foundation.Image
+import com.kvrae.easykitchen.domain.util.ingredientImageUrl
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ingredientPlaceholder
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import com.valentinilk.shimmer.shimmer
 
 @Composable
@@ -87,6 +91,7 @@ fun MealCard(
         ) {
             SubcomposeAsyncImage(
                 model = meal.image.orEmpty(),
+                error = { Image(mealPlaceholder(meal.name), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) },
                 loading = {
                     Box {
                         MealShimmerCard()
@@ -183,6 +188,7 @@ fun CategoryCard(
                 ) {
                 SubcomposeAsyncImage(
                     model = category.image.orEmpty(),
+                    error = { Image(mealPlaceholder(category.name), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) },
                     loading = {
                         CircularProgressIndicator(
                             color = MaterialTheme.colorScheme.primary,
@@ -241,6 +247,7 @@ fun MealByAreaAnsCategoryCard(
             ) {
                 SubcomposeAsyncImage(
                     model = meal.image,
+                    error = { Image(mealPlaceholder(meal.name), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) },
                     loading = {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -356,6 +363,7 @@ fun IngredientCard(
             ) {
                 SubcomposeAsyncImage(
                     model = ingredient.image,
+                    error = { Image(ingredientPlaceholder(ingredient.name), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) },
                     loading = {
                         CircularProgressIndicator(
                             color = MaterialTheme.colorScheme.primary,
@@ -410,7 +418,7 @@ fun IngredientCard(
                 ) {
                     Icon(
                         imageVector = if (!isChecked) Icons.Rounded.Add else Icons.Rounded.Clear,
-                        contentDescription = if (isChecked) "Remove" else "Add",
+                        contentDescription = stringResource(if (isChecked) R.string.shell_remove else R.string.shell_add),
                         tint = if (isChecked)
                             MaterialTheme.colorScheme.onPrimary
                         else
@@ -442,6 +450,7 @@ fun MealImageCoveredCard(
 
         SubcomposeAsyncImage(
             model = meal.image,
+            error = { Image(mealPlaceholder(meal.name), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) },
             loading = {
                 MealCoveredImageShimmer()
             },
@@ -537,7 +546,7 @@ fun MealImageCoveredCard(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "${ingredinets.size} ingredients",
+                                text = pluralStringResource(R.plurals.shell_ingredients_count, ingredinets.size, ingredinets.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSecondary
@@ -561,7 +570,8 @@ fun MealImageCoveredCard(
                         Log.d("Ingredients List", ingredinets[it])
                         val name = ingredinets[it]
                         SubcomposeAsyncImage(
-                            model = "$INGREDIENT_IMAGE_URL$name.png",
+                            model = ingredientImageUrl(name),
+                            error = { Image(ingredientPlaceholder(name), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) },
                             contentDescription = stringResource(R.string.meal_image),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
@@ -593,7 +603,7 @@ fun MealCoveredImageShimmer(modifier: Modifier = Modifier) {
 fun MealInfoCard(
     modifier: Modifier = Modifier,
     icon: ImageVector = Icons.Rounded.Place,
-    text: String = "Area"
+    text: String = stringResource(R.string.shell_area)
 
 ) {
     Column(
@@ -608,7 +618,7 @@ fun MealInfoCard(
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = "an Icon",
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.onTertiaryContainer
         )
 

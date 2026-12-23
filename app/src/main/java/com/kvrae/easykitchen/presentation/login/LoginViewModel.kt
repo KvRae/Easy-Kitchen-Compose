@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.data.remote.dto.LoginRequest
 import com.kvrae.easykitchen.data.remote.dto.LoginResponse
+import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.domain.usecases.LoginUseCase
+import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.utils.UserPreferencesManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,11 +40,11 @@ class LoginViewModel(
         viewModelScope.launch {
             // Validate inputs before setting Loading state
             if (username.isBlank()) {
-                _loginState.value = LoginState.Error("Please enter your username or email address")
+                _loginState.value = LoginState.Error(UiText.Res(R.string.account_login_error_username_required))
                 return@launch
             }
             if (password.isBlank()) {
-                _loginState.value = LoginState.Error("Please enter your password")
+                _loginState.value = LoginState.Error(UiText.Res(R.string.account_login_error_password_required))
                 return@launch
             }
 
@@ -82,7 +84,7 @@ class LoginViewModel(
                 }
                 else -> {
                     android.util.Log.d("LoginViewModel", "Login returned unexpected result")
-                    LoginState.Error("Unable to sign in. Please try again.")
+                    LoginState.Error(UiText.Res(R.string.account_login_error_generic))
                 }
             }
             android.util.Log.d("LoginViewModel", "Final state: ${_loginState.value}")
@@ -111,5 +113,5 @@ sealed class LoginState {
     data object Idle : LoginState()
     data object Loading : LoginState()
     data class Success(val response: LoginResponse) : LoginState()
-    data class Error(val message: String) : LoginState()
+    data class Error(val message: UiText) : LoginState()
 }

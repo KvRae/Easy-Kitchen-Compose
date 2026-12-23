@@ -3,13 +3,32 @@ package com.kvrae.easykitchen.presentation.ingrendient
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.data.remote.dto.IngredientResponse
+import com.kvrae.easykitchen.data.local.entity.PantryItem
+import com.kvrae.easykitchen.domain.usecases.AddToPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.ClearPantryUseCase
 import com.kvrae.easykitchen.domain.usecases.GetIngredientsUseCase
+import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
+import com.kvrae.easykitchen.domain.usecases.RemoveFromPantryUseCase
+import com.kvrae.easykitchen.domain.usecases.SetPantryExpiryUseCase
+import com.kvrae.easykitchen.domain.util.IngredientMatcher
+import java.time.LocalDate
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
-class IngredientViewModel(private val getIngredientsUseCase: GetIngredientsUseCase) : ViewModel() {
+class IngredientViewModel(
+    private val getIngredientsUseCase: GetIngredientsUseCase,
+    observePantry: ObservePantryUseCase,
+    private val addToPantry: AddToPantryUseCase,
+    private val removeFromPantry: RemoveFromPantryUseCase,
+    private val clearPantry: ClearPantryUseCase,
+    private val setPantryExpiry: SetPantryExpiryUseCase,
+) : ViewModel() {
     private val _ingredientsState = MutableStateFlow<IngredientState>(IngredientState.Loading)
     val ingredientsState: StateFlow<IngredientState> = _ingredientsState
 
@@ -20,89 +39,81 @@ class IngredientViewModel(private val getIngredientsUseCase: GetIngredientsUseCa
         MutableStateFlow<IngredientState>(IngredientState.Loading)
     val filteredIngredientsState: StateFlow<IngredientState> = _filteredIngredientsState
 
-    private val ingredientsBasket = mutableStateListOf<IngredientResponse>()
+    /** Pantry keys, as snapshot state so ingredient cards recompose when they change. */
+    private val pantryKeys = mutableStateListOf<String>()
 
     private val _basketCount = MutableStateFlow(0)
     val basketCount: StateFlow<Int> = _basketCount
 
-    private val _basketItems = MutableStateFlow<List<IngredientResponse>>(emptyList())
-    val basketItems: StateFlow<List<IngredientResponse>> = _basketItems
+    /** The user's pantry (persisted). Kept under the "basket" name used across the screens. */
+    private val _basketItems = MutableStateFlow<List<PantryItem>>(emptyList())
+    val basketItems: StateFlow<List<PantryItem>> = _basketItems
 
     private var isDataLoaded = false
 
+    // Declared before init, which starts the first load
+    private var loadJob: Job? = null
+
     init {
         getIngredients()
+        viewModelScope.launch {
+            observePantry().collect { items ->
+                _basketItems.value = items
+                _basketCount.value = items.size
+                pantryKeys.clear()
+                pantryKeys.addAll(items.map { it.key })
+            }
+        }
     }
 
+    /** Loads ingredients. Those already on screen stay there while the server is asked for newer ones. */
     fun getIngredients() {
-        viewModelScope.launch {
+        // One request is enough, especially while the server wakes up
+        if (loadJob?.isActive == true) return
+        if (!isDataLoaded) {
             _ingredientsState.value = IngredientState.Loading
-            try {
-                val result = getIngredientsUseCase()
-                if (result.isSuccess) {
-                    val ingredients = result.getOrNull() ?: emptyList()
-
-                    if (ingredients.isEmpty()) {
-                        _ingredientsState.value =
-                            IngredientState.Error("No ingredients available at the moment. Please try again later.")
-                        _filteredIngredientsState.value =
-                            IngredientState.Error("No ingredients available at the moment. Please try again later.")
-                    } else {
-                        isDataLoaded = true
-                        _ingredientsState.value = IngredientState.Success(ingredients)
-                        // Re-apply search filter if there's an active query
-                        filterIngredients(_searchQuery.value)
-                    }
-                } else {
-                    val exception = result.exceptionOrNull()
-                    val errorMessage = when {
-                        exception?.message?.contains("timeout", ignoreCase = true) == true ->
-                            "Connection timeout. Please check your internet and try again."
-
-                        exception?.message?.contains(
-                            "Unable to resolve host",
-                            ignoreCase = true
-                        ) == true ->
-                            "No internet connection. Please check your network settings."
-
-                        exception?.message?.contains("500", ignoreCase = true) == true ->
-                            "Server is temporarily unavailable. Please try again later."
-
-                        exception?.message?.contains(
-                            "unexpected format",
-                            ignoreCase = true
-                        ) == true ->
-                            "Unable to load ingredients. Please try again later."
-
-                        else ->
-                            "Unable to load ingredients. Please check your connection and try again."
-                    }
-
-                    // If we have data, don't show error screen, just stay on current state
-                    if (!isDataLoaded) {
-                        val error = IngredientState.Error(errorMessage)
-                        _ingredientsState.value = error
-                        _filteredIngredientsState.value = error
-                    }
+            _filteredIngredientsState.value = IngredientState.Loading
+        }
+        loadJob = viewModelScope.launch {
+            getIngredientsUseCase.observe()
+                .catch { e -> emit(Result.failure(e)) }
+                .collect { result ->
+                    result.fold(
+                        onSuccess = { ingredients ->
+                            if (ingredients.isEmpty()) {
+                                showError(R.string.kitchen_ingredients_none_available)
+                            } else {
+                                isDataLoaded = true
+                                _ingredientsState.value = IngredientState.Success(ingredients)
+                                // Re-apply search filter if there's an active query
+                                filterIngredients(_searchQuery.value)
+                            }
+                        },
+                        onFailure = { error ->
+                            android.util.Log.e("IngredientViewModel", "Error loading ingredients", error)
+                            showError(errorMessage(error))
+                        }
+                    )
                 }
-            } catch (e: Exception) {
-                android.util.Log.e("IngredientViewModel", "Error loading ingredients", e)
-                if (!isDataLoaded) {
-                    val errorMessage = when {
-                        e.message?.contains("timeout", ignoreCase = true) == true ->
-                            "Connection timeout. Please check your internet and try again."
+        }
+    }
 
-                        e.message?.contains("Unable to resolve host", ignoreCase = true) == true ->
-                            "No internet connection. Please check your network settings."
+    /** Never replaces ingredients with an error. */
+    private fun showError(message: Int) {
+        if (isDataLoaded) return
+        val error = IngredientState.Error(UiText.Res(message))
+        _filteredIngredientsState.value = error
+        _ingredientsState.value = error
+    }
 
-                        else ->
-                            "An unexpected error occurred. Please try again."
-                    }
-                    val error = IngredientState.Error(errorMessage)
-                    _ingredientsState.value = error
-                    _filteredIngredientsState.value = error
-                }
-            }
+    private fun errorMessage(error: Throwable): Int {
+        val message = error.message.orEmpty()
+        return when {
+            message.contains("timeout", ignoreCase = true) -> R.string.kitchen_error_timeout
+            message.contains("Unable to resolve host", ignoreCase = true) -> R.string.kitchen_error_no_internet
+            message.contains("500") -> R.string.kitchen_error_server
+            message.contains("unexpected format", ignoreCase = true) -> R.string.kitchen_ingredients_load_error
+            else -> R.string.kitchen_ingredients_load_error_connection
         }
     }
 
@@ -138,30 +149,39 @@ class IngredientViewModel(private val getIngredientsUseCase: GetIngredientsUseCa
 
 
     fun updateIngredientInBasket(ingredient: IngredientResponse) {
-        if (ingredientsBasket.any { it.idResponse == ingredient.idResponse }) {
-            ingredientsBasket.removeAll { it.idResponse == ingredient.idResponse }
-        } else {
-            ingredientsBasket.add(ingredient)
+        val name = ingredient.strIngredient ?: return
+        val key = IngredientMatcher.normalize(name)
+        viewModelScope.launch {
+            if (key in pantryKeys) {
+                removeFromPantry(key)
+            } else {
+                addToPantry(name, ingredient.idResponse, ingredient.strDescription)
+            }
         }
-        _basketCount.value = ingredientsBasket.size
-        _basketItems.value = ingredientsBasket.toList()
+    }
+
+    fun removeFromBasket(key: String) {
+        viewModelScope.launch { removeFromPantry(key) }
+    }
+
+    fun clearBasket() {
+        viewModelScope.launch { clearPantry() }
+    }
+
+    fun setExpiry(key: String, date: LocalDate?) {
+        viewModelScope.launch { setPantryExpiry(key, date) }
     }
 
     fun isIngredientInBasket(ingredient: IngredientResponse): Boolean {
-        return ingredientsBasket.any { it.idResponse == ingredient.idResponse }
+        val name = ingredient.strIngredient ?: return false
+        return IngredientMatcher.normalize(name) in pantryKeys
     }
 
-    fun getSelectedIngredientNames(): List<String> {
-        return ingredientsBasket.mapNotNull { it.strIngredient }
-    }
-
-    fun getBasketIngredients(): List<IngredientResponse> {
-        return ingredientsBasket.toList()
-    }
+    fun getSelectedIngredientNames(): List<String> = _basketItems.value.map { it.name }
 }
 
 sealed class IngredientState {
     data object Loading : IngredientState()
     data class Success(val ingredients: List<IngredientResponse>) : IngredientState()
-    data class Error(val message: String) : IngredientState()
+    data class Error(val message: UiText) : IngredientState()
 }

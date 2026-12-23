@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="recipes_back">Retour</string>
+    <string name="recipes_close">Fermer</string>
+    <string name="recipes_done">Fait</string>
+    <string name="recipes_search">Rechercher</string>
+    <plurals name="recipes_count">
+        <item quantity="one">%d recette</item>
+        <item quantity="many">%d recettes</item>
+        <item quantity="other">%d recettes</item>
+    </plurals>
+
+    <!-- Recipes tab -->
+    <string name="recipes_all">Toutes</string>
+    <string name="recipes_clear">Effacer</string>
+    <string name="recipes_no_match_title">Aucune recette trouvée</string>
+    <string name="recipes_no_match_body">Essayez un autre mot ou une autre catégorie, ou effacez vos filtres.</string>
+    <string name="recipes_clear_filters">Effacer les filtres</string>
+    <string name="recipes_error_load">Impossible de charger les recettes</string>
+    <string name="recipes_error_no_filter_results">Aucune recette ne correspond à vos filtres</string>
+    <string name="recipes_search_hint">Rechercher une recette</string>
+    <string name="recipes_clear_search">Effacer la recherche</string>
+    <string name="recipes_filters">Filtres</string>
+
+    <!-- Filter sheet -->
+    <string name="recipes_filter_title">Filtrer les recettes</string>
+    <string name="recipes_sort_by">Trier par</string>
+    <string name="recipes_categories">Catégories</string>
+    <string name="recipes_areas">Cuisines</string>
+    <string name="recipes_clear_all">Tout effacer</string>
+    <string name="recipes_apply">Appliquer</string>
+    <string name="recipes_sort_az">A–Z</string>
+    <string name="recipes_sort_za">Z–A</string>
+    <string name="recipes_sort_category">Catégorie</string>
+    <string name="recipes_sort_area">Cuisine</string>
+
+    <!-- Diet filter banner -->
+    <string name="recipes_diet_matching">Adapté à votre régime</string>
+    <string name="recipes_diet_showing_all">Toutes les recettes</string>
+    <plurals name="recipes_diet_hidden">
+        <item quantity="one">%1$s · %2$d masquée</item>
+        <item quantity="many">%1$s · %2$d masquées</item>
+        <item quantity="other">%1$s · %2$d masquées</item>
+    </plurals>
+
+    <!-- Saved recipes -->
+    <string name="recipes_saved_title">Recettes enregistrées</string>
+    <string name="recipes_saved_subtitle_empty">Vos favoris, au même endroit</string>
+    <string name="recipes_saved_empty">Rien d\'enregistré pour l\'instant</string>
+    <string name="recipes_saved_empty_hint">Touchez le cœur d\'une recette pour la garder ici</string>
+    <string name="recipes_removed">Retiré des favoris : %1$s</string>
+    <string name="recipes_undo">Annuler</string>
+
+    <!-- Filtered recipes -->
+    <string name="recipes_what_you_can_cook">Ce que vous pouvez cuisiner</string>
+    <string name="recipes_in_category">Les recettes de cette catégorie</string>
+    <string name="recipes_with_ingredients">Avec %1$s</string>
+    <plurals name="recipes_with_n_ingredients">
+        <item quantity="one">Avec votre ingrédient</item>
+        <item quantity="many">Avec vos %d ingrédients</item>
+        <item quantity="other">Avec vos %d ingrédients</item>
+    </plurals>
+    <string name="recipes_no_recipes_found">Aucune recette trouvée</string>
+    <string name="recipes_uses_all">Utilise tous vos ingrédients</string>
+    <string name="recipes_uses_some">En utilise une partie</string>
+    <string name="recipes_ready_to_cook">Prêt à cuisiner</string>
+    <string name="recipes_have_everything">Vous avez tout</string>
+    <string name="recipes_almost_there">Presque prêt</string>
+    <string name="recipes_almost_there_sub">Juste 1 à %1$d choses à acheter</string>
+    <string name="recipes_more_ideas">Plus d\'idées</string>
+    <string name="recipes_more_ideas_sub">Utilise une partie de ce que vous avez</string>
+    <string name="recipes_badge_ready">Prêt</string>
+    <string name="recipes_badge_missing">%1$d manquant(s)</string>
+    <string name="recipes_needs">Il faut : %1$s</string>
+    <string name="recipes_add_missing_cd">Ajouter les manquants à la liste de courses</string>
+    <plurals name="recipes_added_items">
+        <item quantity="one">%d article ajouté à votre liste de courses</item>
+        <item quantity="many">%d articles ajoutés à votre liste de courses</item>
+        <item quantity="other">%d articles ajoutés à votre liste de courses</item>
+    </plurals>
+    <string name="recipes_err_no_ingredients">Aucun ingrédient sélectionné</string>
+    <string name="recipes_err_none_with_ingredients">Aucune recette avec les ingrédients choisis</string>
+    <string name="recipes_err_unexpected">Un problème est survenu</string>
+    <string name="recipes_err_no_category">Aucune catégorie choisie</string>
+    <string name="recipes_err_none_in_category">Aucune recette dans %1$s</string>
+
+    <!-- Search -->
+    <string name="recipes_search_no_results">Aucune recette pour « %1$s »\n\nEssayez un autre mot : un nom de recette, une catégorie ou une cuisine.</string>
+    <string name="recipes_search_placeholder">Recettes, catégories, cuisines…</string>
+    <string name="recipes_start_searching">Lancez une recherche</string>
+    <string name="recipes_start_searching_body">Trouvez des recettes par nom, catégorie ou cuisine</string>
+
+    <!-- Recipe details -->
+    <string name="recipes_view_original">Voir la recette d\'origine</string>
+    <string name="recipes_credit_recipe">Recette : %1$s</string>
+    <string name="recipes_credit_photo">Photo : %1$s</string>
+    <string name="recipes_credit_changes">Adaptée de l\'original. Le temps, le niveau et les calories sont des estimations.</string>
+    <string name="recipes_share_recipe">Partager la recette</string>
+    <string name="recipes_remove_saved">Retirer des favoris</string>
+    <string name="recipes_save_recipe">Enregistrer la recette</string>
+    <string name="recipes_stat_total">Total</string>
+    <string name="recipes_stat_level">Niveau</string>
+    <string name="recipes_stat_serves">Portions</string>
+    <string name="recipes_stat_kcal">kcal</string>
+    <string name="recipes_stat_kcal_value">~%1$d</string>
+    <string name="recipes_ai_estimates">Estimations par IA</string>
+    <string name="recipes_time_min">%1$d min</string>
+    <string name="recipes_time_h">%1$d h</string>
+    <string name="recipes_time_h_min_short">%1$d h %2$d</string>
+    <string name="recipes_time_h_min">%1$d h %2$d min</string>
+    <string name="recipes_fits_diet">Adapté à votre régime</string>
+    <string name="recipes_not_fit_diet">Pas adapté à votre régime</string>
+    <string name="recipes_diet_conflict">%1$s : %2$s</string>
+    <plurals name="recipes_cooked_times">
+        <item quantity="one">Vous l\'avez cuisinée une fois</item>
+        <item quantity="many">Vous l\'avez cuisinée %d fois</item>
+        <item quantity="other">Vous l\'avez cuisinée %d fois</item>
+    </plurals>
+    <string name="recipes_cooked_last">%1$s · dernière fois le %2$s</string>
+    <string name="recipes_plan_it">Planifier</string>
+    <string name="recipes_i_cooked_it">Je l\'ai cuisinée</string>
+    <string name="recipes_video">Vidéo</string>
+    <string name="recipes_ingredients">Ingrédients</string>
+    <plurals name="recipes_items">
+        <item quantity="one">%d élément</item>
+        <item quantity="many">%d éléments</item>
+        <item quantity="other">%d éléments</item>
+    </plurals>
+    <string name="recipes_have_all_at_home">Vous avez tout à la maison</string>
+    <string name="recipes_nothing_from_pantry">Rien de votre garde-manger pour l\'instant</string>
+    <string name="recipes_home_progress">%1$d sur %2$d à la maison · %3$d à acheter</string>
+    <string name="recipes_tap_to_tick">Touchez pour cocher ce que vous avez réuni</string>
+    <plurals name="recipes_add_missing_button">
+        <item quantity="one">Ajouter l\'élément manquant à ma liste</item>
+        <item quantity="many">Ajouter les %d manquants à ma liste</item>
+        <item quantity="other">Ajouter les %d manquants à ma liste</item>
+    </plurals>
+    <string name="recipes_at_home">À la maison</string>
+    <string name="recipes_steps">Étapes</string>
+    <string name="recipes_steps_done">%1$d/%2$d faites</string>
+    <string name="recipes_no_instructions">Pas encore d\'instructions pour cette recette.</string>
+    <string name="recipes_start_cooking">Commencer à cuisiner</string>
+    <string name="recipes_add_to_plan">Ajouter au planning</string>
+    <string name="recipes_already_have_everything">Vous avez déjà tout</string>
+    <string name="recipes_added_one">Ajouté à votre liste de courses : %1$s</string>
+    <plurals name="recipes_added_ingredients">
+        <item quantity="one">%d ingrédient ajouté à votre liste de courses</item>
+        <item quantity="many">%d ingrédients ajoutés à votre liste de courses</item>
+        <item quantity="other">%d ingrédients ajoutés à votre liste de courses</item>
+    </plurals>
+
+    <!-- Share card and message -->
+    <string name="recipes_share_kcal">%1$d kcal</string>
+    <string name="recipes_share_a_recipe">Une recette</string>
+    <string name="recipes_share_ingredients">Ingrédients :</string>
+    <string name="recipes_share_video">Vidéo :</string>
+    <string name="recipes_share_source">Recette :</string>
+    <string name="recipes_share_footer">Partagé depuis Easy Kitchen</string>
+    <string name="recipes_share_more">+ %1$d de plus</string>
+    <string name="recipes_share_tagline">À cuisiner ce soir</string>
+    <!-- Details restyle -->
+    <string name="recipes_stat_hands_on">En cuisine</string>
+    <string name="recipes_stat_kcal_serving">kcal / portion</string>
+    <string name="recipes_time_note_resting">%1$s au total, marinade ou repos compris</string>
+    <string name="recipes_time_note_waiting">Surtout du temps d\'attente</string>
+    <string name="recipes_cooked_short">Cuisiné</string>
+    <string name="recipes_method">Préparation</string>
+    <string name="recipes_fewer_servings">Moins de portions</string>
+    <string name="recipes_more_servings">Plus de portions</string>
+    <string name="recipes_all_done">C\'est prêt. Bon appétit !</string>
+    <string name="recipes_up_next">ENSUITE</string>
+    <plurals name="recipes_servings_count">
+        <item quantity="one">%1$d portion</item>
+        <item quantity="many">%1$d portions</item>
+        <item quantity="other">%1$d portions</item>
+    </plurals>
+    <plurals name="recipes_none_in_pantry">
+        <item quantity="one">%1$d ingrédient · rien dans votre garde-manger</item>
+        <item quantity="many">%1$d ingrédients · rien dans votre garde-manger</item>
+        <item quantity="other">%1$d ingrédients · rien dans votre garde-manger</item>
+    </plurals>
+</resources>

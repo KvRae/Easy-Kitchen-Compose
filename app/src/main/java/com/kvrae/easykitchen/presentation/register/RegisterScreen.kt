@@ -41,10 +41,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.AuthHero
 import com.kvrae.easykitchen.presentation.miscellaneous.components.FormButton
 import com.kvrae.easykitchen.presentation.miscellaneous.components.PasswordInput
 import com.kvrae.easykitchen.presentation.miscellaneous.components.TermsAndConditionsText
@@ -88,10 +90,10 @@ fun RegisterScreen(
                 navigateRoute = LOGIN_SCREEN_ROUTE,
                 popRoute = REGISTER_SCREEN_ROUTE
             )
-            Toast.makeText(context, "Registration successful", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, stringResource(R.string.account_register_success), Toast.LENGTH_SHORT).show()
         }
         is RegisterState.Error -> {
-            Toast.makeText(context, (registerState as RegisterState.Error).message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, (registerState as RegisterState.Error).message.asString(), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -104,7 +106,6 @@ fun RegisterScreenContent(
     onLoginClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
-    val logo = if (!isSystemInDarkTheme()) R.drawable.logo_dark else R.drawable.logo_light
     var isVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -131,50 +132,12 @@ fun RegisterScreenContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Logo with decorative background
-        Column(
-            modifier = Modifier
-                .size(120.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Image(
-                painter = painterResource(logo),
-                contentDescription = "Logo",
-                modifier = Modifier.size(160.dp)
-            )
-        }
-
-        // Main Title
-        Text(
-            text = "Join Us",
-            style = MaterialTheme.typography.headlineSmall.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .padding(bottom = 8.dp)
-                .alpha(contentAlpha)
+        AuthHero(
+            title = stringResource(R.string.account_register_title),
+            subtitle = stringResource(R.string.account_register_subtitle),
+            showFeatures = false,
         )
-
-        // Subtitle
-        Text(
-            text = "Create your account to discover delicious recipes",
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = 14.sp,
-                lineHeight = 20.sp
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 16.dp)
-                .alpha(contentAlpha)
-        )
+        Spacer(modifier = Modifier.height(24.dp))
 
         // Form Container with animation
         Column(
@@ -191,8 +154,8 @@ fun RegisterScreenContent(
                 onValueChange = {
                     viewModel.username.value = it
                 },
-                placeholder = "JohnDoe",
-                label = "Userame",
+                placeholder = stringResource(R.string.account_register_username_placeholder),
+                label = stringResource(R.string.account_register_username_label),
                 leadingIcon = Icons.Rounded.AccountCircle,
             )
 
@@ -203,7 +166,7 @@ fun RegisterScreenContent(
                     viewModel.email.value = it
                 },
                 placeholder = "email@example.com",
-                label = "Email Address",
+                label = stringResource(R.string.account_email_label),
                 leadingIcon = Icons.Rounded.Email,
             )
 
@@ -213,8 +176,8 @@ fun RegisterScreenContent(
                 onValueChange = {
                     viewModel.password.value = it
                 },
-                placeholder = "Min. 8 characters",
-                label = "Password",
+                placeholder = stringResource(R.string.account_register_password_placeholder),
+                label = stringResource(R.string.account_password_label),
                 leadingIcon = Icons.Rounded.Lock,
             )
 
@@ -222,8 +185,8 @@ fun RegisterScreenContent(
             PasswordInput(
                 value = viewModel.confirmPassword.value,
                 onValueChange = { viewModel.confirmPassword.value = it },
-                placeholder = "Repeat your password",
-                label = "Confirm Password",
+                placeholder = stringResource(R.string.account_register_confirm_placeholder),
+                label = stringResource(R.string.account_confirm_password_label),
                 leadingIcon = Icons.Rounded.Lock,
             )
         }
@@ -237,7 +200,7 @@ fun RegisterScreenContent(
                 .height(56.dp)
                 .padding(horizontal = 24.dp)
                 .alpha(contentAlpha),
-            text = "Create Account",
+            text = stringResource(R.string.account_register_create_account),
             onClick = {
                 viewModel.register()
             }
@@ -279,14 +242,14 @@ fun RegisterScreenContent(
             verticalAlignment = Alignment.CenterVertically
         ){
             Text(
-                text = "Already have an account? ",
+                text = stringResource(R.string.account_register_have_account),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 14.sp
                 ),
                 color = MaterialTheme.colorScheme.onSurface
             )
             TextFormButton(
-                text = "Sign In",
+                text = stringResource(R.string.account_register_sign_in),
                 onClick = {
                     onLoginClick()
                 }

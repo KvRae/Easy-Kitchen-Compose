@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.ingrendient
 
+import androidx.compose.ui.res.stringResource
+import com.kvrae.easykitchen.R
 import SearchField
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -97,7 +99,7 @@ fun IngredientsScreen(
                         val filteredIngredients =
                             (filteredIngredientState as IngredientState.Success).ingredients
                         if (filteredIngredients.isEmpty() && searchQuery.isNotEmpty()) {
-                            NoDataScreen(message = "No ingredients found matching \"$searchQuery\"")
+                            NoDataScreen(message = stringResource(R.string.kitchen_ingredients_no_match, searchQuery))
                         } else {
                             IngredientScreenContent(
                                 modifier = modifier,
@@ -109,7 +111,7 @@ fun IngredientsScreen(
                     }
 
                     is IngredientState.Error -> NoDataScreen(
-                        message = (filteredIngredientState as IngredientState.Error).message,
+                        message = (filteredIngredientState as IngredientState.Error).message.asString(),
                         onRetry = {
                             viewModel.getIngredients()
                         }
@@ -120,7 +122,7 @@ fun IngredientsScreen(
 
         // Floating Action Button for finding meals
         AnimatedVisibility(
-            visible = basketCount >= 2,
+            visible = basketCount >= 1,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
@@ -131,7 +133,7 @@ fun IngredientsScreen(
                 onClick = {
                     val selectedIngredients = viewModel.getSelectedIngredientNames()
                     navController?.navigate(
-                        "filtered_meals/${selectedIngredients.joinToString(",")}"
+                        "filtered_meals/${android.net.Uri.encode(selectedIngredients.joinToString(","))}"
                     )
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
@@ -143,12 +145,12 @@ fun IngredientsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Search,
-                        contentDescription = "Find Recipes",
+                        contentDescription = stringResource(R.string.kitchen_ingredients_find_recipes),
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Find Recipes ($basketCount)",
+                        text = stringResource(R.string.kitchen_ingredients_find_recipes_count, basketCount),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )
