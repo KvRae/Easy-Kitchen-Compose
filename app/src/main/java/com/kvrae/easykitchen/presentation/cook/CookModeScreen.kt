@@ -52,6 +52,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -160,7 +161,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 },
                 actions = {
                     TextButton(onClick = { showIngredients = true }) {
-                        FoodIcon(R.drawable.food_icon_basket)
+                        FoodIcon(R.drawable.food_icon_basket, size = 20.dp, tint = LocalContentColor.current)
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.kitchen_cook_ingredients))
                     }
@@ -358,14 +359,14 @@ private fun StepPage(
                     AssistChip(
                         onClick = { onStartTimer(timer) },
                         label = { Text(stringResource(R.string.kitchen_cook_start_timer, formatClock(timer.seconds * 1000L))) },
-                        leadingIcon = { FoodIcon(R.drawable.food_icon_timer, size = 22.dp) }
+                        leadingIcon = { FoodIcon(R.drawable.food_icon_timer, size = 20.dp) }
                     )
                 }
             }
         }
         Spacer(Modifier.height(28.dp))
         FilledTonalButton(onClick = onAskChef, shape = CircleShape) {
-            FoodIcon(R.drawable.food_icon_chef, size = 28.dp)
+            FoodIcon(R.drawable.food_icon_chef, size = 20.dp, tint = LocalContentColor.current)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.kitchen_cook_chef_button), fontWeight = FontWeight.SemiBold)
         }
@@ -387,7 +388,7 @@ private fun TimerCard(
     ) {
         Column(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
             Row(Modifier.width(150.dp), verticalAlignment = Alignment.CenterVertically) {
-                FoodIcon(R.drawable.food_icon_timer)
+                FoodIcon(R.drawable.food_icon_timer, size = 18.dp, tint = LocalContentColor.current)
                 Spacer(Modifier.width(6.dp))
                 Text(
                     timer.label,

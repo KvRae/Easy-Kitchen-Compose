@@ -104,7 +104,7 @@ fun AskChefSheet(
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                FoodIcon(R.drawable.food_icon_chef, size = 34.dp)
+                FoodIcon(R.drawable.food_icon_chef)
             }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.kitchen_cook_chef_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

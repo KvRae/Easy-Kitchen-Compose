@@ -148,7 +148,7 @@ private fun StreakCard(stats: CookingStats) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Pale until a streak starts
-            FoodIcon(R.drawable.food_icon_flame, Modifier.alpha(if (stats.currentStreak > 0) 1f else 0.4f), size = 52.dp)
+            FoodIcon(R.drawable.food_icon_flame, Modifier.alpha(if (stats.currentStreak > 0) 1f else 0.4f), size = 44.dp)
             Spacer(Modifier.width(16.dp))
             Column {
                 Text(
@@ -282,7 +282,7 @@ private fun EmptyJournal(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        FoodIcon(R.drawable.food_icon_journal, size = 104.dp)
+        FoodIcon(R.drawable.food_icon_journal, size = 88.dp)
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.kitchen_journal_empty_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))

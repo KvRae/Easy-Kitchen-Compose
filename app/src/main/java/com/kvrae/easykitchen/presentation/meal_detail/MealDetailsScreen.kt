@@ -1,6 +1,5 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIconOnButton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
@@ -66,6 +65,7 @@ import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -582,7 +582,15 @@ private fun FactsStrip(info: RecipeInfo) {
 @Composable
 private fun Fact(@DrawableRes icon: Int, value: String, label: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        FoodIcon(icon, size = 36.dp)
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center
+        ) {
+            FoodIcon(icon, size = 22.dp, tint = MaterialTheme.colorScheme.tertiary)
+        }
         Spacer(Modifier.height(6.dp))
         Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -647,7 +655,7 @@ private fun CookedBadge(history: RecipeCookHistory) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        FoodIcon(R.drawable.food_icon_pot)
+        FoodIcon(R.drawable.food_icon_pot, size = 20.dp, tint = MaterialTheme.colorScheme.onTertiaryContainer)
         Text(
             text = pluralStringResource(R.plurals.recipes_cooked_times, history.timesCooked, history.timesCooked).let { times ->
                 if (last != null) stringResource(R.string.recipes_cooked_last, times, last) else times
@@ -692,7 +700,7 @@ private fun RowScope.ActionPill(
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
     ) {
         val tint = MaterialTheme.colorScheme.onPrimaryContainer
-        FoodIcon(icon)
+        FoodIcon(icon, size = 20.dp, tint = tint)
         Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tint, maxLines = 1)
     }
 }
@@ -734,7 +742,7 @@ private fun SectionHeader(@DrawableRes icon: Int, title: String, trailing: @Comp
             .padding(top = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FoodIcon(icon, size = 32.dp)
+        FoodIcon(icon, size = 26.dp)
         Spacer(Modifier.width(10.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
         trailing?.invoke()
@@ -1085,7 +1093,7 @@ private fun BottomActionBar(canCook: Boolean, onStartCooking: () -> Unit, onAddT
                     .fillMaxWidth()
                     .height(if (short) 44.dp else 56.dp)
             ) {
-                FoodIconOnButton(if (canCook) R.drawable.food_icon_pot else R.drawable.food_icon_calendar, size = if (short) 30.dp else 38.dp)
+                FoodIcon(if (canCook) R.drawable.food_icon_pot else R.drawable.food_icon_calendar, tint = LocalContentColor.current)
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(if (canCook) R.string.recipes_start_cooking else R.string.recipes_add_to_plan),

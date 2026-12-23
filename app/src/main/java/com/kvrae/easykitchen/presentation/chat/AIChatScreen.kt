@@ -325,7 +325,15 @@ private fun ColumnScope.EmptyChatPlaceHolder(
     ) {
         // The icon would push the suggestions off a short screen.
         if (!isShortWindow()) {
-            FoodIcon(R.drawable.food_icon_chef, size = 84.dp)
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                FoodIcon(R.drawable.food_icon_chef, size = 34.dp, tint = MaterialTheme.colorScheme.onPrimary)
+            }
             Spacer(modifier = Modifier.height(6.dp))
         }
         Text(

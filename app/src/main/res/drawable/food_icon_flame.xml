@@ -1,25 +1,23 @@
-<!-- Drawn for Easy Kitchen. Keeps its own colours: show it with FoodIcon. -->
+<!-- Drawn for Easy Kitchen: one colour, given by the app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp"
-    android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
     <path
-        android:pathData="M25,3C27,11 38,16 38,29A14,14 0 0,1 10,29C10,22 14,19 16,14C18,16 19,18 19.500,20C23,16 25,10 25,3Z"
-        android:fillColor="#E4572E" />
+        android:pathData="M12.500,2.800C13,6.500 18.500,8.500 18.500,14.500A6.500,6.500 0 0,1 5.500,14.500C5.500,11.800 7,10.200 8,8.200C9,9 9.600,9.800 10,10.800C11.700,8.800 12.600,6 12.500,2.800Z"
+        android:fillColor="#000000"
+        android:fillAlpha="0.2" />
     <path
-        android:pathData="M24.500,18C26,23 32,25 32,32A8,8 0 0,1 16,32C16,28 18,27 19,24C21,25 22,26 22.500,27C24,24 24.500,21 24.500,18Z"
-        android:fillColor="#F2A541" />
+        android:pathData="M12.500,2.800C13,6.500 18.500,8.500 18.500,14.500A6.500,6.500 0 0,1 5.500,14.500C5.500,11.800 7,10.200 8,8.200C9,9 9.600,9.800 10,10.800C11.700,8.800 12.600,6 12.500,2.800Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
     <path
-        android:pathData="M19.200000000000003,33a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0Z"
-        android:fillColor="#4A2C20" />
-    <path
-        android:pathData="M26.0,33a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0Z"
-        android:fillColor="#4A2C20" />
-    <path
-        android:pathData="M22,35q2,2.4 4,0"
-        android:strokeColor="#4A2C20"
-        android:strokeWidth="1.5"
+        android:pathData="M12,20.500A2.900,2.900 0 0,1 9.300,17.300C9.500,15.800 11.300,15.200 12,13.300C13.500,14.500 14.800,15.800 14.700,17.600A2.800,2.800 0 0,1 12,20.500Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

@@ -46,7 +46,7 @@ In a short window (phone in landscape) the tabs move to `SideNavRail` and bars a
 
 ### Icons
 
-The app's own colour icons are `food_icon_*` drawables, shown untinted with `FoodIcon` (or `FoodIconOnButton` on a button in the main colour, where their reds would disappear). `IconBadge` and `SectionHeader` take these. The bottom tabs are `tab_*_outline` / `tab_*_selected`, tinted by the app. Use Material icons for tools: back, search, close, settings.
+The app's own icons are `food_icon_*` vector drawables, shown with `FoodIcon`: line icons on a 24 grid with a 1.6 line, one colour given by the app and a 20% second tone. Keep them plain: no faces, emojis or several colours. `IconBadge` and `SectionHeader` take these. The bottom tabs are `tab_*_outline` / `tab_*_selected`. Use Material icons for tools: back, search, close, settings.
 
 ### Recipe texts in French and Arabic
 

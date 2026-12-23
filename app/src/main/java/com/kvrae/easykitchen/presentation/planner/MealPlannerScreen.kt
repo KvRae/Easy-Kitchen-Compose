@@ -138,7 +138,7 @@ fun MealPlannerScreen(
                         androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(R.string.kitchen_shopping_scan_receipt)) },
-                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_receipt, size = 28.dp) },
+                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_receipt) },
                                 onClick = {
                                     menu = false
                                     navController.navigate("${com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE}?source=RECEIPT")
@@ -147,7 +147,7 @@ fun MealPlannerScreen(
                             if (shoppingList.any { it.isChecked }) {
                                 androidx.compose.material3.DropdownMenuItem(
                                     text = { Text(stringResource(R.string.kitchen_shopping_move_to_pantry)) },
-                                    leadingIcon = { FoodIcon(R.drawable.food_icon_fridge, size = 28.dp) },
+                                    leadingIcon = { FoodIcon(R.drawable.food_icon_fridge) },
                                     onClick = {
                                         menu = false
                                         viewModel.moveCheckedToPantry()

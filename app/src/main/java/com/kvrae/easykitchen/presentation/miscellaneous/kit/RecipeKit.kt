@@ -75,12 +75,12 @@ private fun Modifier.pressable(onClick: () -> Unit): Modifier {
 fun IconBadge(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(44.dp)
+            .size(40.dp)
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center
     ) {
-        FoodIcon(icon, size = 30.dp)
+        FoodIcon(icon)
     }
 }
 

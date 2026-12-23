@@ -1,4 +1,4 @@
-<!-- Bottom tab, drawn for Easy Kitchen. Tinted by the app. -->
+<!-- Drawn for Easy Kitchen: one colour, given by the app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -11,22 +11,16 @@
     <path
         android:pathData="M7,20.500V15.300A5,5 0 0,1 6.800,5.700A6,6 0 0,1 17.200,5.700A5,5 0 0,1 17,15.300V20.500A1,1 0 0,1 16,21.500H8A1,1 0 0,1 7,20.500Z"
         android:strokeColor="#000000"
-        android:strokeWidth="1.8"
+        android:strokeWidth="1.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M7,17.500H17V20.500A1,1 0 0,1 16,21.500H8A1,1 0 0,1 7,20.500Z"
         android:fillColor="#000000" />
     <path
-        android:pathData="M9.05,11.3a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0Z"
-        android:fillColor="#000000" />
-    <path
-        android:pathData="M13.05,11.3a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0Z"
-        android:fillColor="#000000" />
-    <path
-        android:pathData="M10.600,13.600q1.400,1.500 2.800,0"
+        android:pathData="M10,17.500L9.600,13.500M14,17.500L14.400,13.500"
         android:strokeColor="#000000"
-        android:strokeWidth="1.4"
+        android:strokeWidth="1.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

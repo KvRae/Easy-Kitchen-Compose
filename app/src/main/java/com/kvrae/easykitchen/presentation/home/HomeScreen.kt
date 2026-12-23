@@ -1,6 +1,5 @@
 package com.kvrae.easykitchen.presentation.home
 
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIconOnButton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
@@ -40,6 +39,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -515,7 +515,15 @@ private fun TodayCard(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            FoodIcon(R.drawable.food_icon_calendar, size = 52.dp)
+            Box(
+                Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                FoodIcon(R.drawable.food_icon_calendar, tint = MaterialTheme.colorScheme.onPrimary)
+            }
         }
         return
     }
@@ -579,7 +587,7 @@ private fun TodayCard(
             )
             Spacer(Modifier.width(12.dp))
             Button(onClick = { onCook(next) }, shape = CircleShape) {
-                FoodIconOnButton(R.drawable.food_icon_pot, size = 28.dp)
+                FoodIcon(R.drawable.food_icon_pot, size = 20.dp, tint = LocalContentColor.current)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.shell_cook), fontWeight = FontWeight.Bold)
             }
@@ -682,12 +690,12 @@ private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalButton(onClick = onFridge, modifier = Modifier.weight(1f)) {
-                FoodIcon(R.drawable.food_icon_fridge)
+                FoodIcon(R.drawable.food_icon_fridge, size = 20.dp, tint = LocalContentColor.current)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.shell_fridge))
             }
             FilledTonalButton(onClick = onReceipt, modifier = Modifier.weight(1f)) {
-                FoodIcon(R.drawable.food_icon_scan_receipt)
+                FoodIcon(R.drawable.food_icon_scan_receipt, size = 20.dp, tint = LocalContentColor.current)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.shell_receipt))
             }

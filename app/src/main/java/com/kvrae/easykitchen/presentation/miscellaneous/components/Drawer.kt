@@ -227,7 +227,7 @@ private fun DrawerGroup(content: @Composable () -> Unit) {
 
 @Composable
 private fun DrawerRow(@DrawableRes icon: Int, title: String, subtitle: String?, onClick: () -> Unit) =
-    DrawerRow(title, subtitle, onClick) { FoodIcon(icon, size = 30.dp) }
+    DrawerRow(title, subtitle, onClick) { FoodIcon(icon) }
 
 @Composable
 private fun DrawerRow(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) =
@@ -277,7 +277,7 @@ private fun ScanTile(@DrawableRes icon: Int, label: String, onClick: () -> Unit,
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        FoodIcon(icon, size = 40.dp)
+        FoodIcon(icon, size = 28.dp, tint = MaterialTheme.colorScheme.onTertiaryContainer)
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,

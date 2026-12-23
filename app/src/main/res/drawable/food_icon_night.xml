@@ -1,25 +1,17 @@
-<!-- Drawn for Easy Kitchen. Keeps its own colours: show it with FoodIcon. -->
+<!-- Drawn for Easy Kitchen: one colour, given by the app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp"
-    android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
     <path
-        android:pathData="M29,5A19,19 0 1,0 43,30A16,16 0 0,1 29,5Z"
-        android:fillColor="#F2A541" />
+        android:pathData="M14.500,3.500A9,9 0 1,0 20.500,15.200A8,8 0 0,1 14.500,3.500Z"
+        android:fillColor="#000000"
+        android:fillAlpha="0.2" />
     <path
-        android:pathData="M15.5,26a1.5,1.5 0 1,0 3.0,0a1.5,1.5 0 1,0 -3.0,0Z"
-        android:fillColor="#4A2C20" />
-    <path
-        android:pathData="M24.5,30a1.5,1.5 0 1,0 3.0,0a1.5,1.5 0 1,0 -3.0,0Z"
-        android:fillColor="#4A2C20" />
-    <path
-        android:pathData="M18.500,31q2.500,3.400 5.500,1"
-        android:strokeColor="#4A2C20"
+        android:pathData="M14.500,3.500A9,9 0 1,0 20.500,15.200A8,8 0 0,1 14.500,3.500Z"
+        android:strokeColor="#000000"
         android:strokeWidth="1.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-    <path
-        android:pathData="M37,7L38.300,10.700L42,12L38.300,13.300L37,17L35.700,13.300L32,12L35.700,10.700Z"
-        android:fillColor="#FFF4E0" />
 </vector>

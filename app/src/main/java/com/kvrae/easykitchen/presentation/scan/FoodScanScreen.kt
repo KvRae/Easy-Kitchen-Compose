@@ -300,7 +300,7 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
                 ScanSource.MEAL -> R.drawable.food_icon_scan_meal
                 ScanSource.FRIDGE -> R.drawable.food_icon_scan_fridge
             },
-            size = if (isShortWindow()) 48.dp else 112.dp
+            size = if (isShortWindow()) 48.dp else 88.dp
         )
         Spacer(Modifier.height(16.dp))
         Text(

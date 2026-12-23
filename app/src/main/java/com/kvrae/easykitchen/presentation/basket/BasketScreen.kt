@@ -47,6 +47,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -143,7 +144,7 @@ fun BasketScreen(
                         DropdownMenu(expanded = showScanMenu, onDismissRequest = { showScanMenu = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.kitchen_scan_fridge)) },
-                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_fridge, size = 28.dp) },
+                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_fridge) },
                                 onClick = {
                                     showScanMenu = false
                                     navController.navigate(FOOD_SCAN_ROUTE)
@@ -151,7 +152,7 @@ fun BasketScreen(
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.kitchen_scan_receipt)) },
-                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_receipt, size = 28.dp) },
+                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_receipt) },
                                 onClick = {
                                     showScanMenu = false
                                     navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT")
@@ -414,7 +415,7 @@ fun EmptyPantryContent(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (!isShortWindow()) {
-                FoodIcon(R.drawable.food_icon_fridge, size = 120.dp)
+                FoodIcon(R.drawable.food_icon_fridge, size = 96.dp)
                 Spacer(modifier = Modifier.height(24.dp))
             }
             Text(
@@ -437,7 +438,7 @@ fun EmptyPantryContent(
             }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = onScanReceiptClick, shape = RoundedCornerShape(12.dp)) {
-                FoodIcon(R.drawable.food_icon_scan_receipt)
+                FoodIcon(R.drawable.food_icon_scan_receipt, size = 20.dp, tint = LocalContentColor.current)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.kitchen_scan_receipt))
             }
