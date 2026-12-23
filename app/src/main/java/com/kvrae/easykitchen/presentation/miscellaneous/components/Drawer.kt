@@ -63,6 +63,7 @@ fun ModalDrawerSheetContent(
     onSettingsClick: () -> Unit,
     onDietProfileClick: () -> Unit,
     onJournalClick: () -> Unit,
+    onNutritionClick: () -> Unit,
     onSavedClick: () -> Unit,
     onScanFridgeClick: () -> Unit,
     onScanMealClick: () -> Unit,
@@ -85,6 +86,7 @@ fun ModalDrawerSheetContent(
         DrawerGroup {
             DrawerRow(R.drawable.food_icon_heart, stringResource(R.string.shell_saved_recipes), stringResource(R.string.shell_drawer_saved_sub), onSavedClick)
             DrawerRow(R.drawable.food_icon_journal, stringResource(R.string.shell_cooking_journal), stringResource(R.string.shell_drawer_journal_sub), onJournalClick)
+            DrawerRow(R.drawable.food_icon_nutrition, stringResource(R.string.nutrition_title), stringResource(R.string.nutrition_subtitle), onNutritionClick)
             DrawerRow(R.drawable.food_icon_leaf, stringResource(R.string.shell_diet_allergies), stringResource(R.string.shell_drawer_diet_sub), onDietProfileClick)
         }
 

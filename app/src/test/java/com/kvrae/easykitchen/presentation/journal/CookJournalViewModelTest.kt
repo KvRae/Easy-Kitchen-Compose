@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import com.kvrae.easykitchen.domain.usecases.LogFoodUseCase
+import com.kvrae.easykitchen.presentation.nutrition.FakeNutritionRepository
 import com.kvrae.easykitchen.data.local.entity.CookLog
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.data.repository.CookLogRepository
@@ -48,6 +50,12 @@ class CookJournalViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
+    private val foodLog = FakeNutritionRepository()
+    private val info = MutableStateFlow<com.kvrae.easykitchen.data.local.entity.RecipeInfo?>(null)
+    private val recipeInfo = io.mockk.mockk<com.kvrae.easykitchen.data.repository.RecipeInfoRepository>(relaxed = true) {
+        io.mockk.every { observeInfo(any()) } returns info
+    }
+
     private fun vm() = CookJournalViewModel(
         ObserveCookLogUseCase(repo),
         LogCookedMealUseCase(repo),
@@ -55,6 +63,8 @@ class CookJournalViewModelTest {
         ObserveRecipeCookHistoryUseCase(repo),
         ComputeCookingStatsUseCase(),
         object : DateProvider { override fun todayKey() = "2026-12-17" },
+        com.kvrae.easykitchen.domain.usecases.ObserveRecipeInfoUseCase(recipeInfo),
+        LogFoodUseCase(foodLog),
     )
 
     private val curry = MealDetail(id = "52772", name = "Chicken Curry", area = "Indian", image = "img")
@@ -107,5 +117,27 @@ class CookJournalViewModelTest {
 
         vm.undoDelete(entry)
         assertEquals(entry, repo.rows.value.single().copy(id = entry.id))
+    }
+
+    @Test
+    fun `servings eaten go in the food log with the recipe's calories`() = runTest(dispatcher) {
+        info.value = com.kvrae.easykitchen.data.local.entity.RecipeInfo("52772", 40, 10, 30, "Easy", 4, 450, 1, 0)
+        val vm = vm()
+        vm.log(curry, LocalDate.parse("2026-12-16"), null, null, servingsEaten = 1.5, time = com.kvrae.easykitchen.domain.model.EatingTime.DINNER)
+        vm.log(curry, LocalDate.parse("2026-12-16"), null, null, servingsEaten = 0.0)
+
+        val eaten = foodLog.food.value.single()
+        assertEquals(675.0, eaten.calories, 0.0)
+        assertEquals("2026-12-16", eaten.date)
+        assertEquals("DINNER", eaten.time)
+        // Only the calories of a recipe are known
+        assertNull(eaten.protein)
+    }
+
+    @Test
+    fun `a recipe without calories is still logged as cooked`() = runTest(dispatcher) {
+        vm().log(curry, LocalDate.parse("2026-12-16"), null, null, servingsEaten = 1.0)
+        assertEquals(1, repo.rows.value.size)
+        assertEquals(0, foodLog.food.value.size)
     }
 }

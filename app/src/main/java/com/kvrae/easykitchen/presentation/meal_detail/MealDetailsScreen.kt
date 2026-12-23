@@ -315,12 +315,14 @@ fun MealDetailsScreen(
     }
 
     if (showLogCooked) {
+        val caloriesPerServing by remember(meal.id) { journalViewModel.caloriesPerServing(meal) }.collectAsState(initial = null)
         LogCookedDialog(
             mealName = texts.meal(meal.name),
             today = journalViewModel.today,
             onDismiss = { showLogCooked = false },
-            onSave = { day, rating, note ->
-                journalViewModel.log(meal, day, rating, note)
+            caloriesPerServing = caloriesPerServing,
+            onSave = { day, rating, note, servings, time ->
+                journalViewModel.log(meal, day, rating, note, servings, time)
                 showLogCooked = false
             }
         )

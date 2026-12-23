@@ -115,6 +115,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     val chefExchanges by chefViewModel.exchanges.collectAsState()
     val chefLimit by chefViewModel.limit.collectAsState()
     val journalViewModel = koinViewModel<com.kvrae.easykitchen.presentation.journal.CookJournalViewModel>()
+    val caloriesPerServing by remember(meal.id) { journalViewModel.caloriesPerServing(meal) }.collectAsState(initial = null)
     val context = LocalContext.current
 
     val short = isShortWindow()
@@ -309,8 +310,9 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 showLogCooked = false
                 navController.popBackStack()
             },
-            onSave = { day, rating, note ->
-                journalViewModel.log(meal, day, rating, note)
+            caloriesPerServing = caloriesPerServing,
+            onSave = { day, rating, note, servings, time ->
+                journalViewModel.log(meal, day, rating, note, servings, time)
                 snackbar.show(context.getString(R.string.kitchen_journal_logged))
                 showLogCooked = false
                 navController.popBackStack()
