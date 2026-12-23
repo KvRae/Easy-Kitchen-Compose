@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.domain.model.ScanCandidate
 import com.kvrae.easykitchen.domain.model.ScanConfidence
 import com.kvrae.easykitchen.domain.model.ScanSource
@@ -380,10 +381,9 @@ private fun ReviewList(candidates: List<ScanCandidate>, onToggle: (String) -> Un
                     enabled = !item.alreadyInPantry,
                     onCheckedChange = { onToggle(item.name) }
                 )
-                AsyncImage(
+                ShimmerImage(
                     model = ingredientImageUrl(item.name),
-                    placeholder = ingredientPlaceholder(item.name),
-                    error = ingredientPlaceholder(item.name),
+                    fallback = ingredientPlaceholder(item.name),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier

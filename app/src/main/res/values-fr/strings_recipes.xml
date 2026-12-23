@@ -181,4 +181,7 @@
         <item quantity="many">%1$d ingrédients · rien dans votre garde-manger</item>
         <item quantity="other">%1$d ingrédients · rien dans votre garde-manger</item>
     </plurals>
+    <string name="recipes_level_easy">Facile</string>
+    <string name="recipes_level_medium">Moyen</string>
+    <string name="recipes_level_hard">Difficile</string>
 </resources>

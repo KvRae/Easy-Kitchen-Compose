@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import android.util.Log
 import androidx.compose.foundation.background
@@ -362,18 +363,11 @@ fun IngredientCard(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                SubcomposeAsyncImage(
+                ShimmerImage(
                     model = ingredient.image,
-                    error = { Image(ingredientPlaceholder(ingredient.name), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) },
-                    loading = {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 2.5.dp,
-                            modifier = Modifier.size(32.dp)
-                        )
-                    },
+                    fallback = ingredientPlaceholder(ingredient.name),
                     contentDescription = stringResource(R.string.meal_image),
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(16.dp))

@@ -51,7 +51,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 
 /** A small label on a recipe card, e.g. "Ready to cook" or "Uses milk". */
 data class CardBadge(val text: String, val icon: ImageVector? = null, val strong: Boolean = false)
@@ -191,10 +190,9 @@ fun RecipeCard(
             .pressable(onClick)
             .clip(MaterialTheme.shapes.large)
     ) {
-        AsyncImage(
+        ShimmerImage(
             model = image,
-            placeholder = mealPlaceholder(title),
-            error = mealPlaceholder(title),
+            fallback = mealPlaceholder(title),
             contentDescription = name,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -261,10 +259,9 @@ fun RecipeTile(
                 .aspectRatio(1f)
                 .clip(MaterialTheme.shapes.large)
         ) {
-            AsyncImage(
+            ShimmerImage(
                 model = image,
-                placeholder = mealPlaceholder(title),
-                error = mealPlaceholder(title),
+                fallback = mealPlaceholder(title),
                 contentDescription = name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

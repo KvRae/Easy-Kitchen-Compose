@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.HomeSkeleton
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
@@ -70,7 +72,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
@@ -82,7 +83,6 @@ import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.IconBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeCard
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.SectionHeader
-import com.kvrae.easykitchen.presentation.miscellaneous.screens.CircularLoadingScreen
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.utils.COOK_MODE_ROUTE
 import com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE
@@ -132,7 +132,7 @@ fun HomeScreen(
         onRefresh = viewModel::refresh
     ) {
         when (val state = homeState) {
-            is HomeState.Loading -> CircularLoadingScreen(lottieRawRes = R.raw.food_loading, size = 360.dp)
+            is HomeState.Loading -> HomeSkeleton()
             is HomeState.Success -> HomeContent(
                 modifier = modifier,
                 meals = state.meals,
@@ -552,10 +552,9 @@ private fun TodayCard(
             .clip(shape)
             .clickable(role = Role.Button) { onOpen(next) }
     ) {
-        AsyncImage(
+        ShimmerImage(
             model = next.image,
-            placeholder = mealPlaceholder(next.name),
-            error = mealPlaceholder(next.name),
+            fallback = mealPlaceholder(next.name),
             contentDescription = LocalRecipeTexts.current.meal(next.name),
             contentScale = ContentScale.Crop,
             modifier = Modifier

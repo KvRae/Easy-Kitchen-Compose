@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeListSkeleton
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import android.content.Intent
@@ -76,7 +78,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.MealSlot
@@ -412,10 +413,9 @@ private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: ()
             .padding(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AsyncImage(
+        ShimmerImage(
             model = meal.image,
-            placeholder = mealPlaceholder(meal.name),
-            error = mealPlaceholder(meal.name),
+            fallback = mealPlaceholder(meal.name),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -557,10 +557,7 @@ private fun RecipePickerSheet(
             )
             Spacer(Modifier.height(8.dp))
             when (state) {
-                RecipePickerState.Idle, RecipePickerState.Loading -> Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) { CircularProgressIndicator() }
+                RecipePickerState.Idle, RecipePickerState.Loading -> RecipeListSkeleton()
 
                 is RecipePickerState.Error -> Column(
                     Modifier.fillMaxSize(),
@@ -589,10 +586,9 @@ private fun RecipePickerSheet(
                                     .padding(vertical = 8.dp, horizontal = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                AsyncImage(
+                                ShimmerImage(
                                     model = meal.strMealThumb,
-                                    placeholder = mealPlaceholder(meal.strMeal),
-                                    error = mealPlaceholder(meal.strMeal),
+                                    fallback = mealPlaceholder(meal.strMeal),
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier

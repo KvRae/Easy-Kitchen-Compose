@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.utils
 
+import com.kvrae.easykitchen.presentation.meal_detail.ShortHeroHeight
+import com.kvrae.easykitchen.presentation.meal_detail.HeroHeight
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePageSkeleton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ProvideRecipeTexts
 import android.util.Log
 import androidx.compose.ui.platform.LocalContext
@@ -219,15 +223,7 @@ fun Navigation(isNetworkOn: Boolean) {
                     Text(stringResource(R.string.shell_meal_not_found))
                 }
                 null -> {
-                    // Show lightweight placeholder while fetching/looking up the meal
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                    RecipePageSkeleton(photoHeight = if (isShortWindow()) ShortHeroHeight else HeroHeight)
                 }
                 else -> {
                     MealDetailsScreen(

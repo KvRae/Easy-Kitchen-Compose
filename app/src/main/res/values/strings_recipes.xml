@@ -171,4 +171,7 @@
         <item quantity="one">%1$d ingredient · none in your pantry yet</item>
         <item quantity="other">%1$d ingredients · none in your pantry yet</item>
     </plurals>
+    <string name="recipes_level_easy">Easy</string>
+    <string name="recipes_level_medium">Medium</string>
+    <string name="recipes_level_hard">Hard</string>
 </resources>

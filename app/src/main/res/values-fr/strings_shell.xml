@@ -138,4 +138,5 @@
     <string name="shell_language_content_note_short">Les recettes suivent votre langue.</string>
     <string name="shell_server_waking_up">Réveil du serveur en cours. Cela peut prendre jusqu\'à une minute…</string>
     <string name="shell_drawer_scan_meal">Calories d\'un repas</string>
+    <string name="shell_loading">Chargement…</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.basket
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,7 +77,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.presentation.ingrendient.IngredientViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
@@ -285,10 +285,9 @@ private fun PantryItemCard(
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AsyncImage(
+        ShimmerImage(
             model = ingredientImageUrl(item.name),
-            placeholder = ingredientPlaceholder(item.name),
-            error = ingredientPlaceholder(item.name),
+            fallback = ingredientPlaceholder(item.name),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
