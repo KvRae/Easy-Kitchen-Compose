@@ -42,6 +42,32 @@ class DietAnalyzerTest {
     }
 
     @Test
+    fun `allergens are found under less common names and with punctuation`() {
+        fun has(flag: FoodFlag, vararg names: String) = names.forEach { assertTrue("$it: $flag", flag in flags(it)) }
+        has(FoodFlag.EGGS, "Free-range Eggs, Beaten", "Aïoli", "Tartar sauce")
+        has(FoodFlag.GLUTEN, "Sesame Seed Burger Buns", "Panko", "Ciabatta", "Hoisin Sauce", "Freekeh", "Vermicelli", "Flour, sifted")
+        has(FoodFlag.DAIRY, "Béchamel", "White Chocolate", "Parmigiano-reggiano", "Curds/yogurt", "Butter beans and butter")
+        has(FoodFlag.FISH, "barramundi", "Hake", "Cured anchovies", "Frozen Seafood mix")
+        has(FoodFlag.SHELLFISH, "Frozen Seafood mix", "Fish/Oyster Sauce", "Crabmeat", "Terasi")
+        has(FoodFlag.NUTS, "Coconut and almonds", "Hazlenuts", "Candlenut")
+        has(FoodFlag.PEANUTS, "Ground Nut Oil")
+        has(FoodFlag.SESAME, "Hummus")
+        // Sausages and gelatine are usually pork unless they say otherwise
+        has(FoodFlag.PORK, "Sausages", "Gelatine Leafs", "Mortadella", "Char siu")
+        assertFalse(FoodFlag.PORK in flags("Beef Sausages"))
+    }
+
+    @Test
+    fun `names that only sound like an allergen are not flagged`() {
+        listOf(
+            "Rice Stick Noodles", "Rice Vermicelli", "Cassava Flour", "Buckwheat flour", "Oyster Mushrooms", "Water Chestnut", "Egg Plants",
+            "Beef tomatoes", "Gluten-free bread", "Vegan sausages", "Coconut",
+        ).forEach { assertEquals(it, emptySet<FoodFlag>(), flags(it)) }
+        assertEquals(setOf(FoodFlag.DAIRY), flags("Goats Cheese"))
+        assertEquals(setOf(FoodFlag.EGGS), flags("Quail eggs"))
+    }
+
+    @Test
     fun `vegetarian allows dairy but not fish`() {
         val check = CheckMealDietUseCase()
         val veg = DietProfile(diet = DietType.VEGETARIAN)

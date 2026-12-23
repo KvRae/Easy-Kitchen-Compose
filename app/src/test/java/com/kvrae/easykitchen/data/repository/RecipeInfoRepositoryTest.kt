@@ -25,6 +25,7 @@ class RecipeInfoRepositoryTest {
         val rows = MutableStateFlow(emptyMap<String, RecipeInfo>())
         override fun observe(mealId: String, promptVersion: Int): Flow<RecipeInfo?> =
             rows.map { all -> all[mealId]?.takeIf { it.promptVersion == promptVersion } }
+        override fun observeAll(promptVersion: Int) = rows.map { all -> all.values.filter { it.promptVersion == promptVersion } }
         override suspend fun upsertAll(infos: List<RecipeInfo>) {
             if (fail) throw IllegalStateException("disk full")
             rows.value += infos.associateBy { it.mealId }

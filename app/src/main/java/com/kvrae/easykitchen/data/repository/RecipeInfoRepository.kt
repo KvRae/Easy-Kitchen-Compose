@@ -13,6 +13,8 @@ interface RecipeInfoRepository {
     /** The saved info, updated when the server's arrives. Null when there is none. */
     fun observeInfo(mealId: String): Flow<RecipeInfo?>
 
+    fun observeAll(): Flow<List<RecipeInfo>>
+
     /** False when it could not be saved. */
     suspend fun saveFromServer(meals: List<MealResponse>): Boolean
 }
@@ -23,6 +25,8 @@ class RecipeInfoRepositoryImpl(
 ) : RecipeInfoRepository {
 
     override fun observeInfo(mealId: String): Flow<RecipeInfo?> = dao.observe(mealId, PROMPT_VERSION)
+
+    override fun observeAll(): Flow<List<RecipeInfo>> = dao.observeAll(PROMPT_VERSION)
 
     override suspend fun saveFromServer(meals: List<MealResponse>): Boolean {
         val infos = meals.mapNotNull { meal ->

@@ -9,7 +9,7 @@
     <string name="nutrition_next">Next</string>
     <string name="nutrition_snack">Snack</string>
     <string name="nutrition_prompt_title">Work out your daily needs</string>
-    <string name="nutrition_prompt_body">Then you\'ll see how much you still need each day.</string>
+    <string name="nutrition_prompt_body">Then you\'ll see what you still need each day and get recipe ideas for your goal.</string>
     <string name="nutrition_scan">Scan a meal</string>
     <string name="nutrition_add_food">Add a food</string>
     <string name="nutrition_empty_day">Nothing added for this day. Scan a meal, add a food, or say how much you ate when you finish cooking.</string>
@@ -96,5 +96,19 @@
     <string name="nutrition_weeks_to_goal">Weeks to your goal weight, estimated</string>
     <string name="nutrition_update_weight">Update your weight here every week or two: your needs change with it.</string>
     <string name="nutrition_per_serving">Nutrients per serving</string>
+    <string name="nutrition_drinks">Water and other drinks</string>
+    <string name="nutrition_drinks_of">%1$s of %2$s L</string>
+    <string name="nutrition_drinks_add">+ %1$d ml</string>
+    <string name="nutrition_drinks_remove">Remove the last drink</string>
+    <string name="nutrition_drinks_average">Drinks per day, on average</string>
+    <string name="nutrition_drinks_hint">You need more when it\'s hot, when you exercise, or when pregnant or breastfeeding. If your doctor limits how much you drink, follow that.</string>
+    <string name="nutrition_ideas_title">Ideas: %1$s</string>
+    <string name="nutrition_ideas_goal">Fits what\'s left today and your goal: %1$s</string>
+    <string name="nutrition_ideas_light">You\'ve reached today\'s target. Light ideas if you\'re still hungry.</string>
+    <string name="nutrition_ideas_amounts">%1$d kcal · %2$d g protein</string>
+    <string name="nutrition_reason_liked">You liked it</string>
+    <string name="nutrition_reason_saved">Saved</string>
+    <string name="nutrition_reason_protein">High protein</string>
+    <string name="nutrition_reason_fibre">High fibre</string>
     <string name="nutrition_home_calories">%1$d kcal today</string>
 </resources>

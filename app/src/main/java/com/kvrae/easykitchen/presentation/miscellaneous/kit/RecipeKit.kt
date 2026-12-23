@@ -178,6 +178,7 @@ fun RecipeCard(
     modifier: Modifier = Modifier,
     width: Dp = 168.dp,
     height: Dp = 224.dp,
+    metaIcon: ImageVector? = Icons.Rounded.Place,
     badge: CardBadge? = null,
     isSaved: Boolean? = null,
     onToggleSave: (() -> Unit)? = null,
@@ -228,7 +229,7 @@ fun RecipeCard(
             )
             meta?.takeIf { it.isNotBlank() }?.let {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Icon(Icons.Rounded.Place, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(12.dp))
+                    if (metaIcon != null) Icon(metaIcon, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(12.dp))
                     Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

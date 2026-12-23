@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.domain.usecases
 
+import com.kvrae.easykitchen.domain.model.WaterSummary
+import com.kvrae.easykitchen.data.local.entity.WaterLog
+import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
 import kotlin.math.ceil
 import com.kvrae.easykitchen.domain.model.GoalWeightProblem
 import com.kvrae.easykitchen.data.local.entity.FoodLog
@@ -53,6 +57,29 @@ class DeleteFoodUseCase(private val repository: NutritionRepository) {
 
     suspend fun undo(log: FoodLog) {
         repository.addFood(log)
+    }
+}
+
+class ObserveWaterUseCase(private val repository: NutritionRepository) {
+    operator fun invoke(from: LocalDate, to: LocalDate) = repository.observeWater(from, to)
+}
+
+class LogWaterUseCase(private val repository: NutritionRepository) {
+    suspend operator fun invoke(ml: Int, date: LocalDate) =
+        repository.addWater(WaterLog(date = date.toString(), ml = ml, createdAt = System.currentTimeMillis()))
+
+    /** Takes back the last drink added on [date]. */
+    suspend fun removeLast(date: LocalDate) {
+        repository.observeWater(date, date).first().maxByOrNull { it.id }?.let { repository.deleteWater(it.id) }
+    }
+}
+
+/** The day's drinks, or for a longer period the average of the days with any. Leaves out today, which isn't over, unless it's the only one. */
+class SummarizeWaterUseCase {
+    operator fun invoke(logs: List<WaterLog>, today: LocalDate, targetMl: Int): WaterSummary {
+        val days = logs.groupBy { it.date }.mapValues { (_, drinks) -> drinks.sumOf { it.ml } }
+        val averaged = days.filterKeys { it != today.toString() }.ifEmpty { days }.values
+        return WaterSummary(if (averaged.isEmpty()) 0 else averaged.average().roundToInt(), targetMl)
     }
 }
 

@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 
 /**
  * Something the user ate. Amounts are for what was eaten, in kcal and grams. A nutrient is null when it
- * isn't known (recipes only have calories), which is not the same as zero.
+ * isn't known (some recipes only have calories), which is not the same as zero.
  */
 @Entity(tableName = "food_log", indices = [Index("date")])
 data class FoodLog(

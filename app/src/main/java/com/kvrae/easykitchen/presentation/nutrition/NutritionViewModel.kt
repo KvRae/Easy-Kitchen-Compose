@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
+import com.kvrae.easykitchen.domain.model.WaterSummary
+import com.kvrae.easykitchen.domain.usecases.SummarizeWaterUseCase
+import com.kvrae.easykitchen.domain.usecases.LogWaterUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveWaterUseCase
 import com.kvrae.easykitchen.domain.model.BodyGoal
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -61,6 +65,7 @@ data class NutritionUiState(
     /** Null until the user has worked out their needs. */
     val targets: NutritionTargets? = null,
     val goal: BodyGoal? = null,
+    val water: WaterSummary = WaterSummary(),
     val isLoading: Boolean = true,
 )
 
@@ -73,6 +78,9 @@ class NutritionViewModel(
     private val saveBodyProfile: SaveBodyProfileUseCase,
     private val calculateNeeds: CalculateDailyNeedsUseCase,
     private val summarize: SummarizeNutritionUseCase,
+    private val observeWater: ObserveWaterUseCase,
+    private val logWater: LogWaterUseCase,
+    private val summarizeWater: SummarizeWaterUseCase,
     private val dateProvider: DateProvider,
 ) : ViewModel() {
 
@@ -83,20 +91,20 @@ class NutritionViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val state: StateFlow<NutritionUiState> = range.flatMapLatest { range ->
-        combine(observeFood(range.from, range.to), observeProfile()) { foods, profile ->
-            val targets = targetsOf(profile)
+        combine(observeFood(range.from, range.to), observeWater(range.from, range.to), observeProfile()) { foods, drinks, profile ->
+            val needs = profile?.let(::needsOf)
+            val targets = needs?.targets
             NutritionUiState(
                 range = range,
                 foods = foods,
                 summary = summarize(foods, range.from, range.to, range.today, targets?.calories),
                 targets = targets,
                 goal = profile?.goal,
+                water = summarizeWater(drinks, range.today, needs?.drinksMl ?: WaterSummary.DEFAULT_TARGET_ML),
                 isLoading = false,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NutritionUiState(range.value))
-
-    private fun targetsOf(profile: BodyProfile?) = profile?.let { needsOf(it)?.targets }
 
     fun needsOf(profile: BodyProfile) = calculateNeeds(profile, today.year)
 
@@ -123,6 +131,15 @@ class NutritionViewModel(
     }
 
     suspend fun undoRemove(food: FoodLog) = deleteFood.undo(food)
+
+    /** On the day shown. */
+    fun addWater(ml: Int) {
+        viewModelScope.launch { logWater(ml, range.value.date) }
+    }
+
+    fun removeLastWater() {
+        viewModelScope.launch { logWater.removeLast(range.value.date) }
+    }
 
     /** Null forgets the details. */
     suspend fun saveProfile(profile: BodyProfile?) = saveBodyProfile(profile)
