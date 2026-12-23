@@ -95,4 +95,17 @@ class CookJournalViewModelTest {
         vm.delete(repo.rows.value.single().id)
         assertEquals(0, vm.logs.value.size)
     }
+
+    @Test
+    fun `a removed entry comes back with its rating and note`() = runTest(dispatcher) {
+        val vm = vm()
+        vm.log(curry, LocalDate.parse("2026-12-16"), rating = 4, note = "More chilli")
+        val entry = repo.rows.value.single()
+
+        vm.delete(entry.id)
+        assertEquals(0, repo.rows.value.size)
+
+        vm.undoDelete(entry)
+        assertEquals(entry, repo.rows.value.single().copy(id = entry.id))
+    }
 }

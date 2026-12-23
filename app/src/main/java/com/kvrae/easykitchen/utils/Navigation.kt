@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.utils
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.AppSnackbarHost
 import com.kvrae.easykitchen.presentation.meal_detail.ShortHeroHeight
 import com.kvrae.easykitchen.presentation.meal_detail.HeroHeight
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
@@ -54,7 +55,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun App() {
     val isNetworkOn = rememberNetworkConnectivity()
-    ProvideRecipeTexts(isNetworkOn) { Navigation(isNetworkOn) }
+    ProvideRecipeTexts(isNetworkOn) { AppSnackbarHost { Navigation(isNetworkOn) } }
 }
 
 // App Navigation routes

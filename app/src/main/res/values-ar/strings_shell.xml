@@ -20,9 +20,6 @@
     <string name="shell_menu">القائمة</string>
     <string name="shell_saved_recipes">الوصفات المحفوظة</string>
     <string name="shell_new_chat">محادثة جديدة</string>
-    <string name="shell_new_chat_title">بدء محادثة جديدة؟</string>
-    <string name="shell_new_chat_body">سيتم مسح هذه المحادثة.</string>
-    <string name="shell_cancel">إلغاء</string>
     <string name="shell_back">رجوع</string>
     <string name="shell_your_kitchen">مطبخك</string>
     <string name="shell_cooking_journal">سجل الطبخ</string>
@@ -31,8 +28,6 @@
     <string name="shell_about">حول EasyKitchen</string>
     <string name="shell_disconnect">تسجيل الخروج</string>
     <string name="shell_tagline">مساعدك الشخصي في المطبخ</string>
-    <string name="shell_disconnect_title">تسجيل الخروج من الحساب</string>
-    <string name="shell_disconnect_body">هل تريد تسجيل الخروج؟ ستحتاج إلى تسجيل الدخول مجددًا للوصول إلى حسابك.</string>
     <string name="shell_search_recipes">ابحث عن وصفات</string>
     <string name="shell_diet_note">وصفات لك: %1$s</string>
     <string name="shell_no_streak">لا توجد سلسلة</string>
@@ -143,4 +138,6 @@
     <string name="shell_server_waking_up">جارٍ تشغيل الخادم. قد يستغرق ذلك دقيقة…</string>
     <string name="shell_drawer_scan_meal">سعرات وجبة</string>
     <string name="shell_loading">جارٍ التحميل…</string>
+    <string name="shell_chat_cleared">تم مسح المحادثة</string>
+    <string name="shell_disconnect_question">هل تريد تسجيل الخروج من حسابك؟</string>
 </resources>

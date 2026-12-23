@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import androidx.compose.ui.platform.LocalContext
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import androidx.compose.ui.draw.alpha
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
@@ -30,7 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,13 +40,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,7 +71,9 @@ fun CookJournalScreen(navController: NavController) {
     val viewModel = koinViewModel<CookJournalViewModel>()
     val logs by viewModel.logs.collectAsState()
     val stats by viewModel.stats.collectAsState()
-    var toDelete by remember { mutableStateOf<CookLog?>(null) }
+    val context = LocalContext.current
+    val snackbar = LocalAppSnackbar.current
+    val texts = LocalRecipeTexts.current
 
     val byMonth = remember(logs) {
         logs.groupBy { runCatching { LocalDate.parse(it.cookedOn).withDayOfMonth(1) }.getOrNull() }
@@ -115,26 +116,16 @@ fun CookJournalScreen(navController: NavController) {
                     LogRow(
                         log = log,
                         onClick = { navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/${log.mealId}") },
-                        onDelete = { toDelete = log }
+                        onDelete = {
+                            viewModel.delete(log.id)
+                            snackbar.show(context.getString(R.string.recipes_removed, texts.meal(log.mealName)), context.getString(R.string.recipes_undo)) {
+                                viewModel.undoDelete(log)
+                            }
+                        }
                     )
                 }
             }
         }
-    }
-
-    toDelete?.let { log ->
-        AlertDialog(
-            onDismissRequest = { toDelete = null },
-            title = { Text(stringResource(R.string.kitchen_journal_remove_title)) },
-            text = { Text(stringResource(R.string.kitchen_journal_remove_body, LocalRecipeTexts.current.meal(log.mealName), log.cookedOn)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.delete(log.id)
-                    toDelete = null
-                }) { Text(stringResource(R.string.kitchen_remove)) }
-            },
-            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.kitchen_cancel)) } }
-        )
     }
 }
 

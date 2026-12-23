@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import kotlinx.coroutines.Job
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -46,7 +48,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -106,7 +107,8 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     val pagerState = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
     var showIngredients by rememberSaveable { mutableStateOf(false) }
-    var confirmExit by remember { mutableStateOf(false) }
+    val snackbar = LocalAppSnackbar.current
+    var leaveQuestion by remember { mutableStateOf<Job?>(null) }
     var showLogCooked by remember { mutableStateOf(false) }
     var showChef by rememberSaveable { mutableStateOf(false) }
     val chefViewModel = koinViewModel<CookChefViewModel>()
@@ -128,10 +130,16 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     }
 
     val hasActiveTimers = timers.any { it.isRunning }
-    fun exit() {
-        if (hasActiveTimers) confirmExit = true else navController.popBackStack()
+    fun askToLeave() {
+        val question = "${context.getString(R.string.kitchen_cook_leave_title)} ${context.getString(R.string.kitchen_cook_leave_body)}"
+        leaveQuestion = snackbar.show(question, context.getString(R.string.kitchen_cook_leave)) { navController.popBackStack() }
     }
-    BackHandler(enabled = hasActiveTimers) { confirmExit = true }
+    // Left on another screen, its button would close that one
+    DisposableEffect(Unit) { onDispose { leaveQuestion?.cancel() } }
+    fun exit() {
+        if (hasActiveTimers) askToLeave() else navController.popBackStack()
+    }
+    BackHandler(enabled = hasActiveTimers) { askToLeave() }
 
     Scaffold(
         topBar = {
@@ -194,7 +202,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                     Button(
                         onClick = {
                             if (isLast) {
-                                if (hasActiveTimers) confirmExit = true else showLogCooked = true
+                                if (hasActiveTimers) askToLeave() else showLogCooked = true
                             }
                             else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                         },
@@ -303,25 +311,10 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
             },
             onSave = { day, rating, note ->
                 journalViewModel.log(meal, day, rating, note)
-                android.widget.Toast.makeText(context, context.getString(R.string.kitchen_journal_logged), android.widget.Toast.LENGTH_SHORT).show()
+                snackbar.show(context.getString(R.string.kitchen_journal_logged))
                 showLogCooked = false
                 navController.popBackStack()
             }
-        )
-    }
-
-    if (confirmExit) {
-        AlertDialog(
-            onDismissRequest = { confirmExit = false },
-            title = { Text(stringResource(R.string.kitchen_cook_leave_title)) },
-            text = { Text(stringResource(R.string.kitchen_cook_leave_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmExit = false
-                    navController.popBackStack()
-                }) { Text(stringResource(R.string.kitchen_cook_leave)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(stringResource(R.string.kitchen_cook_keep_cooking)) } }
         )
     }
 }

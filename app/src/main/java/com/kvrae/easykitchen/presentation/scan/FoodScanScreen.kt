@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,7 +14,6 @@ import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,7 +49,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -104,6 +103,7 @@ fun FoodScanScreen(
     val language = LocalConfiguration.current.locales[0].language
     val scope = rememberCoroutineScope()
     val short = isShortWindow()
+    val snackbar = LocalAppSnackbar.current
     var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     fun analyze(uri: Uri) {
@@ -131,11 +131,7 @@ fun FoodScanScreen(
 
     LaunchedEffect(state) {
         val added = state as? ScanState.Added ?: return@LaunchedEffect
-        Toast.makeText(
-            context,
-            context.resources.getQuantityString(R.plurals.kitchen_scan_added, added.count, added.count),
-            Toast.LENGTH_SHORT
-        ).show()
+        snackbar.show(context.resources.getQuantityString(R.plurals.kitchen_scan_added, added.count, added.count))
         cameraFile.delete()
         navController.popBackStack()
     }

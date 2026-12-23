@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.settings
 
+import androidx.compose.ui.platform.LocalContext
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalLanguageSwitcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,9 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.kvrae.easykitchen.presentation.miscellaneous.components.LogoutConfirmationDialog
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -77,16 +77,8 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
     val keepScreenOn by prefs.keepScreenOnWhileCooking.collectAsState(initial = true)
     val language = remember { AppLanguage.current() }
     val switcher = LocalLanguageSwitcher.current
-    var confirmLogout by remember { mutableStateOf(false) }
-    if (confirmLogout) {
-        LogoutConfirmationDialog(
-            onConfirm = {
-                confirmLogout = false
-                onLogout()
-            },
-            onDismiss = { confirmLogout = false }
-        )
-    }
+    val context = LocalContext.current
+    val snackbar = LocalAppSnackbar.current
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -191,7 +183,7 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
             }
 
             OutlinedButton(
-                onClick = { confirmLogout = true },
+                onClick = { snackbar.show(context.getString(R.string.shell_disconnect_question), context.getString(R.string.shell_disconnect)) { onLogout() } },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),

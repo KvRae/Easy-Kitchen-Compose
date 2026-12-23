@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.BuildConfig
@@ -32,8 +33,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,12 +41,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.kvrae.easykitchen.R
@@ -75,7 +69,7 @@ fun ModalDrawerSheetContent(
     onScanReceiptClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
-    var showLogoutDialog by remember { mutableStateOf(false) }
+    val snackbar = LocalAppSnackbar.current
 
     Column(
         modifier = Modifier
@@ -108,12 +102,14 @@ fun ModalDrawerSheetContent(
         DrawerGroup {
             DrawerRow(Icons.Rounded.Settings, stringResource(R.string.shell_settings), null, onSettingsClick)
             DrawerRow(Icons.Rounded.Info, stringResource(R.string.shell_about), null, {
-                openUrl(uri = "https://kvrae.github.io/EasyKitchenWebsite/", context = context)
+                openUrl(uri = "https://kvrae.github.io/EasyKitchenWebsite/", context = context, snackbar = snackbar)
             })
         }
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedButton(
-            onClick = { showLogoutDialog = true },
+            onClick = {
+                snackbar.show(context.getString(R.string.shell_disconnect_question), context.getString(R.string.shell_disconnect)) { onLogout() }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
@@ -133,16 +129,6 @@ fun ModalDrawerSheetContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp)
-        )
-    }
-
-    if (showLogoutDialog) {
-        LogoutConfirmationDialog(
-            onConfirm = {
-                showLogoutDialog = false
-                onLogout()
-            },
-            onDismiss = { showLogoutDialog = false }
         )
     }
 }
@@ -285,56 +271,4 @@ private fun ScanTile(@DrawableRes icon: Int, label: String, onClick: () -> Unit,
             color = MaterialTheme.colorScheme.onTertiaryContainer
         )
     }
-}
-
-@Composable
-internal fun LogoutConfirmationDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.Logout,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(32.dp)
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(R.string.shell_disconnect_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(R.string.shell_disconnect_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(stringResource(R.string.shell_disconnect))
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(stringResource(R.string.shell_cancel))
-            }
-        },
-        shape = RoundedCornerShape(24.dp)
-    )
 }

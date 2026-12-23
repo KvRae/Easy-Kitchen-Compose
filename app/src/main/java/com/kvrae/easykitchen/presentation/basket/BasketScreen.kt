@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.basket
 
+import androidx.compose.ui.platform.LocalContext
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
@@ -78,7 +80,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.presentation.ingrendient.IngredientViewModel
-import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.utils.FILTERED_MEALS_ROUTE
 import com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE
 import com.kvrae.easykitchen.domain.util.ingredientImageUrl
@@ -105,7 +106,8 @@ fun BasketScreen(
     val items by viewModel.basketItems.collectAsState()
     val today = remember { LocalDate.now() }
     var datePickerFor by remember { mutableStateOf<PantryItem?>(null) }
-    var confirmClear by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val snackbar = LocalAppSnackbar.current
 
     val sorted = remember(items) {
         // Soonest expiry first, untracked items after, alphabetical within each.
@@ -161,7 +163,13 @@ fun BasketScreen(
                         }
                     }
                     if (items.isNotEmpty()) {
-                        HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.kitchen_pantry_empty_action), onClick = { confirmClear = true })
+                        HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.kitchen_pantry_empty_action), onClick = {
+                            val removed = items
+                            viewModel.clearBasket()
+                            snackbar.show(context.getString(R.string.kitchen_pantry_cleared), context.getString(R.string.recipes_undo)) {
+                                viewModel.undoClear(removed)
+                            }
+                        })
                     }
             }
         }
@@ -214,20 +222,6 @@ fun BasketScreen(
                 viewModel.setExpiry(item.key, date)
                 datePickerFor = null
             }
-        )
-    }
-
-    if (confirmClear) {
-        CustomAlertDialogWithContent(
-            onDismiss = { confirmClear = false },
-            title = stringResource(R.string.kitchen_pantry_clear_title),
-            confirmText = stringResource(R.string.kitchen_pantry_clear_confirm),
-            dismissText = stringResource(R.string.kitchen_cancel),
-            onConfirm = {
-                viewModel.clearBasket()
-                confirmClear = false
-            },
-            content = { Text(pluralStringResource(R.plurals.kitchen_pantry_clear_body, items.size, items.size)) }
         )
     }
 }

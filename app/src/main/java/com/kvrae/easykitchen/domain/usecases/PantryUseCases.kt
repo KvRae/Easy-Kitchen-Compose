@@ -23,6 +23,8 @@ class RemoveFromPantryUseCase(private val repository: PantryRepository) {
 
 class ClearPantryUseCase(private val repository: PantryRepository) {
     suspend operator fun invoke() = repository.clear()
+
+    suspend fun undo(items: List<PantryItem>) = repository.add(items)
 }
 
 class SetPantryExpiryUseCase(private val repository: PantryRepository) {

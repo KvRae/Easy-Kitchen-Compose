@@ -64,5 +64,7 @@ class CookJournalViewModel(
         viewModelScope.launch { deleteCookLog(id) }
     }
 
+    suspend fun undoDelete(log: CookLog) = deleteCookLog.undo(log)
+
     private suspend fun computeStatsNow(): CookingStats = computeStats(observeCookLog().first(), today)
 }

@@ -20,9 +20,6 @@
     <string name="shell_menu">Menu</string>
     <string name="shell_saved_recipes">Saved recipes</string>
     <string name="shell_new_chat">New chat</string>
-    <string name="shell_new_chat_title">Start a new chat?</string>
-    <string name="shell_new_chat_body">This conversation will be cleared.</string>
-    <string name="shell_cancel">Cancel</string>
     <string name="shell_back">Back</string>
     <string name="shell_your_kitchen">Your kitchen</string>
     <string name="shell_cooking_journal">Cooking journal</string>
@@ -31,8 +28,6 @@
     <string name="shell_about">About EasyKitchen</string>
     <string name="shell_disconnect">Disconnect</string>
     <string name="shell_tagline">Your Personal Sous Chef</string>
-    <string name="shell_disconnect_title">Disconnect account</string>
-    <string name="shell_disconnect_body">Are you sure you want to disconnect? You\'ll need to log in again to access your account.</string>
     <string name="shell_search_recipes">Search recipes</string>
     <string name="shell_diet_note">Recipes for you: %1$s</string>
     <string name="shell_no_streak">No streak</string>
@@ -135,4 +130,6 @@
     <string name="shell_server_waking_up">Waking up the server. This can take up to a minute…</string>
     <string name="shell_drawer_scan_meal">Calories in a meal</string>
     <string name="shell_loading">Loading…</string>
+    <string name="shell_chat_cleared">Chat cleared</string>
+    <string name="shell_disconnect_question">Disconnect from your account?</string>
 </resources>

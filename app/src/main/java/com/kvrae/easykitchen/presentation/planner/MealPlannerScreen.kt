@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeListSkeleton
@@ -79,7 +80,6 @@ import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.MealSlot
 import com.kvrae.easykitchen.domain.model.ShoppingListItem
-import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
@@ -106,7 +106,7 @@ fun MealPlannerScreen(
 
     var selectedTab by rememberSaveable { mutableStateOf(0) }
     var pickerTarget by remember { mutableStateOf<SlotTarget?>(null) }
-    var confirmClearWeek by remember { mutableStateOf(false) }
+    val snackbar = LocalAppSnackbar.current
     val texts = LocalRecipeTexts.current
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -128,7 +128,12 @@ fun MealPlannerScreen(
                 onBack = if (asTab) null else ({ navController.popBackStack() }),
             ) {
                 if (selectedTab == 0 && plannedCount > 0) {
-                    HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.kitchen_plan_clear_week), onClick = { confirmClearWeek = true })
+                    HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.kitchen_plan_clear_week), onClick = {
+                        val removed = viewModel.clearWeek()
+                        snackbar.show(context.getString(R.string.kitchen_plan_week_cleared), context.getString(R.string.recipes_undo)) {
+                            viewModel.undoClearWeek(removed)
+                        }
+                    })
                 }
                 if (selectedTab == 1 && shoppingList.isNotEmpty()) {
                     // Less-used list actions go in a menu so the title keeps its room.
@@ -238,20 +243,6 @@ fun MealPlannerScreen(
                 viewModel.addMeal(target.date, target.slot, meal)
                 pickerTarget = null
             }
-        )
-    }
-
-    if (confirmClearWeek) {
-        CustomAlertDialogWithContent(
-            onDismiss = { confirmClearWeek = false },
-            title = stringResource(R.string.kitchen_plan_clear_week_title),
-            confirmText = stringResource(R.string.kitchen_clear),
-            dismissText = stringResource(R.string.kitchen_cancel),
-            onConfirm = {
-                viewModel.clearWeek()
-                confirmClearWeek = false
-            },
-            content = { Text(stringResource(R.string.kitchen_plan_clear_week_body)) }
         )
     }
 }

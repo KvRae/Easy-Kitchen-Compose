@@ -180,6 +180,8 @@ class IngredientViewModel(
         viewModelScope.launch { clearPantry() }
     }
 
+    suspend fun undoClear(items: List<PantryItem>) = clearPantry.undo(items)
+
     fun setExpiry(key: String, date: LocalDate?) {
         viewModelScope.launch { setPantryExpiry(key, date) }
     }

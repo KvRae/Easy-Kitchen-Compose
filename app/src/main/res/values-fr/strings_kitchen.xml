@@ -2,7 +2,6 @@
 <resources>
     <string name="kitchen_add">Ajouter</string>
     <string name="kitchen_cancel">Annuler</string>
-    <string name="kitchen_clear">Effacer</string>
     <string name="kitchen_retry">Réessayer</string>
     <string name="kitchen_today">Aujourd\'hui</string>
     <string name="kitchen_tomorrow">Demain</string>
@@ -12,8 +11,6 @@
     <string name="kitchen_slot_dinner">Dîner</string>
     <string name="kitchen_plan_title">Planning des repas</string>
     <string name="kitchen_plan_clear_week">Vider la semaine</string>
-    <string name="kitchen_plan_clear_week_title">Vider cette semaine ?</string>
-    <string name="kitchen_plan_clear_week_body">Tous les repas prévus cette semaine seront retirés.</string>
     <string name="kitchen_plan_tab_plan">Planning</string>
     <string name="kitchen_plan_tab_shopping">Liste de courses</string>
     <string name="kitchen_plan_tab_shopping_count">Liste de courses (%1$d)</string>
@@ -52,8 +49,6 @@
     <string name="kitchen_pantry_add_ingredients">Ajouter des ingrédients</string>
     <string name="kitchen_pantry_scan">Scanner</string>
     <string name="kitchen_pantry_empty_action">Vider le garde-manger</string>
-    <string name="kitchen_pantry_clear_title">Vider votre garde-manger ?</string>
-    <string name="kitchen_pantry_clear_confirm">Vider</string>
     <string name="kitchen_pantry_use_soon">À utiliser vite</string>
     <string name="kitchen_pantry_recipes_that_use_them">Recettes qui les utilisent</string>
     <string name="kitchen_expiry_add">Ajouter une date limite</string>
@@ -95,7 +90,6 @@
     <string name="kitchen_scan_untick">Décochez ce qui est incorrect.</string>
     <string name="kitchen_scan_not_sure">Pas sûr</string>
     <string name="kitchen_scan_seen_as">Vu comme « %1$s »</string>
-    <string name="kitchen_remove">Retirer</string>
     <string name="kitchen_yesterday">Hier</string>
     <string name="kitchen_two_days_ago">Il y a 2 jours</string>
     <string name="kitchen_cook_exit">Quitter le mode cuisine</string>
@@ -110,7 +104,6 @@
     <string name="kitchen_cook_leave_title">Quitter le mode cuisine ?</string>
     <string name="kitchen_cook_leave_body">Vos minuteurs en cours vont s\'arrêter.</string>
     <string name="kitchen_cook_leave">Quitter</string>
-    <string name="kitchen_cook_keep_cooking">Continuer</string>
     <string name="kitchen_cook_step_number">ÉTAPE %1$d</string>
     <string name="kitchen_cook_start_timer">Lancer un minuteur de %1$s</string>
     <string name="kitchen_cook_timer_done">Terminé !</string>
@@ -128,8 +121,6 @@
     <string name="kitchen_journal_title">Journal de cuisine</string>
     <string name="kitchen_journal_subtitle_empty">Chaque plat cuisiné, gardé en mémoire</string>
     <string name="kitchen_journal_earlier">Plus ancien</string>
-    <string name="kitchen_journal_remove_title">Supprimer cette entrée ?</string>
-    <string name="kitchen_journal_remove_body">%1$s du %2$s sera retiré de votre journal.</string>
     <string name="kitchen_journal_streak_start">Cuisinez aujourd\'hui pour lancer une série</string>
     <string name="kitchen_journal_streak_keep">Cuisinez aujourd\'hui pour la prolonger</string>
     <string name="kitchen_journal_stat_meals">Repas</string>
@@ -180,11 +171,6 @@
         <item quantity="one">%1$d ingrédient à la maison</item>
         <item quantity="many">%1$d ingrédients à la maison</item>
         <item quantity="other">%1$d ingrédients à la maison</item>
-    </plurals>
-    <plurals name="kitchen_pantry_clear_body">
-        <item quantity="one">%1$d ingrédient sera retiré.</item>
-        <item quantity="many">Les %1$d ingrédients seront retirés.</item>
-        <item quantity="other">Les %1$d ingrédients seront retirés.</item>
     </plurals>
     <plurals name="kitchen_expiry_expired">
         <item quantity="one">Périmé depuis %1$d jour</item>
@@ -272,4 +258,6 @@
     <string name="kitchen_meal_foods">Aliments trouvés</string>
     <string name="kitchen_meal_food_nutrients">Protéines %1$d g · Glucides %2$d g · Lipides %3$d g</string>
     <string name="kitchen_meal_estimate_note">Ce sont des estimations de l\'IA à partir d\'une photo. Elles peuvent être loin de la réalité, par exemple avec de l\'huile ou des sauces cachées. Ce ne sont pas des conseils médicaux.</string>
+    <string name="kitchen_pantry_cleared">Garde-manger vidé</string>
+    <string name="kitchen_plan_week_cleared">Semaine vidée</string>
 </resources>
