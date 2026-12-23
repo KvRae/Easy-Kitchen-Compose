@@ -42,9 +42,17 @@ All wiring is manual in `di/modules.kt` (`networkModule`, `databaseModule`, `dat
 
 `MainScreen` hosts the bottom-nav tabs (Home, Meals, Planner, Chief/chat) by switching on a selected route string — they are **not** separate NavHost destinations.
 
+In a short window (phone in landscape) the tabs move to `SideNavRail` and bars and pictures shrink: use `isShortWindow()`, `tabsOnSide()` and `recipeColumns()` from `presentation/miscellaneous/kit/WindowSize.kt`. Side insets (camera cutout, button bar) are applied once in `MainActivity`.
+
 ### AI chat
 
-`ChefRepository` (shared by the Chef tab and cook mode) sends questions to the backend and keeps the questions left today, which the server returns with every answer. The app only displays the limit. Requests carry a random `X-Device-Id` made per install (`UserPreferencesManager.aiDeviceId`).
+`ChefRepository` (shared by the Chef tab and cook mode) sends questions to the backend and keeps the questions left today, which the server returns with every answer. The app only displays the limit. Requests carry `X-Device-Id`, a hash of the phone's Android id (`UserPreferencesManager.aiDeviceId`), and the account's token: the server counts both and answers 403 `email_unverified` until the email is confirmed.
+
+Photo scans share `FoodScanScreen`/`FoodScanViewModel`: `ScanSource.FRIDGE` and `RECEIPT` fill the pantry, `MEAL` shows calories and nutrients (nothing is saved).
+
+### Accounts
+
+`SessionManager` (`data/session`) holds the tokens and renews them; use `sessionManager.authorized { token -> ... }` for requests that need the account. They are stored encrypted with a Keystore key and left out of backups. Signing up is two steps: details, then the emailed code (`EmailCodeFlow`), which creates the account. `ConfirmEmailScreen` does the same for accounts made before 1.2.
 
 ## Testing notes
 

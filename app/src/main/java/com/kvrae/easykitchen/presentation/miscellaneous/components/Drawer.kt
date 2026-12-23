@@ -76,6 +76,7 @@ fun ModalDrawerSheetContent(
     onJournalClick: () -> Unit,
     onSavedClick: () -> Unit,
     onScanFridgeClick: () -> Unit,
+    onScanMealClick: () -> Unit,
     onScanReceiptClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
@@ -103,6 +104,8 @@ fun ModalDrawerSheetContent(
             ScanTile(Icons.Rounded.PhotoCamera, stringResource(R.string.shell_drawer_scan_fridge), onScanFridgeClick, Modifier.weight(1f))
             ScanTile(Icons.AutoMirrored.Rounded.ReceiptLong, stringResource(R.string.shell_drawer_scan_receipt), onScanReceiptClick, Modifier.weight(1f))
         }
+        Spacer(modifier = Modifier.height(10.dp))
+        ScanTile(Icons.Rounded.Restaurant, stringResource(R.string.shell_drawer_scan_meal), onScanMealClick, Modifier.fillMaxWidth())
 
         Spacer(modifier = Modifier.weight(1f))
         Spacer(modifier = Modifier.height(24.dp))

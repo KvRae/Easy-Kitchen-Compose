@@ -1,10 +1,10 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
@@ -68,7 +68,7 @@ fun SavedMealsScreen(
             )
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
+                columns = recipeColumns(),
                 modifier = Modifier
                     .padding(padding)
                     .fillMaxSize(),

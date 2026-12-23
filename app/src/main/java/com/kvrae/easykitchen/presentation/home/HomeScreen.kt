@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DinnerDining
@@ -313,6 +315,10 @@ private fun HomeContent(
             }
         }
 
+        item(key = "meal_scan") {
+            MealScanCard(onClick = { actions.open("$FOOD_SCAN_ROUTE?source=MEAL") }, modifier = pad)
+        }
+
         if (dashboard.pantryCount < SMALL_PANTRY) {
             item(key = "scan") {
                 ScanCard(
@@ -536,7 +542,7 @@ private fun TodayCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(210.dp)
+            .height(if (isShortWindow()) 160.dp else 210.dp)
             .clip(shape)
             .clickable(role = Role.Button) { onOpen(next) }
     ) {
@@ -638,6 +644,34 @@ private fun RowScope.StatusCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+@Composable
+private fun MealScanCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(cardColor)
+            .clickable(onClick = onClick)
+            .padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        IconBadge(Icons.Rounded.Restaurant)
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.kitchen_meal_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                stringResource(R.string.kitchen_meal_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 

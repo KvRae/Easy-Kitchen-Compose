@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import androidx.compose.ui.unit.Dp
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import com.kvrae.easykitchen.data.remote.dto.RecipeCredit
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.heightIn
@@ -140,6 +142,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val HeroHeight = 380.dp
+private val ShortHeroHeight = 220.dp
 private val SheetOverlap = 32.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -198,8 +201,10 @@ fun MealDetailsScreen(
 
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
-    val collapseRangePx = with(density) { (HeroHeight - 120.dp).toPx() }
-    val collapse by remember { derivedStateOf { (scrollState.value / collapseRangePx).coerceIn(0f, 1f) } }
+    val short = isShortWindow()
+    val heroHeight = if (short) ShortHeroHeight else HeroHeight
+    val collapseRangePx = with(density) { (heroHeight - 120.dp).toPx() }
+    val collapse by remember(collapseRangePx) { derivedStateOf { (scrollState.value / collapseRangePx).coerceIn(0f, 1f) } }
 
     val share: () -> Unit = {
         isSharing = true
@@ -237,7 +242,7 @@ fun MealDetailsScreen(
                     .fillMaxSize()
                     .verticalScroll(scrollState)
             ) {
-                Hero(meal = meal, scrollPx = scrollState.value, collapse = collapse)
+                Hero(meal = meal, height = heroHeight, scrollPx = scrollState.value, collapse = collapse)
 
                 Column(
                     modifier = Modifier
@@ -333,11 +338,11 @@ fun MealDetailsScreen(
 /* ---------------------------------------------------------------- Hero & top bar */
 
 @Composable
-private fun Hero(meal: MealDetail, scrollPx: Int, collapse: Float) {
+private fun Hero(meal: MealDetail, height: Dp, scrollPx: Int, collapse: Float) {
     Box(
         Modifier
             .fillMaxWidth()
-            .height(HeroHeight)
+            .height(height)
             .clip(RoundedCornerShape(0.dp))
     ) {
         AsyncImage(
@@ -377,7 +382,7 @@ private fun Hero(meal: MealDetail, scrollPx: Int, collapse: Float) {
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
-                maxLines = 3,
+                maxLines = if (isShortWindow()) 1 else 3,
                 overflow = TextOverflow.Ellipsis
             )
             val area = meal.area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
@@ -1078,18 +1083,19 @@ private fun TimelineStep(number: Int, text: String, isDone: Boolean, isNext: Boo
 
 @Composable
 private fun BottomActionBar(canCook: Boolean, onStartCooking: () -> Unit, onAddToPlan: () -> Unit) {
+    val short = isShortWindow()
     Surface(tonalElevation = 3.dp, shadowElevation = 12.dp, color = MaterialTheme.colorScheme.surface) {
         Box(
             Modifier
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .padding(horizontal = 20.dp, vertical = if (short) 4.dp else 12.dp)
         ) {
             Button(
                 onClick = if (canCook) onStartCooking else onAddToPlan,
                 shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(if (short) 44.dp else 56.dp)
             ) {
                 Icon(
                     painter = painterResource(if (canCook) R.drawable.cook_filled else R.drawable.ic_meal_calendar),

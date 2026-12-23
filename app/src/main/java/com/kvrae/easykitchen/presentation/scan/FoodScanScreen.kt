@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.kvrae.easykitchen.R
@@ -22,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +39,7 @@ import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -60,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -70,6 +77,7 @@ import coil.compose.AsyncImage
 import com.kvrae.easykitchen.domain.model.ScanCandidate
 import com.kvrae.easykitchen.domain.model.ScanConfidence
 import com.kvrae.easykitchen.domain.model.ScanSource
+import com.kvrae.easykitchen.presentation.account.AccountFixButton
 import com.kvrae.easykitchen.presentation.ingrendient.IngredientState
 import com.kvrae.easykitchen.presentation.ingrendient.IngredientViewModel
 import com.kvrae.easykitchen.domain.util.ingredientImageUrl
@@ -93,7 +101,9 @@ fun FoodScanScreen(
     val ingredientState by ingredientViewModel.ingredientsState.collectAsState()
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val language = LocalConfiguration.current.locales[0].language
     val scope = rememberCoroutineScope()
+    val short = isShortWindow()
     var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     fun analyze(uri: Uri) {
@@ -102,7 +112,7 @@ fun FoodScanScreen(
         scope.launch {
             val bytes = runCatching { withContext(Dispatchers.IO) { ScanImageLoader.loadJpeg(context, uri, source.maxImageSide) } }
             bytes.fold(
-                onSuccess = { viewModel.analyze(it, source, known) },
+                onSuccess = { viewModel.analyze(it, source, known, language) },
                 onFailure = { viewModel.onImageError(UiText.Res(R.string.kitchen_scan_image_error)) }
             )
         }
@@ -134,22 +144,34 @@ fun FoodScanScreen(
         topBar = {
             ScreenHeader(
                 title = source.title(),
-                subtitle = stringResource(R.string.kitchen_scan_subtitle),
+                subtitle = stringResource(if (source == ScanSource.MEAL) R.string.kitchen_meal_subtitle else R.string.kitchen_scan_subtitle),
                 onBack = { navController.popBackStack() }
             )
         },
         bottomBar = {
+            if (state is ScanState.Meal) {
+                OutlinedButton(
+                    onClick = { photoUri = null; viewModel.reset() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = if (short) 4.dp else 16.dp)
+                        .height(if (short) 44.dp else 52.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) { Text(stringResource(R.string.kitchen_scan_new_photo)) }
+            }
             val review = state as? ScanState.Review
             if (review != null) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = if (short) 4.dp else 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlinedButton(
                         onClick = { photoUri = null; viewModel.reset() },
-                        modifier = Modifier.height(52.dp),
+                        modifier = Modifier.height(if (short) 44.dp else 52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) { Text(stringResource(R.string.kitchen_scan_rescan)) }
                     Button(
@@ -157,31 +179,26 @@ fun FoodScanScreen(
                         enabled = review.selectedCount > 0,
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp),
+                            .height(if (short) 44.dp else 52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) { Text(stringResource(R.string.kitchen_scan_add_to_pantry, review.selectedCount)) }
                 }
             }
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-        ) {
+        val photo: @Composable (Modifier) -> Unit = { photoModifier ->
             photoUri?.takeIf { state !is ScanState.Idle }?.let { uri ->
                 AsyncImage(
                     model = uri,
                     contentDescription = stringResource(R.string.kitchen_scan_photo),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxWidth()
-                        .height(if (state is ScanState.Review) 120.dp else 260.dp)
+                    modifier = photoModifier
                         .clip(RoundedCornerShape(20.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                 )
             }
+        }
+        val content: @Composable () -> Unit = {
             when (val s = state) {
                 ScanState.Idle, is ScanState.Added -> ScanIntro(
                     source = source,
@@ -198,12 +215,43 @@ fun FoodScanScreen(
                 is ScanState.Error -> CenteredMessage {
                     Text(s.message.asString(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.height(16.dp))
+                    AccountFixButton(s.problem, navController::navigate)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (s.canRetry && photoUri != null) OutlinedButton(onClick = viewModel::retry) { Text(stringResource(R.string.kitchen_try_again)) }
                         Button(onClick = { photoUri = null; viewModel.reset() }) { Text(stringResource(R.string.kitchen_scan_new_photo)) }
                     }
                 }
+                is ScanState.Meal -> MealNutritionContent(
+                    state = s,
+                    onPortion = viewModel::setPortion,
+                    onToggleFood = viewModel::toggleFood
+                )
                 is ScanState.Review -> ReviewList(candidates = s.candidates, onToggle = viewModel::toggle)
+            }
+        }
+        val page = Modifier
+            .padding(padding)
+            .fillMaxSize()
+        if (short) {
+            // The photo goes beside the results, which need the height.
+            Row(page) {
+                photo(
+                    Modifier
+                        .padding(start = 16.dp, bottom = 8.dp)
+                        .width(220.dp)
+                        .fillMaxHeight()
+                )
+                Box(Modifier.weight(1f)) { content() }
+            }
+        } else {
+            Column(page) {
+                photo(
+                    Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth()
+                        .height(if (state is ScanState.Review || state is ScanState.Meal) 120.dp else 260.dp)
+                )
+                content()
             }
         }
     }
@@ -214,6 +262,7 @@ private fun ScanSource.title() = stringResource(
     when (this) {
         ScanSource.FRIDGE -> R.string.kitchen_scan_fridge
         ScanSource.RECEIPT -> R.string.kitchen_scan_receipt
+        ScanSource.MEAL -> R.string.kitchen_meal_title
     }
 )
 
@@ -222,6 +271,7 @@ private fun ScanSource.analyzingText() = stringResource(
     when (this) {
         ScanSource.FRIDGE -> R.string.kitchen_scan_analyzing_fridge
         ScanSource.RECEIPT -> R.string.kitchen_scan_analyzing_receipt
+        ScanSource.MEAL -> R.string.kitchen_meal_analyzing
     }
 )
 
@@ -230,6 +280,7 @@ private fun ScanSource.introText() = stringResource(
     when (this) {
         ScanSource.FRIDGE -> R.string.kitchen_scan_intro_fridge
         ScanSource.RECEIPT -> R.string.kitchen_scan_intro_receipt
+        ScanSource.MEAL -> R.string.kitchen_meal_intro
     }
 )
 
@@ -238,15 +289,20 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = if (isShortWindow()) 8.dp else 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            if (source == ScanSource.RECEIPT) Icons.AutoMirrored.Rounded.ReceiptLong else Icons.Rounded.CameraAlt,
+            when (source) {
+                ScanSource.RECEIPT -> Icons.AutoMirrored.Rounded.ReceiptLong
+                ScanSource.MEAL -> Icons.Rounded.Restaurant
+                ScanSource.FRIDGE -> Icons.Rounded.CameraAlt
+            },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-            modifier = Modifier.size(96.dp)
+            modifier = Modifier.size(if (isShortWindow()) 48.dp else 96.dp)
         )
         Spacer(Modifier.height(16.dp))
         Text(
@@ -255,7 +311,7 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(if (isShortWindow()) 16.dp else 32.dp))
         Button(
             onClick = onCamera,
             modifier = Modifier
@@ -360,7 +416,8 @@ private fun CenteredMessage(content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(if (isShortWindow()) 16.dp else 32.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }

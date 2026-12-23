@@ -1,5 +1,11 @@
 package com.kvrae.easykitchen.presentation.forget_password
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +56,7 @@ fun ForgetPasswordScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val navRoute = remember {
+    val navRoute = rememberSaveable {
         mutableStateOf(EMAIL_FPS_ROUTE)
     }
 
@@ -92,6 +98,7 @@ fun ForgetPasswordScreen(
         ) {
             // Top App Bar with Back Button
             TopAppBar(
+                expandedHeight = if (isShortWindow()) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                 title = {
                     Text(
                         text = screenTitle,
@@ -115,7 +122,11 @@ fun ForgetPasswordScreen(
 
             // Content
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .imePadding()
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {

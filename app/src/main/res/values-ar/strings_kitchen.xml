@@ -306,4 +306,18 @@
         <item quantity="many">بقي %1$d سؤالًا اليوم</item>
         <item quantity="other">بقي %1$d سؤال اليوم</item>
     </plurals>
+    <string name="kitchen_meal_title">امسح وجبتك</string>
+    <string name="kitchen_meal_subtitle">السعرات والبروتين والكربوهيدرات والدهون</string>
+    <string name="kitchen_meal_analyzing">جارٍ تقدير القيم الغذائية…</string>
+    <string name="kitchen_meal_intro">صوّر طبقك من الأعلى مع شوكة أو ملعقة بجانبه لتوضيح الحجم. سنقدّر السعرات والبروتين والكربوهيدرات والدهون لكل صنف.</string>
+    <string name="kitchen_meal_calories">%1$d سعرة</string>
+    <string name="kitchen_meal_grams">%1$d غ</string>
+    <string name="kitchen_meal_protein">بروتين</string>
+    <string name="kitchen_meal_carbs">كربوهيدرات</string>
+    <string name="kitchen_meal_fat">دهون</string>
+    <string name="kitchen_meal_fibre_sugar">ألياف %1$d غ · سكر %2$d غ</string>
+    <string name="kitchen_meal_portion">ما الكمية التي أكلتها؟</string>
+    <string name="kitchen_meal_foods">الأصناف التي وجدناها</string>
+    <string name="kitchen_meal_food_nutrients">بروتين %1$d غ · كربوهيدرات %2$d غ · دهون %3$d غ</string>
+    <string name="kitchen_meal_estimate_note">هذه تقديرات من الذكاء الاصطناعي بناءً على صورة، وقد تختلف كثيرًا عن الواقع، مثلًا بسبب الزيت أو الصلصات غير الظاهرة. وهي ليست نصيحة طبية.</string>
 </resources>

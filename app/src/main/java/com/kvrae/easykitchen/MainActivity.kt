@@ -1,5 +1,12 @@
 package com.kvrae.easykitchen
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LanguageTransitionHost
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -49,7 +56,11 @@ class MainActivity : AppCompatActivity() {
                 // onSurface. Without it, any Text or Icon with no colour of its own (onboarding
                 // titles, back arrows on login and sign-up) is drawn black, even in dark theme.
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    LanguageTransitionHost { App() }
+                    // On a phone held sideways the camera cutout and the button bar are at the sides.
+                    // Clipped, or the closed side menu would peek out there.
+                    Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).clipToBounds()) {
+                        LanguageTransitionHost { App() }
+                    }
                 }
             }
         }

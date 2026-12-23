@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.diet
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,23 +34,28 @@ fun DietFilterBanner(
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val short = isShortWindow()
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = 16.dp, vertical = if (short) 2.dp else 4.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
-            .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = 12.dp, end = 8.dp, top = if (short) 0.dp else 6.dp, bottom = if (short) 0.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.Eco, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.size(10.dp))
-        Column(Modifier.weight(1f)) {
+        val title: @Composable (Modifier) -> Unit = { textModifier ->
             Text(
                 text = stringResource(if (enabled) R.string.recipes_diet_matching else R.string.recipes_diet_showing_all),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                modifier = textModifier
             )
+        }
+        val details: @Composable (Modifier) -> Unit = { textModifier ->
             Text(
                 text = if (enabled && hiddenCount > 0) {
                     pluralStringResource(R.plurals.recipes_diet_hidden, hiddenCount, summary, hiddenCount)
@@ -57,8 +63,21 @@ fun DietFilterBanner(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = textModifier
             )
+        }
+        if (short) {
+            Row(Modifier.weight(1f)) {
+                title(Modifier.alignByBaseline())
+                Spacer(Modifier.size(10.dp))
+                details(Modifier.weight(1f).alignByBaseline())
+            }
+        } else {
+            Column(Modifier.weight(1f)) {
+                title(Modifier)
+                details(Modifier)
+            }
         }
         Switch(checked = enabled, onCheckedChange = onToggle)
     }

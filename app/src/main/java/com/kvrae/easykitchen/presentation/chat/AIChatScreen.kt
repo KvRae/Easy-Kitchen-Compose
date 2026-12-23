@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.chat
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +60,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.kvrae.easykitchen.domain.model.AiProblem
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
+import com.kvrae.easykitchen.presentation.account.AccountFixButton
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.utils.rememberNetworkConnectivity
@@ -67,6 +71,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun ChatScreen(
+    onOpen: (route: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel = koinViewModel<ChatViewModel>()
@@ -126,8 +131,9 @@ fun ChatScreen(
                 ) {
                     ChatErrorPlaceHolder(
                         message = error.message.asString(),
-                        isNetworkError = error.isNetworkError
+                        isNetworkError = error.problem == AiProblem.OFFLINE
                     )
+                    AccountFixButton(error.problem, onOpen)
                 }
             }
 
@@ -162,9 +168,9 @@ fun ChatScreen(
                     // Show error banner if there's an error but messages exist
                     if (chatState is ChatState.Error && viewModel.chatMessages.isNotEmpty()) {
                         item {
-                            ErrorMessageBanner(
-                                message = (chatState as ChatState.Error).message.asString()
-                            )
+                            val error = chatState as ChatState.Error
+                            ErrorMessageBanner(message = error.message.asString())
+                            AccountFixButton(error.problem, onOpen, Modifier.padding(top = 8.dp))
                         }
                     }
 
@@ -209,11 +215,11 @@ fun ChatScreen(
                 Row(
                     modifier = Modifier
                         .navigationBarsPadding()
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+                        .padding(start = 16.dp, end = 16.dp, top = if (isShortWindow()) 4.dp else 8.dp, bottom = if (isShortWindow()) 4.dp else 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    var textFieldValue by remember { mutableStateOf(TextFieldValue("")) }
+                    var textFieldValue by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
 
                     TextField(
                         value = textFieldValue,
@@ -313,28 +319,31 @@ private fun ColumnScope.EmptyChatPlaceHolder(
             .weight(1f)
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = if (isShortWindow()) 4.dp else 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(
-                    androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = androidx.compose.ui.res.painterResource(com.kvrae.easykitchen.R.drawable.chef_hat_filled),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.onPrimary
-            )
+        // The icon would push the suggestions off a short screen.
+        if (!isShortWindow()) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = androidx.compose.ui.res.painterResource(com.kvrae.easykitchen.R.drawable.chef_hat_filled),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
         }
-        Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = stringResource(R.string.account_chat_empty_title),
             style = MaterialTheme.typography.headlineMedium,

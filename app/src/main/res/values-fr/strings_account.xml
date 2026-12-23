@@ -44,7 +44,6 @@
     <string name="account_register_create_account">Créer un compte</string>
     <string name="account_register_have_account">Vous avez déjà un compte ?</string>
     <string name="account_register_sign_in">Se connecter</string>
-    <string name="account_register_success">Inscription réussie</string>
     <string name="account_register_fill_all_fields">Veuillez remplir tous les champs</string>
     <string name="account_fp_title">Mot de passe oublié</string>
     <string name="account_fp_email_icon_description">Icône de récupération par e-mail</string>
@@ -149,4 +148,20 @@
     <string name="account_onb_chip_cook_mode">Mode cuisine</string>
     <string name="account_onb_chip_timers">Minuteurs</string>
     <string name="account_onb_chip_journal">Journal</string>
+    <string name="account_confirm_email">Confirmer votre e-mail</string>
+    <string name="account_code_title">Consultez vos e-mails</string>
+    <string name="account_code_sending">Envoi d\'un code à votre adresse…</string>
+    <string name="account_code_sent">Nous avons envoyé un code à 6 chiffres à %1$s. Il est valable 15 minutes.</string>
+    <string name="account_code_confirm">Confirmer</string>
+    <string name="account_code_resend">Envoyer un nouveau code</string>
+    <string name="account_code_resend_wait">Nouveau code dans %1$d s</string>
+    <string name="account_code_help">Rien reçu ? Regardez dans vos courriers indésirables.</string>
+    <string name="account_code_change_email">Modifier mes informations</string>
+    <string name="account_code_done">E-mail confirmé</string>
+    <string name="account_error_exists">Ce nom d\'utilisateur ou cet e-mail a déjà un compte. Connectez-vous ou réinitialisez votre mot de passe.</string>
+    <string name="account_error_invalid_details">Vérifiez votre adresse e-mail et choisissez un mot de passe d\'au moins 6 caractères.</string>
+    <string name="account_error_wrong_code">Ce code est incorrect. Vérifiez le dernier e-mail reçu.</string>
+    <string name="account_error_expired_code">Ce code n\'est plus valable. Demandez-en un nouveau.</string>
+    <string name="account_error_too_many_codes">Trop de codes demandés. Réessayez plus tard.</string>
+    <string name="account_error_email_failed">Nous n\'avons pas pu envoyer l\'e-mail. Réessayez plus tard.</string>
 </resources>

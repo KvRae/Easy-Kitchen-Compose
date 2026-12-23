@@ -105,7 +105,7 @@ class ChatViewModel(
 
     private fun errorState(error: Throwable) = ChatState.Error(
         message = aiErrorText(error, limitReached = R.plurals.account_chat_limit_reached),
-        isNetworkError = (error as? AiException)?.problem == AiProblem.OFFLINE
+        problem = (error as? AiException)?.problem
     )
 
     fun clearMessages() {
@@ -119,7 +119,7 @@ sealed class ChatState {
     data object Idle : ChatState()
     data object Loading : ChatState()
     data class Success(val response: String) : ChatState()
-    data class Error(val message: UiText, val isNetworkError: Boolean = false) : ChatState()
+    data class Error(val message: UiText, val problem: AiProblem? = null) : ChatState()
 }
 
 data class Message(

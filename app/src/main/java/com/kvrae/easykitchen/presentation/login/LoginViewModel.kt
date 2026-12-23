@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.data.remote.dto.LoginRequest
 import com.kvrae.easykitchen.data.remote.dto.LoginResponse
 import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.data.repository.SignedInUserStore
 import com.kvrae.easykitchen.domain.usecases.LoginUseCase
 import com.kvrae.easykitchen.utils.UiText
 import com.kvrae.easykitchen.utils.UserPreferencesManager
@@ -16,7 +17,8 @@ import kotlinx.coroutines.launch
 
 class LoginViewModel(
     private val loginUseCase: LoginUseCase,
-    private val userPreferencesManager: UserPreferencesManager
+    private val userPreferencesManager: UserPreferencesManager,
+    private val signedInUser: SignedInUserStore,
 ) : ViewModel() {
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
     val loginState: StateFlow<LoginState> = _loginState
@@ -69,8 +71,9 @@ class LoginViewModel(
                         "LoginViewModel",
                         "Login successful, setting logged in state"
                     )
-                    setLoggedInState()
-                    LoginState.Success(result.getOrNull()!!)
+                    val response = result.getOrThrow()
+                    signedInUser.save(response, remember = rememberMe.value)
+                    LoginState.Success(response)
                 }
                 result.isFailure -> {
                     val error = result.exceptionOrNull()
@@ -97,15 +100,6 @@ class LoginViewModel(
 
     fun onRememberMeChanged() {
         rememberMe.value = !rememberMe.value
-    }
-
-    fun setLoggedInState() {
-        if (rememberMe.value) {
-            viewModelScope.launch {
-                userPreferencesManager.saveLoginState(true)
-                userPreferencesManager.saveUsername(userName.value.trim())
-            }
-        }
     }
 }
 

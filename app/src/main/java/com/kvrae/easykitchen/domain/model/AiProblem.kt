@@ -2,8 +2,12 @@ package com.kvrae.easykitchen.domain.model
 
 /** Why an AI request failed. */
 enum class AiProblem {
-    /** This device has used its requests for today. */
+    /** This device or account has used its requests for today. */
     DEVICE_LIMIT,
+    /** Nobody is signed in. */
+    SIGNED_OUT,
+    /** The account's email isn't confirmed. */
+    EMAIL_UNCONFIRMED,
     /** Everyone together, or everyone on this network, has used the requests for today. */
     SHARED_LIMIT,
     BUSY,

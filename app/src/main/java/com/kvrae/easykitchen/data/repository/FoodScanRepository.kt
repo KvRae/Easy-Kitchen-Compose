@@ -3,9 +3,12 @@ package com.kvrae.easykitchen.data.repository
 import com.kvrae.easykitchen.data.remote.datasource.AiRemoteDataSource
 import com.kvrae.easykitchen.domain.model.DetectedFood
 import com.kvrae.easykitchen.domain.model.ScanSource
+import com.kvrae.easykitchen.domain.model.ScannedMeal
+import kotlinx.coroutines.CancellationException
 
 interface FoodScanRepository {
     suspend fun scan(jpeg: ByteArray, source: ScanSource): Result<List<DetectedFood>>
+    suspend fun scanMeal(jpeg: ByteArray, language: String): Result<ScannedMeal>
 }
 
 /**
@@ -13,15 +16,20 @@ interface FoodScanRepository {
  * "Retry"/recomposition or re-reviewing the same photo never counts twice.
  */
 class FoodScanRepositoryImpl(private val remote: AiRemoteDataSource) : FoodScanRepository {
-    private var last: Triple<Int, ScanSource, List<DetectedFood>>? = null
+    private var last: Pair<Any, Any>? = null
 
-    override suspend fun scan(jpeg: ByteArray, source: ScanSource): Result<List<DetectedFood>> {
-        val hash = jpeg.contentHashCode()
-        last?.let { (h, s, items) -> if (h == hash && s == source) return Result.success(items) }
+    override suspend fun scan(jpeg: ByteArray, source: ScanSource): Result<List<DetectedFood>> =
+        once(jpeg.contentHashCode() to source) { remote.scan(jpeg, source) }
+
+    override suspend fun scanMeal(jpeg: ByteArray, language: String): Result<ScannedMeal> =
+        once(jpeg.contentHashCode() to language) { remote.scanMeal(jpeg, language) }
+
+    private suspend inline fun <reified T : Any> once(request: Any, send: () -> T): Result<T> {
+        last?.let { (same, answer) -> if (same == request && answer is T) return Result.success(answer) }
         return try {
-            val items = remote.scan(jpeg, source)
-            last = Triple(hash, source, items)
-            Result.success(items)
+            Result.success(send().also { last = request to it })
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

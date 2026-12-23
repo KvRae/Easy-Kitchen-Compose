@@ -9,4 +9,6 @@
         <item quantity="one">You\'ve used your %1$d photo scan for today. Try again tomorrow.</item>
         <item quantity="other">You\'ve used your %1$d photo scans for today. Try again tomorrow.</item>
     </plurals>
+    <string name="ai_error_signed_out">Sign in to use the AI chef and scans.</string>
+    <string name="ai_error_email_unconfirmed">Confirm your email to use the AI chef and scans.</string>
 </resources>

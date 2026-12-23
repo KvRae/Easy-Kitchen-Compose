@@ -35,6 +35,11 @@ data class LoginResponse(
     val user: User = User(),
     @SerialName("token")
     val token: String = "",
+    @SerialName("refreshToken")
+    val refreshToken: String = "",
+    /** Seconds until [token] expires. */
+    @SerialName("expiresIn")
+    val expiresIn: Long = 0,
     @SerialName("error")
     val error: String? = null
 )
@@ -47,16 +52,6 @@ data class RegisterRequest(
     val email: String,
     @SerialName("password")
     val password: String
-)
-
-@Serializable
-data class RegisterResponse(
-    @SerialName("user")
-    val user: User = User(),
-    @SerialName("message")
-    val message: String = "",
-    @SerialName("error")
-    val error: String? = null
 )
 
 @Serializable
