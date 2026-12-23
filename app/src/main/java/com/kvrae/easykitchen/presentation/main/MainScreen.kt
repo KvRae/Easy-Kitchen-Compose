@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.main
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import com.kvrae.easykitchen.presentation.miscellaneous.components.SideNavRail
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.tabsOnSide
 import com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -93,6 +97,8 @@ fun MainScreen(
 
     // Back from any tab goes Home first, like most apps, instead of leaving the app.
     BackHandler(enabled = navItem != MAIN_HOME_ROUTE && drawerState.isClosed) { navItem = MAIN_HOME_ROUTE }
+    // Without this, Back leaves the app while the menu is open.
+    BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
 
     fun closeDrawerThen(action: () -> Unit) {
         scope.launch { drawerState.close() }
@@ -154,71 +160,85 @@ fun MainScreenScaffold(
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val internetConnectionError = stringResource(id = R.string.no_internet_connection)
-    Scaffold(
+    // Bottom tabs would take a fifth of the height of a phone held sideways.
+    val sideTabs = tabsOnSide()
+    Row(
         modifier = modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
             .systemBarsPadding()
-            .background(MaterialTheme.colorScheme.surface),
-        containerColor = MaterialTheme.colorScheme.surface,
-        snackbarHost = {
-            SnackbarHost(hostState = snackBarHostState) { data ->
-                ConnectivitySnackbar(data)
-            }
-        },
-        topBar = {
-            if (selectedRoute !in TABS_WITH_OWN_HEADER) {
-                val item = getNavItemByName(selectedRoute)
-                TopBar(
-                    name = selectedRoute,
-                    title = item?.let { stringResource(it.titleRes) },
-                    description = item?.descriptionRes?.let { stringResource(it) },
-                    onMenuClick = onMenuClick,
-                    onSavedClick = { navController.navigate(Screen.SavedMealsScreen.route) },
-                    onResetChat = onResetChat,
-                    username = username,
-                    isLimitReached = isLimitReached
+    ) {
+        if (sideTabs) SideNavRail(
+            navItems = navItems,
+            navItem = selectedRoute,
+            badges = badges,
+            onNavItemSelect = onNavItemChange,
+        )
+        Scaffold(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            containerColor = MaterialTheme.colorScheme.surface,
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState) { data ->
+                    ConnectivitySnackbar(data)
+                }
+            },
+            topBar = {
+                if (selectedRoute !in TABS_WITH_OWN_HEADER) {
+                    val item = getNavItemByName(selectedRoute)
+                    TopBar(
+                        name = selectedRoute,
+                        title = item?.let { stringResource(it.titleRes) },
+                        description = item?.descriptionRes?.let { stringResource(it) },
+                        onMenuClick = onMenuClick,
+                        onSavedClick = { navController.navigate(Screen.SavedMealsScreen.route) },
+                        onResetChat = onResetChat,
+                        username = username,
+                        isLimitReached = isLimitReached
+                    )
+                }
+            },
+            bottomBar = {
+                if (!sideTabs) BottomNavBar(
+                    navItems = navItems,
+                    navItem = selectedRoute,
+                    badges = badges,
+                    onNavItemSelect = onNavItemChange,
                 )
-            }
-        },
-        bottomBar = {
-            BottomNavBar(
-                navItems = navItems,
-                navItem = selectedRoute,
-                badges = badges,
-                onNavItemSelect = onNavItemChange,
-            )
-        },
-        content = { paddingValues ->
-            AnimatedContent(
-                targetState = selectedRoute,
-                transitionSpec = { fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(120)) },
-                label = "tab",
-                modifier = Modifier
-                    .padding(paddingValues)
-                    .fillMaxSize(),
-            ) { route ->
-                MainScreenNavigation(
-                    modifier = Modifier.fillMaxSize(),
-                    navItem = route,
-                    navController = navController,
-                    onOpenTab = onNavItemChange,
-                )
-            }
-            DisposableEffect(key1 = isNetworkOn) {
-                if (!isNetworkOn) {
-                    scope.launch {
-                        snackBarHostState.showSnackbar(
-                            message = internetConnectionError,
-                            duration = SnackbarDuration.Indefinite,
-                        )
+            },
+            content = { paddingValues ->
+                AnimatedContent(
+                    targetState = selectedRoute,
+                    transitionSpec = { fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(120)) },
+                    label = "tab",
+                    modifier = Modifier
+                        .padding(paddingValues)
+                        .fillMaxSize(),
+                ) { route ->
+                    MainScreenNavigation(
+                        modifier = Modifier.fillMaxSize(),
+                        navItem = route,
+                        navController = navController,
+                        onOpenTab = onNavItemChange,
+                    )
+                }
+                DisposableEffect(key1 = isNetworkOn) {
+                    if (!isNetworkOn) {
+                        scope.launch {
+                            snackBarHostState.showSnackbar(
+                                message = internetConnectionError,
+                                duration = SnackbarDuration.Indefinite,
+                            )
+                        }
+                    }
+                    onDispose {
+                        scope.launch { snackBarHostState.currentSnackbarData?.dismiss() }
                     }
                 }
-                onDispose {
-                    scope.launch { snackBarHostState.currentSnackbarData?.dismiss() }
-                }
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 @Composable

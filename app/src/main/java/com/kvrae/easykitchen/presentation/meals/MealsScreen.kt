@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -79,33 +80,43 @@ fun MealsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-        MealSearchBar(
-            searchQuery = currentFilter.searchQuery,
-            onSearchQueryChange = viewModel::updateSearchQuery,
-            onFilterClick = { showFilterSheet = true },
-            hasActiveFilters = currentFilter.areas.isNotEmpty() || currentFilter.categories.size > 1
-        )
+        val searchAndCategories: @Composable (Modifier, Modifier) -> Unit = { searchModifier, chipsModifier ->
+            MealSearchBar(
+                modifier = searchModifier,
+                searchQuery = currentFilter.searchQuery,
+                onSearchQueryChange = viewModel::updateSearchQuery,
+                onFilterClick = { showFilterSheet = true },
+                hasActiveFilters = currentFilter.areas.isNotEmpty() || currentFilter.categories.size > 1
+            )
 
-        // One-tap categories; the sheet still handles several categories, cuisines and sorting.
-        if (filterOptions.availableCategories.isNotEmpty()) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item(key = "all") {
-                    CategoryChip(stringResource(R.string.recipes_all), selected = currentFilter.categories.isEmpty()) {
-                        viewModel.applyFilter(currentFilter.copy(categories = emptySet()))
+            // One-tap categories; the sheet still handles several categories, cuisines and sorting.
+            if (filterOptions.availableCategories.isNotEmpty()) {
+                LazyRow(
+                    modifier = chipsModifier,
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item(key = "all") {
+                        CategoryChip(stringResource(R.string.recipes_all), selected = currentFilter.categories.isEmpty()) {
+                            viewModel.applyFilter(currentFilter.copy(categories = emptySet()))
+                        }
                     }
-                }
-                items(filterOptions.availableCategories, key = { it }) { category ->
-                    val selected = category in currentFilter.categories
-                    CategoryChip(category, selected) {
-                        viewModel.applyFilter(
-                            currentFilter.copy(categories = if (selected) emptySet() else setOf(category))
-                        )
+                    items(filterOptions.availableCategories, key = { it }) { category ->
+                        val selected = category in currentFilter.categories
+                        CategoryChip(category, selected) {
+                            viewModel.applyFilter(
+                                currentFilter.copy(categories = if (selected) emptySet() else setOf(category))
+                            )
+                        }
                     }
                 }
             }
+        }
+        // Side by side when the screen is short, so the recipes start higher up.
+        if (isShortWindow()) {
+            Row(verticalAlignment = Alignment.CenterVertically) { searchAndCategories(Modifier.weight(1f), Modifier.weight(1f)) }
+        } else {
+            searchAndCategories(Modifier, Modifier)
         }
 
         if (dietProfile.isActive) {
@@ -132,7 +143,7 @@ fun MealsScreen(
                     NoDataScreen(message = state.message.asString())
                 }
                 is MealState.Success -> LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = recipeColumns(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),

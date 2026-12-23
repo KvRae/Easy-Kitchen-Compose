@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 /**
  * The one header every main screen uses: serif title, short subtitle, round actions on the right.
  * Pass [onBack] on pushed screens; tabs leave it null. An [overline] is a short line above the
- * title, used instead of a subtitle (the Home greeting).
+ * title, used instead of a subtitle (the Home greeting). In a short window everything goes on one line.
  */
 @Composable
 fun ScreenHeader(
@@ -51,18 +51,48 @@ fun ScreenHeader(
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val short = isShortWindow()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(start = if (onBack != null) 12.dp else 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
+            .padding(start = if (onBack != null) 12.dp else 16.dp, end = 16.dp, top = if (short) 2.dp else 12.dp, bottom = if (short) 2.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
             HeaderAction(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.shell_back), onClick = onBack)
             Spacer(Modifier.width(12.dp))
         }
-        Column(
+        if (short) {
+            Row(
+                Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.alignByBaseline()
+                )
+                (overline ?: subtitle)?.takeIf { it.isNotBlank() }?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .alignByBaseline()
+                    )
+                }
+            }
+        } else Column(
             Modifier
                 .weight(1f)
                 .padding(end = 12.dp)

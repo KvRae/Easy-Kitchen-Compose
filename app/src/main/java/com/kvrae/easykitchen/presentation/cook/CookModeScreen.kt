@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -114,6 +116,8 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     val journalViewModel = koinViewModel<com.kvrae.easykitchen.presentation.journal.CookJournalViewModel>()
     val context = LocalContext.current
 
+    val short = isShortWindow()
+
     KeepScreenOn()
 
     LaunchedEffect(Unit) {
@@ -129,6 +133,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     Scaffold(
         topBar = {
             TopAppBar(
+                expandedHeight = if (short) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 navigationIcon = {
                     IconButton(onClick = ::exit) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.kitchen_cook_exit)) }
@@ -167,7 +172,8 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = if (short) 4.dp else 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlinedButton(
@@ -175,7 +181,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                         enabled = !isFirst,
                         modifier = Modifier
                             .weight(1f)
-                            .height(56.dp),
+                            .height(if (short) 44.dp else 56.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
@@ -191,7 +197,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .height(56.dp),
+                            .height(if (short) 44.dp else 56.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(stringResource(if (isLast) R.string.kitchen_cook_finish else R.string.kitchen_cook_next))
@@ -329,7 +335,7 @@ private fun StepPage(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 16.dp)
+            .padding(vertical = if (isShortWindow()) 8.dp else 16.dp)
     ) {
         Text(
             stringResource(R.string.kitchen_cook_step_number, index + 1),

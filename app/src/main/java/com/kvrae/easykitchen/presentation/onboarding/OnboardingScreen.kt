@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.onboarding
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShowingNonEnglish
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.EnglishContentNote
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalLanguageSwitcher
@@ -148,6 +149,7 @@ fun OnboardingScreen(
     val pager = rememberPagerState { pageCount }
     val scope = rememberCoroutineScope()
     val isLast = pager.currentPage == pageCount - 1
+    val short = isShortWindow()
 
     val finish: () -> Unit = {
         viewModel.completeOnboarding {
@@ -165,7 +167,7 @@ fun OnboardingScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(if (short) 44.dp else 56.dp)
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -191,20 +193,11 @@ fun OnboardingScreen(
                 if (page < TOUR.size) TourPageContent(TOUR[page]) else SetupPage()
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                PageDots(count = pageCount, current = pager.currentPage)
+            val nextButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                 Button(
                     onClick = { if (isLast) finish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                     shape = CircleShape,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
+                    modifier = buttonModifier
                 ) {
                     Text(
                         stringResource(if (isLast) R.string.account_onboarding_get_started else R.string.account_onboarding_next),
@@ -215,12 +208,56 @@ fun OnboardingScreen(
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
+            if (short) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    PageDots(count = pageCount, current = pager.currentPage)
+                    nextButton(Modifier.height(44.dp))
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    PageDots(count = pageCount, current = pager.currentPage)
+                    nextButton(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun TourPageContent(page: TourPage) {
+    if (isShortWindow()) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            FeatureIllustration(page, Modifier.weight(1f), height = 200.dp)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) { TourText(page, TextAlign.Start) }
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -231,25 +268,30 @@ private fun TourPageContent(page: TourPage) {
     ) {
         FeatureIllustration(page)
         Spacer(Modifier.height(28.dp))
-        Text(
-            stringResource(page.title),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            stringResource(page.body),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+        TourText(page, TextAlign.Center)
     }
+}
+
+@Composable
+private fun TourText(page: TourPage, align: TextAlign) {
+    Text(
+        stringResource(page.title),
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.Bold,
+        textAlign = align
+    )
+    Spacer(Modifier.height(12.dp))
+    Text(
+        stringResource(page.body),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = align
+    )
 }
 
 /** A big icon tile on a soft disc, with the page's three features floating around it. */
 @Composable
-private fun FeatureIllustration(page: TourPage) {
+private fun FeatureIllustration(page: TourPage, modifier: Modifier = Modifier, height: Dp = 300.dp) {
     val float by rememberInfiniteTransition(label = "float").animateFloat(
         initialValue = -1f,
         targetValue = 1f,
@@ -257,20 +299,20 @@ private fun FeatureIllustration(page: TourPage) {
         label = "floatY"
     )
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(300.dp),
+            .height(height),
         contentAlignment = Alignment.Center
     ) {
         Box(
             Modifier
-                .size(250.dp)
+                .size(height * 5 / 6)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
         )
         Box(
             Modifier
-                .size(180.dp)
+                .size(height * 3 / 5)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
         )

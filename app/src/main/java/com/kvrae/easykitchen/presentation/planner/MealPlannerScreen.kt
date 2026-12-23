@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -181,26 +182,35 @@ fun MealPlannerScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
-            WeekSelector(
-                weekStart = weekStart,
-                isCurrentWeek = !viewModel.today.isBefore(weekStart) && !viewModel.today.isAfter(weekStart.plusDays(6)),
-                onPrevious = viewModel::previousWeek,
-                onNext = viewModel::nextWeek,
-                onToday = viewModel::currentWeek,
-            )
-            PrimaryTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.surface) {
-                Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text(stringResource(R.string.kitchen_plan_tab_plan)) })
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = {
-                        val remaining = shoppingList.count { !it.isChecked && !it.inPantry }
-                        Text(
-                            if (remaining > 0) stringResource(R.string.kitchen_plan_tab_shopping_count, remaining)
-                            else stringResource(R.string.kitchen_plan_tab_shopping)
-                        )
-                    }
+            val weekAndTabs: @Composable (Modifier, Modifier) -> Unit = { weekModifier, tabsModifier ->
+                WeekSelector(
+                    modifier = weekModifier,
+                    weekStart = weekStart,
+                    isCurrentWeek = !viewModel.today.isBefore(weekStart) && !viewModel.today.isAfter(weekStart.plusDays(6)),
+                    onPrevious = viewModel::previousWeek,
+                    onNext = viewModel::nextWeek,
+                    onToday = viewModel::currentWeek,
                 )
+                PrimaryTabRow(modifier = tabsModifier, selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.surface) {
+                    Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text(stringResource(R.string.kitchen_plan_tab_plan)) })
+                    Tab(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        text = {
+                            val remaining = shoppingList.count { !it.isChecked && !it.inPantry }
+                            Text(
+                                if (remaining > 0) stringResource(R.string.kitchen_plan_tab_shopping_count, remaining)
+                                else stringResource(R.string.kitchen_plan_tab_shopping)
+                            )
+                        }
+                    )
+                }
+            }
+            // One line instead of two when the screen is short.
+            if (isShortWindow()) {
+                Row(verticalAlignment = Alignment.CenterVertically) { weekAndTabs(Modifier.weight(1f), Modifier.weight(1f)) }
+            } else {
+                weekAndTabs(Modifier, Modifier)
             }
             if (selectedTab == 0) {
                 WeekPlan(
@@ -254,10 +264,11 @@ private fun WeekSelector(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onToday: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val formatter = remember { DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()) }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically

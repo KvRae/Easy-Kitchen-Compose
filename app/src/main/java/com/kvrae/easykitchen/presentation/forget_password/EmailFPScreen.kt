@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.forget_password
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -46,7 +47,7 @@ fun EmailFPScreen(
     onSuccess: () -> Unit,
     onError: (String) -> Unit,
 ) {
-    var emailValue by remember { mutableStateOf("") }
+    var emailValue by rememberSaveable { mutableStateOf("") }
     var isVisible by remember { mutableStateOf(false) }
     var emailError by remember { mutableStateOf<Int?>(null) }
     val context = LocalContext.current

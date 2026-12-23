@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -541,7 +542,7 @@ private fun TodayCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(210.dp)
+            .height(if (isShortWindow()) 160.dp else 210.dp)
             .clip(shape)
             .clickable(role = Role.Button) { onOpen(next) }
     ) {

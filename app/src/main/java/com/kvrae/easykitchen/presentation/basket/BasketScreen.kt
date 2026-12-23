@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.basket
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -383,8 +386,8 @@ private fun FindRecipesBar(count: Int, onFindRecipes: () -> Unit) {
         onClick = onFindRecipes,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .height(56.dp),
+            .padding(horizontal = 16.dp, vertical = if (isShortWindow()) 4.dp else 12.dp)
+            .height(if (isShortWindow()) 44.dp else 56.dp),
         shape = androidx.compose.foundation.shape.CircleShape
     ) {
         Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -407,17 +410,20 @@ fun EmptyPantryContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(if (isShortWindow()) 12.dp else 24.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = Icons.Rounded.Kitchen,
-                contentDescription = null,
-                modifier = Modifier.size(120.dp),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-            )
-            Spacer(modifier = Modifier.height(24.dp))
+            if (!isShortWindow()) {
+                Icon(
+                    imageVector = Icons.Rounded.Kitchen,
+                    contentDescription = null,
+                    modifier = Modifier.size(120.dp),
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
             Text(
                 text = stringResource(R.string.kitchen_pantry_empty_title),
                 style = MaterialTheme.typography.headlineSmall,

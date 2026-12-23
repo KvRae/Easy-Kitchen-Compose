@@ -62,6 +62,29 @@ fun AuthHero(
 ) {
     // A flat accent tint on the page colour: no gradient, and no rust block in dark theme.
     val container = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f).compositeOver(MaterialTheme.colorScheme.surface)
+    if (isShortWindow()) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(container)
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            navigation?.invoke()
+            EasyKitchenLogo(size = 48.dp, onDark = container.luminance() < 0.5f)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp)
+            ) {
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            LanguageMenuButton()
+        }
+        return
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()

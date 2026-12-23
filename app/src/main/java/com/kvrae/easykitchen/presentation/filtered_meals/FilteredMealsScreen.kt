@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.filtered_meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -165,7 +165,7 @@ fun FilteredMealsScreen(
 @Composable
 private fun RecipeGrid(modifier: Modifier, content: LazyGridScope.() -> Unit) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = recipeColumns(),
         modifier = modifier.background(MaterialTheme.colorScheme.surface),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
