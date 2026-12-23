@@ -1,8 +1,6 @@
 package com.kvrae.easykitchen.presentation.onboarding
 
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShowingNonEnglish
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.EnglishContentNote
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalLanguageSwitcher
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
@@ -400,9 +398,6 @@ private fun SetupPage() {
                     onClick = { if (option != language) switcher.switchTo(option) }
                 )
             }
-        }
-        if (isShowingNonEnglish()) {
-            EnglishContentNote(Modifier.padding(top = 12.dp))
         }
 
         Spacer(Modifier.height(24.dp))

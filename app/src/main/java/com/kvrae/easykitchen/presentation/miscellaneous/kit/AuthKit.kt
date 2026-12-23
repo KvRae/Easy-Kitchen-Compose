@@ -1,6 +1,5 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.kit
 
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -176,16 +175,6 @@ fun LanguageMenuButton(modifier: Modifier = Modifier) {
                         open = false
                         if (language != current) switcher.switchTo(language)
                     }
-                )
-            }
-            if (isShowingNonEnglish()) {
-                Text(
-                    stringResource(R.string.shell_language_content_note_short),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .widthIn(max = 220.dp)
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
         }
