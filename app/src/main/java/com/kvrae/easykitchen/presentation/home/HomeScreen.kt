@@ -1,8 +1,14 @@
 package com.kvrae.easykitchen.presentation.home
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCard
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ActionTile
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardRow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardDivider
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
 import com.kvrae.easykitchen.presentation.nutrition.NutritionTodayCard
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
-import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HomeSkeleton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
@@ -14,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +32,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Eco
@@ -38,7 +42,6 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -69,7 +72,6 @@ import com.kvrae.easykitchen.domain.model.MealSlot
 import com.kvrae.easykitchen.presentation.diet.summaryText
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.IconBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeCard
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.SectionHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
@@ -83,15 +85,8 @@ import com.kvrae.easykitchen.utils.UiText
 import org.koin.androidx.compose.koinViewModel
 import java.util.Calendar
 
-/** Below this many pantry items, Home invites the user to scan their fridge or a receipt. */
-private const val SMALL_PANTRY = 5
-
 /** Space between a section title and its recipes: tighter than between sections, so they read as one. */
 private val SECTION_GAP = 12.dp
-
-/** The one background for quiet cards on Home; accents are kept for what needs attention. */
-private val cardColor: Color
-    @Composable get() = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
 
 /**
  * Home is ordered by what the user can act on right now: today's plan, what to cook from the
@@ -192,12 +187,8 @@ private fun HomeContent(
     // Row titles are resolved here: mealRow() runs outside composition.
     val timeTitleText = timeTitle.asString()
     val cookAgainTitle = stringResource(R.string.shell_cook_again)
-    val cookAgainSubtitle = stringResource(R.string.shell_recipes_you_loved)
     val savedTitle = stringResource(R.string.shell_saved_for_later)
-    val savedSubtitle = stringResource(R.string.shell_drawer_saved_sub)
-    val timeSubtitle = stringResource(R.string.shell_picked_for_time)
     val areaTitle = area?.let { stringResource(R.string.shell_taste_of, it) }
-    val areaSubtitle = stringResource(R.string.shell_dishes_around_you)
     val seeAll = stringResource(R.string.shell_see_all)
 
     LazyColumn(
@@ -208,7 +199,7 @@ private fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         item(key = "search") {
-            Column(pad, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(pad) {
                 SearchPill(onClick = actions.openMeals)
                 if (dashboard.dietProfile.isActive) {
                     DietNote(dashboard.dietProfile) { actions.open(Screen.DietProfileScreen.route) }
@@ -217,58 +208,36 @@ private fun HomeContent(
         }
 
         item(key = "today") {
-            TodayCard(
-                next = HomeDashboard.nextPlanned(dashboard.todayPlan, hour),
-                plannedCount = dashboard.todayPlan.size,
-                hour = hour,
-                onOpen = { actions.openMeal(it.mealId) },
-                onCook = { actions.cook(it.mealId) },
-                onPlan = { actions.open(Screen.MealPlannerScreen.route) },
-                modifier = pad
-            )
-        }
-
-        item(key = "status") {
-            Row(pad, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val stats = dashboard.stats
-                StatusCard(
-                    icon = R.drawable.food_icon_flame,
-                    title = if (stats.currentStreak > 0) {
-                        pluralStringResource(R.plurals.shell_streak_days, stats.currentStreak, stats.currentStreak)
-                    } else {
-                        stringResource(R.string.shell_no_streak)
-                    },
-                    subtitle = when {
-                        stats.currentStreak > 0 && !stats.cookedToday -> stringResource(R.string.shell_cook_today)
-                        stats.currentStreak > 0 -> stringResource(R.string.shell_keep_it_up)
-                        else -> stringResource(R.string.shell_cook_to_start)
-                    },
-                    onClick = { actions.open(Screen.CookJournalScreen.route) }
+            Column(pad, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                TodayCard(
+                    next = HomeDashboard.nextPlanned(dashboard.todayPlan, hour),
+                    plannedCount = dashboard.todayPlan.size,
+                    hour = hour,
+                    onOpen = { actions.openMeal(it.mealId) },
+                    onCook = { actions.cook(it.mealId) },
+                    onPlan = { actions.open(Screen.MealPlannerScreen.route) },
                 )
-                StatusCard(
-                    icon = R.drawable.food_icon_fridge,
-                    title = stringResource(R.string.shell_pantry_at_home, dashboard.pantryCount),
-                    subtitle = when {
-                        dashboard.useSoon.size > 1 ->
-                            stringResource(R.string.shell_use_item_more, LocalRecipeTexts.current.ingredient(dashboard.useSoon.first()), dashboard.useSoon.size - 1)
-                        dashboard.useSoon.isNotEmpty() -> stringResource(R.string.shell_use_item, LocalRecipeTexts.current.ingredient(dashboard.useSoon.first()))
-                        dashboard.pantryCount == 0 -> stringResource(R.string.shell_add_items)
-                        else -> stringResource(R.string.shell_all_fresh)
-                    },
-                    highlight = dashboard.useSoon.isNotEmpty(),
-                    onClick = { actions.open(Screen.BasketScreen.route) }
-                )
+                ScanTiles(onScan = { source -> actions.open("$FOOD_SCAN_ROUTE?source=$source") })
             }
         }
 
-        item(key = "nutrition") { NutritionTodayCard(onClick = { actions.open(Screen.NutritionScreen.route) }, modifier = pad) }
+        item(key = "status") {
+            Column(pad, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                NutritionTodayCard(onClick = { actions.open(Screen.NutritionScreen.route) })
+                KitchenStatusCard(
+                    dashboard = dashboard,
+                    onPantry = { actions.open(Screen.BasketScreen.route) },
+                    onJournal = { actions.open(Screen.CookJournalScreen.route) },
+                )
+            }
+        }
 
         if (dashboard.pantryPicks.isNotEmpty()) {
             val usingUp = dashboard.pantryPicks.any { it.usesSoon.isNotEmpty() }
             item(key = "pantry") {
                 Column(verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
                     SectionHeader(
-                        icon = if (usingUp) R.drawable.food_icon_leaf else R.drawable.food_icon_fridge,
+                        icon = null,
                         title = stringResource(if (usingUp) R.string.shell_use_it_up else R.string.shell_cook_with_what_you_have),
                         subtitle = when {
                             !usingUp -> stringResource(R.string.shell_ready_or_close)
@@ -311,26 +280,9 @@ private fun HomeContent(
             }
         }
 
-        item(key = "meal_scan") {
-            MealScanCard(onClick = { actions.open("$FOOD_SCAN_ROUTE?source=MEAL") }, modifier = pad)
-        }
-
-        if (dashboard.pantryCount < SMALL_PANTRY) {
-            item(key = "scan") {
-                ScanCard(
-                    empty = dashboard.pantryCount == 0,
-                    onFridge = { actions.open(FOOD_SCAN_ROUTE) },
-                    onReceipt = { actions.open("$FOOD_SCAN_ROUTE?source=RECEIPT") },
-                    modifier = pad
-                )
-            }
-        }
-
         mealRow(
             key = "again",
-            icon = R.drawable.food_icon_clock,
             title = cookAgainTitle,
-            subtitle = cookAgainSubtitle,
             seeAll = seeAll,
             meals = cookAgain,
             savedIds = savedIds,
@@ -340,9 +292,7 @@ private fun HomeContent(
 
         mealRow(
             key = "saved",
-            icon = R.drawable.food_icon_heart,
             title = savedTitle,
-            subtitle = savedSubtitle,
             seeAll = seeAll,
             meals = saved,
             savedIds = savedIds,
@@ -352,9 +302,7 @@ private fun HomeContent(
 
         mealRow(
             key = "time",
-            icon = timeIcon(hour),
             title = timeTitleText,
-            subtitle = timeSubtitle,
             seeAll = seeAll,
             meals = ideas,
             savedIds = savedIds,
@@ -365,9 +313,7 @@ private fun HomeContent(
         if (areaTitle != null) {
             mealRow(
                 key = "area",
-                icon = R.drawable.food_icon_globe,
                 title = areaTitle,
-                subtitle = areaSubtitle,
                 seeAll = seeAll,
                 meals = local,
                 savedIds = savedIds,
@@ -380,19 +326,9 @@ private fun HomeContent(
 
 private fun String?.cleanArea(): String? = this?.takeUnless { it.isBlank() || it.equals("Unknown", ignoreCase = true) }
 
-@DrawableRes
-private fun timeIcon(hour: Int): Int = when (hour) {
-    in 5..10 -> R.drawable.food_icon_morning
-    in 11..15 -> R.drawable.food_icon_lunch
-    in 16..20 -> R.drawable.food_icon_dinner
-    else -> R.drawable.food_icon_night
-}
-
 private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
     key: String,
-    @DrawableRes icon: Int,
     title: String,
-    subtitle: String?,
     seeAll: String,
     meals: List<MealResponse>,
     savedIds: Set<String>,
@@ -403,9 +339,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
     item(key = key) {
         Column(verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
             SectionHeader(
-                icon = icon,
+                icon = null,
                 title = title,
-                subtitle = subtitle,
                 actionLabel = seeAll,
                 onAction = onSeeAll,
                 modifier = Modifier.padding(horizontal = 16.dp)
@@ -433,9 +368,8 @@ private fun SearchPill(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
-            .clip(CircleShape)
-            .background(cardColor)
+            .heightIn(min = 56.dp)
+            .kitchenCard(CircleShape)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.shell_search_recipes), onClick = onClick)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -446,6 +380,8 @@ private fun SearchPill(onClick: () -> Unit) {
             stringResource(R.string.shell_search_recipes),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -457,17 +393,17 @@ private fun DietNote(profile: DietProfile, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Icon(Icons.Rounded.Eco, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(16.dp))
+        Icon(Icons.Rounded.Eco, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         Text(
             stringResource(R.string.shell_diet_note, profile.summaryText()),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -486,14 +422,12 @@ private fun TodayCard(
     onPlan: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = MaterialTheme.shapes.large
+    val shape = MaterialTheme.shapes.medium
     if (next == null) {
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(shape)
-                // Same flat accent tint as the login panel
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                .kitchenCard(shape)
                 .clickable(role = Role.Button, onClick = onPlan)
                 .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -598,110 +532,46 @@ private fun TodayCard(
     }
 }
 
-/* ---------------------------------------------------------------- Status, scan */
+/* ---------------------------------------------------------------- Scan, status */
 
-/** Icon on top, so both lines get the card's full width and aren't cut off in longer languages. */
 @Composable
-private fun RowScope.StatusCard(
-    @DrawableRes icon: Int,
-    title: String,
-    subtitle: String,
-    highlight: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .clip(MaterialTheme.shapes.large)
-            .background(if (highlight) colors.tertiaryContainer else cardColor)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(16.dp)
-    ) {
-        IconBadge(icon)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = if (highlight) colors.onTertiaryContainer else colors.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (highlight) colors.onTertiaryContainer else colors.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+internal fun ScanTiles(onScan: (source: String) -> Unit) {
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        ActionTile(R.drawable.food_icon_scan_meal, stringResource(R.string.nutrition_scan)) { onScan("MEAL") }
+        ActionTile(R.drawable.food_icon_scan_fridge, stringResource(R.string.shell_scan_fridge)) { onScan("FRIDGE") }
+        ActionTile(R.drawable.food_icon_scan_receipt, stringResource(R.string.shell_scan_receipt)) { onScan("RECEIPT") }
     }
 }
 
+/** The pantry, with what to use first, and the cooking streak. */
 @Composable
-private fun MealScanCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(cardColor)
-            .clickable(onClick = onClick)
-            .padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        IconBadge(R.drawable.food_icon_scan_meal)
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.kitchen_meal_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                stringResource(R.string.kitchen_meal_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(cardColor)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBadge(R.drawable.food_icon_scan_fridge)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(if (empty) R.string.shell_fill_pantry_fast else R.string.shell_add_more_pantry),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    stringResource(R.string.shell_scan_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FilledTonalButton(onClick = onFridge, modifier = Modifier.weight(1f)) {
-                FoodIcon(R.drawable.food_icon_fridge, size = 20.dp, tint = LocalContentColor.current)
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.shell_fridge))
-            }
-            FilledTonalButton(onClick = onReceipt, modifier = Modifier.weight(1f)) {
-                FoodIcon(R.drawable.food_icon_scan_receipt, size = 20.dp, tint = LocalContentColor.current)
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.shell_receipt))
-            }
-        }
+internal fun KitchenStatusCard(dashboard: HomeDashboard, onPantry: () -> Unit, onJournal: () -> Unit) {
+    val stats = dashboard.stats
+    val useSoon = dashboard.useSoon
+    KitchenCard {
+        CardRow(
+            icon = R.drawable.food_icon_fridge,
+            title = stringResource(R.string.shell_pantry_title),
+            subtitle = if (dashboard.pantryCount == 0) stringResource(R.string.shell_add_items) else {
+                stringResource(R.string.shell_pantry_at_home, dashboard.pantryCount) + " · " + when {
+                    useSoon.size > 1 -> stringResource(R.string.shell_use_item_more, LocalRecipeTexts.current.ingredient(useSoon.first()), useSoon.size - 1)
+                    useSoon.isNotEmpty() -> stringResource(R.string.shell_use_item, LocalRecipeTexts.current.ingredient(useSoon.first()))
+                    else -> stringResource(R.string.shell_all_fresh)
+                }
+            },
+            // Food about to go off is the one thing here that can't wait
+            subtitleColor = if (useSoon.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            onClick = onPantry
+        )
+        CardDivider(Modifier.padding(start = 56.dp))
+        CardRow(
+            icon = R.drawable.food_icon_flame,
+            title = stringResource(R.string.shell_cooking_journal),
+            subtitle = if (stats.currentStreak > 0) {
+                pluralStringResource(R.plurals.shell_streak_days, stats.currentStreak, stats.currentStreak) + " · " +
+                    stringResource(if (stats.cookedToday) R.string.shell_keep_it_up else R.string.shell_cook_today)
+            } else stringResource(R.string.shell_no_streak) + " · " + stringResource(R.string.shell_cook_to_start),
+            onClick = onJournal
+        )
     }
 }

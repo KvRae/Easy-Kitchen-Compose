@@ -48,11 +48,8 @@
     <string name="shell_badge_ready">Ready</string>
     <string name="shell_badge_missing">Missing %1$d</string>
     <string name="shell_cook_again">Cook again</string>
-    <string name="shell_recipes_you_loved">Recipes you loved</string>
     <string name="shell_saved_for_later">Saved for later</string>
-    <string name="shell_picked_for_time">Picked for this time of day</string>
     <string name="shell_taste_of">Taste of %1$s</string>
-    <string name="shell_dishes_around_you">Dishes from around you</string>
     <string name="shell_see_all">See all</string>
     <string name="shell_whats_for_breakfast">What\'s for breakfast?</string>
     <string name="shell_whats_for_lunch">What\'s for lunch?</string>
@@ -65,11 +62,6 @@
     <string name="shell_today_slot">TODAY · %1$s</string>
     <string name="shell_more_planned">+%1$d more</string>
     <string name="shell_cook">Cook</string>
-    <string name="shell_fill_pantry_fast">Fill your pantry in seconds</string>
-    <string name="shell_add_more_pantry">Add more to your pantry</string>
-    <string name="shell_scan_hint">Snap your fridge or a receipt and we\'ll suggest what to cook.</string>
-    <string name="shell_fridge">Fridge</string>
-    <string name="shell_receipt">Receipt</string>
     <string name="shell_ideas_breakfast">Ideas for breakfast</string>
     <string name="shell_ideas_lunch">Ideas for lunch</string>
     <string name="shell_ideas_dinner">Ideas for dinner</string>
@@ -132,4 +124,6 @@
     <string name="shell_loading">Loading…</string>
     <string name="shell_chat_cleared">Chat cleared</string>
     <string name="shell_disconnect_question">Disconnect from your account?</string>
+    <string name="shell_scan_fridge">Scan fridge</string>
+    <string name="shell_scan_receipt">Scan receipt</string>
 </resources>

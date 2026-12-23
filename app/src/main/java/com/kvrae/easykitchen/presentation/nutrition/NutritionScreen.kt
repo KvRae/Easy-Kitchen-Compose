@@ -214,7 +214,6 @@ private fun SuggestionsRow(ideas: MealSuggestions, goal: BodyGoal?, onOpen: (Str
                     title = idea.meal.strMeal,
                     image = idea.meal.strMealThumb,
                     meta = stringResource(R.string.nutrition_ideas_amounts, idea.calories, idea.protein.roundToInt()),
-                    metaIcon = null,
                     badge = idea.reason?.let { CardBadge(stringResource(it.labelRes)) },
                     onClick = { idea.meal.idResponse?.let(onOpen) }
                 )

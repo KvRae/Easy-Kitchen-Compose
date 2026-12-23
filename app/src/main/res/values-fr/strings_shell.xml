@@ -48,11 +48,8 @@
     <string name="shell_badge_ready">Prêt</string>
     <string name="shell_badge_missing">Il manque %1$d</string>
     <string name="shell_cook_again">À refaire</string>
-    <string name="shell_recipes_you_loved">Les recettes que vous avez adorées</string>
     <string name="shell_saved_for_later">Gardées pour plus tard</string>
-    <string name="shell_picked_for_time">Choisies pour ce moment de la journée</string>
     <string name="shell_taste_of">Saveurs : %1$s</string>
-    <string name="shell_dishes_around_you">Des plats de votre région</string>
     <string name="shell_see_all">Tout voir</string>
     <string name="shell_whats_for_breakfast">Qu\'est-ce qu\'on mange ce matin ?</string>
     <string name="shell_whats_for_lunch">Qu\'est-ce qu\'on mange ce midi ?</string>
@@ -65,11 +62,6 @@
     <string name="shell_today_slot">AUJOURD\'HUI · %1$s</string>
     <string name="shell_more_planned">+%1$d de plus</string>
     <string name="shell_cook">Cuisiner</string>
-    <string name="shell_fill_pantry_fast">Remplissez votre placard en quelques secondes</string>
-    <string name="shell_add_more_pantry">Complétez votre placard</string>
-    <string name="shell_scan_hint">Photographiez votre frigo ou un ticket de caisse, on vous propose quoi cuisiner.</string>
-    <string name="shell_fridge">Frigo</string>
-    <string name="shell_receipt">Ticket</string>
     <string name="shell_ideas_breakfast">Idées pour le petit-déjeuner</string>
     <string name="shell_ideas_lunch">Idées pour le déjeuner</string>
     <string name="shell_ideas_dinner">Idées pour le dîner</string>
@@ -134,4 +126,6 @@
     <string name="shell_loading">Chargement…</string>
     <string name="shell_chat_cleared">Discussion effacée</string>
     <string name="shell_disconnect_question">Se déconnecter de votre compte ?</string>
+    <string name="shell_scan_fridge">Scanner le frigo</string>
+    <string name="shell_scan_receipt">Scanner un ticket</string>
 </resources>

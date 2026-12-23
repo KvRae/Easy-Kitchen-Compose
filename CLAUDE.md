@@ -48,9 +48,9 @@ In a short window (phone in landscape) the tabs move to `SideNavRail` and bars a
 
 The app's own icons are `food_icon_*` vector drawables, shown with `FoodIcon`: line icons on a 24 grid with a 1.6 line, one colour given by the app and a 20% second tone. Keep them plain: no faces, emojis or several colours. `IconBadge` and `SectionHeader` take these. The bottom tabs are `tab_*_outline` / `tab_*_selected`. Use Material icons for tools: back, search, close, settings.
 
-### Meal details
+### Cards
 
-Cards on `MealDetailsScreen` are `DetailCard`: one plain surface with a thin line, rows split by `CardDivider`. Put new facts in these instead of adding tinted boxes. Colour is for the icon, the next step and warnings.
+Cards are `KitchenCard` (`presentation/miscellaneous/kit/KitchenCard.kt`): one plain surface with a thin line. Put related rows in the same card, split by `CardDivider`, instead of adding tinted boxes. `CardRow` opens a screen, `ActionTile` is an action. Recipes are `RecipeCard` in rows and `RecipeTile` in grids, with the name under the photo. Colour is for icons, progress, the next step and what can't wait. My nutrition, the planner and the pantry still have older cards.
 
 ### Messages
 

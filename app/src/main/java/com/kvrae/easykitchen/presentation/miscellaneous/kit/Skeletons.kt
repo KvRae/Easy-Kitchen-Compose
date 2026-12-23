@@ -129,25 +129,30 @@ fun HomeSkeleton(modifier: Modifier = Modifier) = Skeleton(modifier) {
     ) {
         val pad = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
         Block(pad.height(56.dp), CircleShape)
-        Block(pad.height(110.dp))
-        Row(pad, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            repeat(2) { Block(Modifier.weight(1f).height(116.dp)) }
+        val cards = MaterialTheme.shapes.medium
+        Column(pad, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Block(Modifier.fillMaxWidth().height(110.dp), cards)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(3) { Block(Modifier.weight(1f).height(80.dp), cards) }
+            }
+        }
+        Column(pad, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            repeat(2) { Block(Modifier.fillMaxWidth().height(148.dp), cards) }
         }
         repeat(2) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(pad, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Block(Modifier.size(36.dp), MaterialTheme.shapes.small)
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TextLine(0.55f, 18.dp)
-                        TextLine(0.35f, 10.dp)
-                    }
-                }
+                Box(pad) { TextLine(0.55f, 22.dp) }
                 LazyRow(
                     userScrollEnabled = false,
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(8) { Block(Modifier.width(168.dp).height(224.dp)) }
+                    items(8) {
+                        Column(Modifier.width(RecipeCardWidth), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Block(Modifier.fillMaxWidth().aspectRatio(1f), cards)
+                            TextLine(0.8f)
+                        }
+                    }
                 }
             }
         }

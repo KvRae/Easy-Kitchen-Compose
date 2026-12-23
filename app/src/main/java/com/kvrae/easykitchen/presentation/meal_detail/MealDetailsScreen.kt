@@ -1,12 +1,13 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCardColor
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ActionTile
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardDivider
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
 import com.kvrae.easykitchen.domain.model.Nutrition
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.semantics.semantics
 import kotlin.math.roundToInt
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
@@ -123,7 +124,6 @@ import com.kvrae.easykitchen.domain.util.RecipeStepParser
 import com.kvrae.easykitchen.domain.util.RecipeTimeDisplay
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.rounded.Add
@@ -512,32 +512,6 @@ private fun RoundIconButton(
     }
 }
 
-/* ---------------------------------------------------------------- Cards */
-
-/** The one card of this screen: a plain surface with a thin line around it. */
-@Composable
-private fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.medium
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(cardColor)
-            .border(1.dp, colors.outlineVariant.copy(alpha = 0.5f), shape),
-        content = content
-    )
-}
-
-/** White on the cream page, or a step lighter than the page in the dark. */
-private val cardColor: Color
-    @Composable get() = with(MaterialTheme.colorScheme) { if (surface.luminance() > 0.5f) Color.White else surfaceVariant }
-
-@Composable
-private fun CardDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-}
-
 /* ---------------------------------------------------------------- Facts and nutrients */
 
 @Composable
@@ -555,7 +529,7 @@ private fun FactsStrip(info: RecipeInfo) {
         info.caloriesPerServing?.let { Triple(R.drawable.food_icon_flame, "$it", stringResource(R.string.recipes_stat_kcal_serving)) },
     )
     if (facts.isEmpty()) return
-    DetailCard {
+    KitchenCard {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 16.dp)) {
             facts.forEach { (icon, value, label) -> Fact(icon, value, label, Modifier.weight(1f)) }
         }
@@ -650,7 +624,7 @@ private fun DietBanner(check: DietCheck?, profile: DietProfile) {
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(
-                if (ok) cardColor
+                if (ok) kitchenCardColor
                 else MaterialTheme.colorScheme.errorContainer
             )
             .then(if (ok) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), MaterialTheme.shapes.medium) else Modifier)
@@ -693,7 +667,7 @@ private fun CookedBadge(history: RecipeCookHistory) {
     Row(
         modifier = Modifier
             .clip(MaterialTheme.shapes.medium)
-            .background(cardColor)
+            .background(kitchenCardColor)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), MaterialTheme.shapes.medium)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -726,38 +700,6 @@ private fun QuickActions(hasVideo: Boolean, onPlan: () -> Unit, onCooked: () -> 
         ActionTile(icon = R.drawable.food_icon_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
         ActionTile(icon = R.drawable.food_icon_cooked, label = stringResource(R.string.recipes_cooked_short), onClick = onCooked)
         if (hasVideo) ActionTile(icon = R.drawable.food_icon_video, label = stringResource(R.string.recipes_video), onClick = onVideo)
-    }
-}
-
-@Composable
-private fun RowScope.ActionTile(
-    @DrawableRes icon: Int,
-    label: String,
-    onClick: () -> Unit,
-) {
-    // The icon is above the label, so longer languages keep the tile's full width
-    DetailCard(
-        Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick)
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            FoodIcon(icon, size = 24.dp)
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
     }
 }
 
@@ -870,7 +812,7 @@ private fun IngredientsSection(
         SectionHeader(R.drawable.food_icon_basket, stringResource(R.string.recipes_ingredients)) {
             ServingsStepper(servingsLabel, canDecrease, canIncrease, onDecrease, onIncrease)
         }
-        DetailCard {
+        KitchenCard {
             if (atHome.isNotEmpty()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -1112,7 +1054,7 @@ private fun TimelineStep(number: Int, text: String, isDone: Boolean, isNext: Boo
                 .clip(MaterialTheme.shapes.medium)
                 .then(
                     if (isNext) Modifier
-                        .background(cardColor)
+                        .background(kitchenCardColor)
                         .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), MaterialTheme.shapes.medium)
                     else Modifier
                 )
