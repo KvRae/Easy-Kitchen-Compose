@@ -2,27 +2,7 @@ package com.kvrae.easykitchen.utils
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Kitchen
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.res.painterResource
 import com.kvrae.easykitchen.R
-
-/** A tab icon, either one of the app's drawables or a Material icon. */
-sealed interface NavIcon {
-    data class Res(@DrawableRes val id: Int) : NavIcon
-    data class Vector(val image: ImageVector) : NavIcon
-}
-
-@Composable
-fun NavIcon.painter(): Painter = when (this) {
-    is NavIcon.Res -> painterResource(id)
-    is NavIcon.Vector -> rememberVectorPainter(image)
-}
 
 /**
  * A bottom-bar tab. [name] is its id (used for navigation, never shown); [labelRes] is the tab
@@ -31,49 +11,48 @@ fun NavIcon.painter(): Painter = when (this) {
  */
 data class NavItem(
     val name: String,
-    val selectedIcon: NavIcon,
-    val icon: NavIcon,
+    @DrawableRes val selectedIcon: Int,
+    @DrawableRes val icon: Int,
     @StringRes val labelRes: Int,
     @StringRes val titleRes: Int = labelRes,
     @StringRes val descriptionRes: Int? = null,
 )
 
-// Selected icons must be solid: Material's own CalendarMonth and Kitchen are hollow in every style.
 val navItems = listOf(
     NavItem(
         MAIN_HOME_ROUTE,
-        NavIcon.Res(R.drawable.restaurant_filled),
-        NavIcon.Res(R.drawable.restaurant_outline),
+        R.drawable.tab_home_selected,
+        R.drawable.tab_home_outline,
         R.string.shell_tab_home,
         R.string.shell_home_title,
         R.string.shell_home_subtitle
     ),
     NavItem(
         MAIN_MEALS_ROUTE,
-        NavIcon.Res(R.drawable.book_filled),
-        NavIcon.Res(R.drawable.book_outlined),
+        R.drawable.tab_recipes_selected,
+        R.drawable.tab_recipes_outline,
         R.string.shell_tab_recipes,
         R.string.shell_recipes_title,
         R.string.shell_recipes_subtitle
     ),
     NavItem(
         MAIN_PLAN_ROUTE,
-        NavIcon.Res(R.drawable.calendar_filled),
-        NavIcon.Vector(Icons.Outlined.CalendarMonth),
+        R.drawable.tab_plan_selected,
+        R.drawable.tab_plan_outline,
         R.string.shell_tab_plan,
         R.string.shell_plan_title,
     ),
     NavItem(
         MAIN_PANTRY_ROUTE,
-        NavIcon.Res(R.drawable.fridge_filled),
-        NavIcon.Vector(Icons.Outlined.Kitchen),
+        R.drawable.tab_pantry_selected,
+        R.drawable.tab_pantry_outline,
         R.string.shell_tab_pantry,
         R.string.shell_pantry_title,
     ),
     NavItem(
         MAIN_CHAT_ROUTE,
-        NavIcon.Res(R.drawable.chef_hat_filled),
-        NavIcon.Res(R.drawable.chef_hat_outlined),
+        R.drawable.tab_chef_selected,
+        R.drawable.tab_chef_outline,
         R.string.shell_tab_chef,
         R.string.shell_chef_title,
         R.string.shell_chef_subtitle

@@ -1,0 +1,23 @@
+<!-- Drawn for Easy Kitchen: one colour, given by the app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M5.500,3H18.500V21L16.300,19.400L14.200,21L12,19.400L9.800,21L7.700,19.400L5.500,21Z"
+        android:fillColor="#000000"
+        android:fillAlpha="0.2" />
+    <path
+        android:pathData="M5.500,3H18.500V21L16.300,19.400L14.200,21L12,19.400L9.800,21L7.700,19.400L5.500,21Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9,7.500H15M9,11H15M9,14.500H12"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

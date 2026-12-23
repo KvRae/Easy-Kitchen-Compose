@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
+import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import androidx.compose.runtime.rememberUpdatedState
@@ -12,8 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import com.kvrae.easykitchen.presentation.diet.summaryText
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.ShoppingBasket
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.RestaurantMenu
@@ -58,17 +58,14 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -101,7 +98,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -532,13 +528,13 @@ private fun FactsStrip(info: RecipeInfo) {
     val facts = listOfNotNull(
         time?.let {
             Triple(
-                Icons.Rounded.Schedule,
+                R.drawable.food_icon_clock,
                 formatMinutes(it.minutes),
                 stringResource(if (it.kind == RecipeTimeDisplay.Kind.HANDS_ON) R.string.recipes_stat_hands_on else R.string.recipes_stat_total)
             )
         },
-        recipeLevelRes(info.difficulty)?.let { Triple(Icons.Rounded.SignalCellularAlt, stringResource(it), stringResource(R.string.recipes_stat_level)) },
-        info.caloriesPerServing?.let { Triple(Icons.Rounded.LocalFireDepartment, "$it", stringResource(R.string.recipes_stat_kcal_serving)) },
+        recipeLevelRes(info.difficulty)?.let { Triple(R.drawable.food_icon_level, stringResource(it), stringResource(R.string.recipes_stat_level)) },
+        info.caloriesPerServing?.let { Triple(R.drawable.food_icon_flame, "$it", stringResource(R.string.recipes_stat_kcal_serving)) },
     )
     if (facts.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -584,16 +580,16 @@ private fun FactsStrip(info: RecipeInfo) {
 }
 
 @Composable
-private fun Fact(icon: ImageVector, value: String, label: String, modifier: Modifier = Modifier) {
+private fun Fact(@DrawableRes icon: Int, value: String, label: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
-                .size(32.dp)
+                .size(40.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+            FoodIcon(icon, size = 22.dp, tint = MaterialTheme.colorScheme.tertiary)
         }
         Spacer(Modifier.height(6.dp))
         Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -659,7 +655,7 @@ private fun CookedBadge(history: RecipeCookHistory) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(18.dp))
+        FoodIcon(R.drawable.food_icon_pot, size = 20.dp, tint = MaterialTheme.colorScheme.onTertiaryContainer)
         Text(
             text = pluralStringResource(R.plurals.recipes_cooked_times, history.timesCooked, history.timesCooked).let { times ->
                 if (last != null) stringResource(R.string.recipes_cooked_last, times, last) else times
@@ -681,18 +677,17 @@ private fun QuickActions(hasVideo: Boolean, onPlan: () -> Unit, onCooked: () -> 
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        ActionPill(painterIcon = R.drawable.ic_meal_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
-        ActionPill(icon = Icons.Rounded.CheckCircle, label = stringResource(R.string.recipes_cooked_short), onClick = onCooked)
-        if (hasVideo) ActionPill(icon = Icons.Rounded.PlayCircle, label = stringResource(R.string.recipes_video), onClick = onVideo)
+        ActionPill(icon = R.drawable.food_icon_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
+        ActionPill(icon = R.drawable.food_icon_cooked, label = stringResource(R.string.recipes_cooked_short), onClick = onCooked)
+        if (hasVideo) ActionPill(icon = R.drawable.food_icon_video, label = stringResource(R.string.recipes_video), onClick = onVideo)
     }
 }
 
 @Composable
 private fun RowScope.ActionPill(
+    @DrawableRes icon: Int,
     label: String,
     onClick: () -> Unit,
-    icon: ImageVector? = null,
-    painterIcon: Int? = null,
 ) {
     Row(
         modifier = Modifier
@@ -705,10 +700,7 @@ private fun RowScope.ActionPill(
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
     ) {
         val tint = MaterialTheme.colorScheme.onPrimaryContainer
-        when {
-            icon != null -> Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-            painterIcon != null -> Icon(painterResource(painterIcon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-        }
+        FoodIcon(icon, size = 20.dp, tint = tint)
         Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tint, maxLines = 1)
     }
 }
@@ -743,14 +735,14 @@ private fun CreditLine(text: String, url: String?, onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun SectionHeader(icon: ImageVector, title: String, trailing: @Composable (() -> Unit)? = null) {
+private fun SectionHeader(@DrawableRes icon: Int, title: String, trailing: @Composable (() -> Unit)? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        FoodIcon(icon, size = 26.dp)
         Spacer(Modifier.width(10.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
         trailing?.invoke()
@@ -819,7 +811,7 @@ private fun IngredientsSection(
     val missing = rows.size - haveCount
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(Icons.Rounded.ShoppingBasket, stringResource(R.string.recipes_ingredients)) {
+        SectionHeader(R.drawable.food_icon_basket, stringResource(R.string.recipes_ingredients)) {
             ServingsStepper(servingsLabel, canDecrease, canIncrease, onDecrease, onIncrease)
         }
         if (atHome.isNotEmpty()) {
@@ -969,7 +961,7 @@ private fun CheckCircle(checked: Boolean) {
 @Composable
 private fun StepsSection(steps: List<String>, done: Set<Int>, onToggle: (Int) -> Unit) {
     Column {
-        SectionHeader(Icons.AutoMirrored.Rounded.MenuBook, stringResource(R.string.recipes_method)) {
+        SectionHeader(R.drawable.food_icon_steps, stringResource(R.string.recipes_method)) {
             if (steps.isNotEmpty()) {
                 Text(
                     stringResource(R.string.recipes_steps_done, done.size, steps.size),
@@ -1101,11 +1093,7 @@ private fun BottomActionBar(canCook: Boolean, onStartCooking: () -> Unit, onAddT
                     .fillMaxWidth()
                     .height(if (short) 44.dp else 56.dp)
             ) {
-                Icon(
-                    painter = painterResource(if (canCook) R.drawable.cook_filled else R.drawable.ic_meal_calendar),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
+                FoodIcon(if (canCook) R.drawable.food_icon_pot else R.drawable.food_icon_calendar, tint = LocalContentColor.current)
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(if (canCook) R.string.recipes_start_cooking else R.string.recipes_add_to_plan),

@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
+import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HomeSkeleton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
@@ -26,29 +28,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DinnerDining
 import androidx.compose.material.icons.rounded.Eco
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Kitchen
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.LunchDining
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -62,8 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -242,7 +231,7 @@ private fun HomeContent(
             Row(pad, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val stats = dashboard.stats
                 StatusCard(
-                    icon = Icons.Rounded.LocalFireDepartment,
+                    icon = R.drawable.food_icon_flame,
                     title = if (stats.currentStreak > 0) {
                         pluralStringResource(R.plurals.shell_streak_days, stats.currentStreak, stats.currentStreak)
                     } else {
@@ -256,12 +245,12 @@ private fun HomeContent(
                     onClick = { actions.open(Screen.CookJournalScreen.route) }
                 )
                 StatusCard(
-                    icon = Icons.Rounded.Kitchen,
+                    icon = R.drawable.food_icon_fridge,
                     title = stringResource(R.string.shell_pantry_at_home, dashboard.pantryCount),
                     subtitle = when {
                         dashboard.useSoon.size > 1 ->
-                            stringResource(R.string.shell_use_item_more, dashboard.useSoon.first(), dashboard.useSoon.size - 1)
-                        dashboard.useSoon.isNotEmpty() -> stringResource(R.string.shell_use_item, dashboard.useSoon.first())
+                            stringResource(R.string.shell_use_item_more, LocalRecipeTexts.current.ingredient(dashboard.useSoon.first()), dashboard.useSoon.size - 1)
+                        dashboard.useSoon.isNotEmpty() -> stringResource(R.string.shell_use_item, LocalRecipeTexts.current.ingredient(dashboard.useSoon.first()))
                         dashboard.pantryCount == 0 -> stringResource(R.string.shell_add_items)
                         else -> stringResource(R.string.shell_all_fresh)
                     },
@@ -276,7 +265,7 @@ private fun HomeContent(
             item(key = "pantry") {
                 Column(verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
                     SectionHeader(
-                        icon = if (usingUp) Icons.Rounded.Eco else Icons.Rounded.Kitchen,
+                        icon = if (usingUp) R.drawable.food_icon_leaf else R.drawable.food_icon_fridge,
                         title = stringResource(if (usingUp) R.string.shell_use_it_up else R.string.shell_cook_with_what_you_have),
                         subtitle = when {
                             !usingUp -> stringResource(R.string.shell_ready_or_close)
@@ -336,7 +325,7 @@ private fun HomeContent(
 
         mealRow(
             key = "again",
-            icon = Icons.Rounded.History,
+            icon = R.drawable.food_icon_clock,
             title = cookAgainTitle,
             subtitle = cookAgainSubtitle,
             seeAll = seeAll,
@@ -348,7 +337,7 @@ private fun HomeContent(
 
         mealRow(
             key = "saved",
-            icon = Icons.Rounded.Favorite,
+            icon = R.drawable.food_icon_heart,
             title = savedTitle,
             subtitle = savedSubtitle,
             seeAll = seeAll,
@@ -373,7 +362,7 @@ private fun HomeContent(
         if (areaTitle != null) {
             mealRow(
                 key = "area",
-                icon = Icons.Rounded.Public,
+                icon = R.drawable.food_icon_globe,
                 title = areaTitle,
                 subtitle = areaSubtitle,
                 seeAll = seeAll,
@@ -388,16 +377,17 @@ private fun HomeContent(
 
 private fun String?.cleanArea(): String? = this?.takeUnless { it.isBlank() || it.equals("Unknown", ignoreCase = true) }
 
-private fun timeIcon(hour: Int): ImageVector = when (hour) {
-    in 5..10 -> Icons.Rounded.WbSunny
-    in 11..15 -> Icons.Rounded.LunchDining
-    in 16..20 -> Icons.Rounded.DinnerDining
-    else -> Icons.Rounded.Bedtime
+@DrawableRes
+private fun timeIcon(hour: Int): Int = when (hour) {
+    in 5..10 -> R.drawable.food_icon_morning
+    in 11..15 -> R.drawable.food_icon_lunch
+    in 16..20 -> R.drawable.food_icon_dinner
+    else -> R.drawable.food_icon_night
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
     key: String,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: String,
     subtitle: String?,
     seeAll: String,
@@ -532,12 +522,7 @@ private fun TodayCard(
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    painterResource(R.drawable.ic_meal_calendar),
-                    contentDescription = stringResource(R.string.shell_plan_meals),
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(24.dp)
-                )
+                FoodIcon(R.drawable.food_icon_calendar, tint = MaterialTheme.colorScheme.onPrimary)
             }
         }
         return
@@ -602,7 +587,7 @@ private fun TodayCard(
             )
             Spacer(Modifier.width(12.dp))
             Button(onClick = { onCook(next) }, shape = CircleShape) {
-                Icon(painterResource(R.drawable.cook_filled), contentDescription = null, modifier = Modifier.size(18.dp))
+                FoodIcon(R.drawable.food_icon_pot, size = 20.dp, tint = LocalContentColor.current)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.shell_cook), fontWeight = FontWeight.Bold)
             }
@@ -615,7 +600,7 @@ private fun TodayCard(
 /** Icon on top, so both lines get the card's full width and aren't cut off in longer languages. */
 @Composable
 private fun RowScope.StatusCard(
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: String,
     subtitle: String,
     highlight: Boolean = false,
@@ -662,7 +647,7 @@ private fun MealScanCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        IconBadge(Icons.Rounded.Restaurant)
+        IconBadge(R.drawable.food_icon_scan_meal)
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.kitchen_meal_title),
@@ -689,7 +674,7 @@ private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBadge(Icons.Rounded.PhotoCamera)
+            IconBadge(R.drawable.food_icon_scan_fridge)
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(if (empty) R.string.shell_fill_pantry_fast else R.string.shell_add_more_pantry),
@@ -705,12 +690,12 @@ private fun ScanCard(empty: Boolean, onFridge: () -> Unit, onReceipt: () -> Unit
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalButton(onClick = onFridge, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                FoodIcon(R.drawable.food_icon_fridge, size = 20.dp, tint = LocalContentColor.current)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.shell_fridge))
             }
             FilledTonalButton(onClick = onReceipt, modifier = Modifier.weight(1f)) {
-                Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
+                FoodIcon(R.drawable.food_icon_scan_receipt, size = 20.dp, tint = LocalContentColor.current)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.shell_receipt))
             }
