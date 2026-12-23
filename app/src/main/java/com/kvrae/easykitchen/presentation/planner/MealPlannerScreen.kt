@@ -1,7 +1,7 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeListSkeleton
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import android.content.Intent
@@ -68,7 +68,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -84,7 +83,6 @@ import com.kvrae.easykitchen.domain.model.MealSlot
 import com.kvrae.easykitchen.domain.model.ShoppingListItem
 import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -413,11 +411,10 @@ private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: ()
             .padding(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ShimmerImage(
-            model = meal.image,
-            fallback = mealPlaceholder(meal.name),
+        RecipePhoto(
+            url = meal.image,
+            title = meal.name,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(10.dp))
@@ -586,11 +583,10 @@ private fun RecipePickerSheet(
                                     .padding(vertical = 8.dp, horizontal = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                ShimmerImage(
-                                    model = meal.strMealThumb,
-                                    fallback = mealPlaceholder(meal.strMeal),
+                                RecipePhoto(
+                                    url = meal.strMealThumb,
+                                    title = meal.strMeal,
                                     contentDescription = null,
-                                    contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(52.dp)
                                         .clip(CircleShape)

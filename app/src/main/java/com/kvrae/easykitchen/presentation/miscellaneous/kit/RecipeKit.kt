@@ -45,7 +45,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -190,11 +189,10 @@ fun RecipeCard(
             .pressable(onClick)
             .clip(MaterialTheme.shapes.large)
     ) {
-        ShimmerImage(
-            model = image,
-            fallback = mealPlaceholder(title),
+        RecipePhoto(
+            url = image,
+            title = title,
             contentDescription = name,
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -259,11 +257,10 @@ fun RecipeTile(
                 .aspectRatio(1f)
                 .clip(MaterialTheme.shapes.large)
         ) {
-            ShimmerImage(
-                model = image,
-                fallback = mealPlaceholder(title),
+            RecipePhoto(
+                url = image,
+                title = title,
                 contentDescription = name,
-                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surfaceVariant)

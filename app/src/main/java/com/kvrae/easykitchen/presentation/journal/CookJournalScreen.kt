@@ -1,6 +1,6 @@
 package com.kvrae.easykitchen.presentation.journal
 
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,7 +53,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,7 +61,6 @@ import androidx.navigation.NavController
 import com.kvrae.easykitchen.data.local.entity.CookLog
 import com.kvrae.easykitchen.domain.model.CookingStats
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -243,11 +241,10 @@ private fun LogRow(log: CookLog, onClick: () -> Unit, onDelete: () -> Unit) {
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ShimmerImage(
-            model = log.image,
-            fallback = mealPlaceholder(log.mealName),
+        RecipePhoto(
+            url = log.image,
+            title = log.mealName,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(56.dp)
                 .clip(RoundedCornerShape(14.dp))
