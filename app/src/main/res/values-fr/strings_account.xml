@@ -34,6 +34,7 @@
     <string name="account_google_unavailable">Connexion Google indisponible. Essayez la connexion classique.</string>
     <string name="account_google_auth_service_unavailable">Service d\'authentification indisponible. Réessayez plus tard.</string>
     <string name="account_google_failed">Échec de la connexion Google</string>
+    <string name="account_google_email_in_use">Cet e-mail a déjà un compte. Connectez-vous avec votre mot de passe.</string>
     <string name="account_register_title">Rejoignez-nous</string>
     <string name="account_register_subtitle">Créez votre compte pour découvrir de délicieuses recettes</string>
     <string name="account_register_username_label">Nom d\'utilisateur</string>

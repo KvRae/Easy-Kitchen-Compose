@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +44,7 @@ fun GoogleAuthButton(
 ) {
     val viewModel = koinViewModel<GoogleAuthViewModel>()
     val googleAuthState by viewModel.googleAuthState.collectAsState()
+    val activity = LocalActivity.current
     val clientId = stringResource(R.string.default_web_client_id)
     // The activity context carries the in-app language, so errors match it.
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -71,8 +74,8 @@ fun GoogleAuthButton(
                 shape = RoundedCornerShape(12.dp)
             )
             .background(MaterialTheme.colorScheme.surface)
-            .clickable {
-                viewModel.signIn(clientId)
+            .clickable(enabled = googleAuthState !is GoogleAuthState.Loading) {
+                activity?.let { viewModel.signIn(it, clientId) }
             },
         contentAlignment = Alignment.Center
     ) {
@@ -83,6 +86,12 @@ fun GoogleAuthButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Waking the server can take a minute
+            if (googleAuthState is GoogleAuthState.Loading) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                return@Row
+            }
+
             // Google Icon
             Icon(
                 painter = painterResource(R.drawable.ic_google),

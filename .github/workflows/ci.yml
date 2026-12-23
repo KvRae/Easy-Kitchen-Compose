@@ -339,7 +339,7 @@ jobs:
           fi
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
-      - name: Build signed APK and AAB
+      - name: Build signed APKs and AAB
         env:
           RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -348,8 +348,12 @@ jobs:
           BASE_URL: https://easykitchenbackend.onrender.com/api/
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease
-          mkdir release
+          mkdir release release-appgallery
+          # AppGallery first: without Google Sign-In, because many Huawei phones have no Google services
+          GOOGLE_SIGN_IN=false ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "release-appgallery/easy-kitchen-v$VERSION-appgallery.apk"
+          # GitHub: with Google Sign-In
+          GOOGLE_SIGN_IN=true ./gradlew assembleRelease bundleRelease
           cp app/build/outputs/apk/release/app-release.apk "release/easy-kitchen-v$VERSION.apk"
           cp app/build/outputs/bundle/release/app-release.aab "release/easy-kitchen-v$VERSION.aab"
 
@@ -357,16 +361,29 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
 
-      - name: Check the APK is signed
+      - name: Check the APKs are signed and differ
         run: |
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
-          "$apksigner" verify --print-certs release/*.apk
+          for apk in release/*.apk release-appgallery/*.apk; do
+            "$apksigner" verify --print-certs "$apk"
+          done
+          if cmp -s release/*.apk release-appgallery/*.apk; then
+            echo "::error::The AppGallery APK is the same as the GitHub one, so GOOGLE_SIGN_IN had no effect."
+            exit 1
+          fi
 
-      - name: Keep the files for the AppGallery job
+      - name: Keep the GitHub files
         uses: actions/upload-artifact@v4
         with:
           name: release
           path: release/
+          retention-days: 90
+
+      - name: Keep the APK for the AppGallery job
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-appgallery
+          path: release-appgallery/
           retention-days: 90
 
       - name: Create GitHub Release
@@ -391,11 +408,11 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Download the signed APK
+      - name: Download the AppGallery APK
         uses: actions/download-artifact@v4
         with:
-          name: release
-          path: release
+          name: release-appgallery
+          path: release-appgallery
 
       - name: Upload the draft
         env:
@@ -406,7 +423,7 @@ jobs:
             echo "::error::Add AGC_CLIENT_ID and AGC_CLIENT_SECRET to the production environment, then re-run this job."
             exit 1
           fi
-          python3 scripts/appgallery_draft.py com.kvrae.easykitchen release/*.apk
+          python3 scripts/appgallery_draft.py com.kvrae.easykitchen release-appgallery/*.apk
 
   # ============================================================================
   # Stage 8: Notifications (Optional)
