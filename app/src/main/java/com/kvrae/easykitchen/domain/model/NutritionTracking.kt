@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.domain.model
 
+import kotlin.math.roundToInt
 import androidx.annotation.StringRes
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.FoodLog
@@ -89,7 +90,10 @@ data class DailyNeeds(
     val goalWeightProblem: GoalWeightProblem? = null,
     /** A rough estimate, for a goal weight without a problem. */
     val weeksToGoal: Int? = null,
-)
+) {
+    /** About a fifth of the water comes from food, so the rest is for drinks. */
+    val drinksMl: Int get() = (waterLitres * 0.8 * 1000).roundToInt()
+}
 
 /** Food added up. The nutrients only cover the foods they are known for: [caloriesWithNutrients] of [Nutrition.calories]. */
 data class FoodTotal(
@@ -112,6 +116,14 @@ fun List<FoodLog>.total() = FoodTotal(
     ),
     caloriesWithNutrients = filter { it.protein != null && it.carbs != null && it.fat != null }.sumOf { it.calories },
 )
+
+/** Water and other drinks of a day, or the average day of a longer period. */
+data class WaterSummary(val ml: Int = 0, val targetMl: Int = DEFAULT_TARGET_ML) {
+    companion object {
+        /** Until the user fills in their details. */
+        const val DEFAULT_TARGET_ML = 2000
+    }
+}
 
 data class NutritionDay(val date: LocalDate, val calories: Double, val hasFood: Boolean)
 

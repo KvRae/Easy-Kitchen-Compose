@@ -1,5 +1,10 @@
 package com.kvrae.easykitchen.di
 
+import com.kvrae.easykitchen.presentation.nutrition.MealSuggestionsViewModel
+import com.kvrae.easykitchen.domain.usecases.SuggestMealsUseCase
+import com.kvrae.easykitchen.domain.usecases.SummarizeWaterUseCase
+import com.kvrae.easykitchen.domain.usecases.LogWaterUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveWaterUseCase
 import com.kvrae.easykitchen.presentation.nutrition.NutritionViewModel
 import com.kvrae.easykitchen.data.repository.NutritionRepositoryImpl
 import com.kvrae.easykitchen.data.repository.NutritionRepository
@@ -245,7 +250,7 @@ val dataModule = module {
         com.kvrae.easykitchen.data.repository.CookLogRepositoryImpl(get())
     }
 
-    single<NutritionRepository> { NutritionRepositoryImpl(get(), get()) }
+    single<NutritionRepository> { NutritionRepositoryImpl(get(), get(), get()) }
 
     single<AuthRepository> { AuthRepositoryImpl() }
 
@@ -338,6 +343,10 @@ val domainModule = module {
     factory { SaveBodyProfileUseCase(get()) }
     factory { CalculateDailyNeedsUseCase() }
     factory { SummarizeNutritionUseCase() }
+    factory { ObserveWaterUseCase(get()) }
+    factory { LogWaterUseCase(get()) }
+    factory { SummarizeWaterUseCase() }
+    factory { SuggestMealsUseCase(get()) }
 }
 
 val presentationModule = module {
@@ -391,7 +400,8 @@ val presentationModule = module {
         )
     }
     viewModel { DietProfileViewModel(get(), get()) }
-    viewModel { NutritionViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { NutritionViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MealSuggestionsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { com.kvrae.easykitchen.presentation.cook.CookModeViewModel() }
     viewModel {
         com.kvrae.easykitchen.presentation.cook.CookChefViewModel(
@@ -428,4 +438,5 @@ val databaseModule = module {
     single { get<EasyKitchenDb>().recipeInfoDao }
     single { get<EasyKitchenDb>().cookLogDao }
     single { get<EasyKitchenDb>().foodLogDao }
+    single { get<EasyKitchenDb>().waterLogDao }
 }

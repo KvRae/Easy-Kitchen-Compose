@@ -1,5 +1,11 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
+import com.kvrae.easykitchen.utils.Screen
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeCard
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.SectionHeader
+import com.kvrae.easykitchen.domain.model.MealSuggestions
+import androidx.compose.foundation.lazy.LazyRow
 import kotlin.math.abs
 import com.kvrae.easykitchen.domain.model.BodyGoal
 import androidx.compose.foundation.Canvas
@@ -90,6 +96,8 @@ import kotlin.math.roundToInt
 fun NutritionScreen(navController: NavController) {
     val viewModel = koinViewModel<NutritionViewModel>()
     val state by viewModel.state.collectAsState()
+    val suggestionsViewModel = koinViewModel<MealSuggestionsViewModel>()
+    val suggestions by suggestionsViewModel.suggestions.collectAsState()
     val context = LocalContext.current
     val snackbar = LocalAppSnackbar.current
     val texts = LocalRecipeTexts.current
@@ -97,6 +105,7 @@ fun NutritionScreen(navController: NavController) {
 
     LifecycleResumeEffect(Unit) {
         viewModel.onShown()
+        suggestionsViewModel.onShown()
         onPauseOrDispose { }
     }
 
@@ -134,6 +143,11 @@ fun NutritionScreen(navController: NavController) {
                         }
                     }
                 }
+                item(key = "water") { WaterCard(state.water, viewModel::addWater, viewModel::removeLastWater, showHint = true) }
+                val ideas = suggestions
+                if (state.range.date == state.range.today && state.targets != null && ideas != null && ideas.meals.isNotEmpty()) {
+                    item(key = "ideas") { SuggestionsRow(ideas, state.goal) { id -> navController.navigate("${Screen.MealDetailsScreen.route}/$id") } }
+                }
                 if (state.foods.isEmpty()) item(key = "empty") { Hint(stringResource(R.string.nutrition_empty_day)) }
                 EatingTime.entries.forEach { time ->
                     val foods = state.foods.filter { EatingTime.fromName(it.time) == time }
@@ -155,6 +169,9 @@ fun NutritionScreen(navController: NavController) {
                 }
             } else {
                 item(key = "chart") { ChartCard(state.summary, state.targets, state.range, onOpenDay = viewModel::openDay) }
+                if (state.water.ml > 0) item(key = "water") {
+                    Fact(R.string.nutrition_drinks_average, stringResource(R.string.nutrition_drinks_of, litres(state.water.ml), litres(state.water.targetMl)))
+                }
                 if (state.summary.loggedDays == 0) {
                     item(key = "empty") { Hint(stringResource(R.string.nutrition_empty_period)) }
                 } else {
@@ -175,6 +192,34 @@ fun NutritionScreen(navController: NavController) {
                 adding = false
             }
         )
+    }
+}
+
+/** Recipes that fit what is left of today, the goal, the diet and what the user likes. */
+@Composable
+private fun SuggestionsRow(ideas: MealSuggestions, goal: BodyGoal?, onOpen: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(
+            icon = R.drawable.food_icon_chef,
+            title = stringResource(R.string.nutrition_ideas_title, stringResource(ideas.time.labelRes)),
+            subtitle = when {
+                ideas.targetReached -> stringResource(R.string.nutrition_ideas_light)
+                goal != null -> stringResource(R.string.nutrition_ideas_goal, stringResource(goal.labelRes))
+                else -> null
+            }
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(ideas.meals, key = { it.meal.idResponse.orEmpty() }) { idea ->
+                RecipeCard(
+                    title = idea.meal.strMeal,
+                    image = idea.meal.strMealThumb,
+                    meta = stringResource(R.string.nutrition_ideas_amounts, idea.calories, idea.protein.roundToInt()),
+                    metaIcon = null,
+                    badge = idea.reason?.let { CardBadge(stringResource(it.labelRes)) },
+                    onClick = { idea.meal.idResponse?.let(onOpen) }
+                )
+            }
+        }
     }
 }
 

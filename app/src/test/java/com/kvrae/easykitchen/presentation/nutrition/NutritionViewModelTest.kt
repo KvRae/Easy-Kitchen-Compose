@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
+import com.kvrae.easykitchen.domain.usecases.SummarizeWaterUseCase
+import com.kvrae.easykitchen.domain.usecases.LogWaterUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveWaterUseCase
 import com.kvrae.easykitchen.data.local.entity.FoodLog
 import com.kvrae.easykitchen.domain.model.ActivityLevel
 import com.kvrae.easykitchen.domain.model.BodyGoal
@@ -47,6 +50,7 @@ class NutritionViewModelTest {
         ObserveFoodLogUseCase(repo), LogFoodUseCase(repo), DeleteFoodUseCase(repo),
         ObserveBodyProfileUseCase(repo), SaveBodyProfileUseCase(repo),
         CalculateDailyNeedsUseCase(), SummarizeNutritionUseCase(),
+        ObserveWaterUseCase(repo), LogWaterUseCase(repo), SummarizeWaterUseCase(),
         object : DateProvider { override fun todayKey() = today },
     ).also { vm -> backgroundScope.launch { vm.state.collect {} } }
 
@@ -135,5 +139,25 @@ class NutritionViewModelTest {
         today = "2026-12-25"
         vm.onShown()
         assertEquals(LocalDate.parse("2026-12-23"), vm.state.value.range.date)
+    }
+
+    @Test
+    fun `drinks add up for the day shown, and the last one can be taken back`() = runTest(dispatcher) {
+        val vm = vm()
+        vm.addWater(250)
+        vm.addWater(500)
+        assertEquals(750, vm.state.value.water.ml)
+        assertEquals(2000, vm.state.value.water.targetMl)
+        vm.removeLastWater()
+        assertEquals(250, vm.state.value.water.ml)
+
+        vm.previous()
+        assertEquals(0, vm.state.value.water.ml)
+        vm.addWater(1000)
+        assertEquals("2026-12-22", repo.water.value.last().date)
+        // Today isn't over, so a week's average leaves it out
+        vm.next()
+        vm.setPeriod(NutritionPeriod.WEEK)
+        assertEquals(1000, vm.state.value.water.ml)
     }
 }

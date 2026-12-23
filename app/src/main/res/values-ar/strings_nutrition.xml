@@ -9,7 +9,7 @@
     <string name="nutrition_next">التالي</string>
     <string name="nutrition_snack">وجبة خفيفة</string>
     <string name="nutrition_prompt_title">احسب احتياجاتك اليومية</string>
-    <string name="nutrition_prompt_body">سترى بعدها ما تحتاج إليه بعد كل يوم.</string>
+    <string name="nutrition_prompt_body">سترى بعدها ما تحتاج إليه بعد كل يوم مع أفكار وصفات تناسب غايتك.</string>
     <string name="nutrition_scan">امسح وجبة</string>
     <string name="nutrition_add_food">أضف طعامًا</string>
     <string name="nutrition_empty_day">لم تُضف شيئًا لهذا اليوم. امسح وجبة، أو أضف طعامًا، أو حدّد كم أكلت عندما تنتهي من الطهي.</string>
@@ -96,5 +96,19 @@
     <string name="nutrition_weeks_to_goal">عدد الأسابيع حتى الوزن المستهدف (تقدير)</string>
     <string name="nutrition_update_weight">حدّث وزنك هنا كل أسبوع أو أسبوعين، فاحتياجاتك تتغير معه.</string>
     <string name="nutrition_per_serving">العناصر الغذائية لكل حصة</string>
+    <string name="nutrition_drinks">الماء والمشروبات الأخرى</string>
+    <string name="nutrition_drinks_of">%1$s من %2$s لتر</string>
+    <string name="nutrition_drinks_add">+ %1$d مل</string>
+    <string name="nutrition_drinks_remove">إزالة آخر مشروب</string>
+    <string name="nutrition_drinks_average">المشروبات يوميًا في المتوسط</string>
+    <string name="nutrition_drinks_hint">تحتاج إلى المزيد في الحر وعند ممارسة الرياضة وأثناء الحمل أو الرضاعة. إذا حدد طبيبك كمية ما تشربه، فاتبع نصيحته.</string>
+    <string name="nutrition_ideas_title">أفكار: %1$s</string>
+    <string name="nutrition_ideas_goal">تناسب ما تبقى لك اليوم وغايتك: %1$s</string>
+    <string name="nutrition_ideas_light">بلغت هدف اليوم. أفكار خفيفة إن كنت لا تزال جائعًا.</string>
+    <string name="nutrition_ideas_amounts">%1$d kcal · %2$d غ بروتين</string>
+    <string name="nutrition_reason_liked">أعجبتك</string>
+    <string name="nutrition_reason_saved">محفوظة</string>
+    <string name="nutrition_reason_protein">غنية بالبروتين</string>
+    <string name="nutrition_reason_fibre">غنية بالألياف</string>
     <string name="nutrition_home_calories">%1$d kcal اليوم</string>
 </resources>

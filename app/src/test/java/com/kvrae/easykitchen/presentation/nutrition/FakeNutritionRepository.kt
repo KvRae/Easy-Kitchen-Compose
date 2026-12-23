@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
+import com.kvrae.easykitchen.data.local.entity.WaterLog
 import com.kvrae.easykitchen.data.local.entity.FoodLog
 import com.kvrae.easykitchen.data.repository.NutritionRepository
 import com.kvrae.easykitchen.domain.model.BodyProfile
@@ -24,6 +25,21 @@ class FakeNutritionRepository : NutritionRepository {
 
     override suspend fun deleteFood(id: Long) {
         food.value = food.value.filterNot { it.id == id }
+    }
+
+    val water = MutableStateFlow<List<WaterLog>>(emptyList())
+
+    override fun observeWater(from: LocalDate, to: LocalDate) =
+        water.map { list -> list.filter { it.date in from.toString()..to.toString() } }
+
+    override suspend fun addWater(log: WaterLog): Long {
+        val id = nextId++
+        water.value = water.value + log.copy(id = id)
+        return id
+    }
+
+    override suspend fun deleteWater(id: Long) {
+        water.value = water.value.filterNot { it.id == id }
     }
 
     override suspend fun saveProfile(profile: BodyProfile?) {

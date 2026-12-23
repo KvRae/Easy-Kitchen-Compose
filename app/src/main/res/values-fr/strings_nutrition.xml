@@ -9,7 +9,7 @@
     <string name="nutrition_next">Suivant</string>
     <string name="nutrition_snack">Collation</string>
     <string name="nutrition_prompt_title">Calculez vos besoins quotidiens</string>
-    <string name="nutrition_prompt_body">Vous verrez ensuite ce qu\'il vous faut encore chaque jour.</string>
+    <string name="nutrition_prompt_body">Vous verrez ensuite ce qu\'il vous faut encore chaque jour, avec des idées de recettes pour votre but.</string>
     <string name="nutrition_scan">Scanner un repas</string>
     <string name="nutrition_add_food">Ajouter un aliment</string>
     <string name="nutrition_empty_day">Rien d\'ajouté pour ce jour. Scannez un repas, ajoutez un aliment ou indiquez ce que vous avez mangé après avoir cuisiné.</string>
@@ -96,5 +96,19 @@
     <string name="nutrition_weeks_to_goal">Semaines jusqu\'au poids visé (estimation)</string>
     <string name="nutrition_update_weight">Mettez votre poids à jour toutes les une à deux semaines : vos besoins changent avec lui.</string>
     <string name="nutrition_per_serving">Nutriments par portion</string>
+    <string name="nutrition_drinks">Eau et autres boissons</string>
+    <string name="nutrition_drinks_of">%1$s sur %2$s L</string>
+    <string name="nutrition_drinks_add">+ %1$d ml</string>
+    <string name="nutrition_drinks_remove">Retirer la dernière boisson</string>
+    <string name="nutrition_drinks_average">Boissons par jour, en moyenne</string>
+    <string name="nutrition_drinks_hint">Il vous en faut plus quand il fait chaud, pendant l\'effort, la grossesse ou l\'allaitement. Si votre médecin limite vos boissons, suivez son avis.</string>
+    <string name="nutrition_ideas_title">Idées : %1$s</string>
+    <string name="nutrition_ideas_goal">Adapté à ce qu\'il vous reste aujourd\'hui et à votre but : %1$s</string>
+    <string name="nutrition_ideas_light">Objectif du jour atteint. Des idées légères si vous avez encore faim.</string>
+    <string name="nutrition_ideas_amounts">%1$d kcal · %2$d g de protéines</string>
+    <string name="nutrition_reason_liked">Vous avez aimé</string>
+    <string name="nutrition_reason_saved">Enregistrée</string>
+    <string name="nutrition_reason_protein">Riche en protéines</string>
+    <string name="nutrition_reason_fibre">Riche en fibres</string>
     <string name="nutrition_home_calories">%1$d kcal aujourd\'hui</string>
 </resources>

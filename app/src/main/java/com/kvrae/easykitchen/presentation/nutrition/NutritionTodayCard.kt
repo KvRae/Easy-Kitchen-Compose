@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -30,7 +31,7 @@ import com.kvrae.easykitchen.presentation.miscellaneous.kit.IconBadge
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.roundToInt
 
-/** Today's calories on Home, opening My nutrition. */
+/** Today's calories on Home, opening My nutrition, and the drinks, which can be added here. */
 @Composable
 fun NutritionTodayCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<NutritionViewModel>()
@@ -41,8 +42,16 @@ fun NutritionTodayCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
     val eaten = state.summary.total.nutrition.calories
     val target = state.targets?.calories
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CaloriesRow(eaten, target, onClick)
+        WaterCard(state.water, viewModel::addWater, viewModel::removeLastWater)
+    }
+}
+
+@Composable
+private fun CaloriesRow(eaten: Double, target: Double?, onClick: () -> Unit) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
