@@ -23,11 +23,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -36,22 +34,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.miscellaneous.components.SlowServerHint
-import com.valentinilk.shimmer.shimmer
 
 /*
  * Grey shapes shown while a screen loads. Each has the size and place of the real content, so
  * nothing jumps when it arrives. One shimmer sweeps over the whole screen rather than one per card.
  */
 
-internal val skeletonColor: Color
-    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.surfaceVariant
-
 /** Enough cards to fill a tablet; the ones that don't fit are never drawn. */
 private const val CARDS = 24
 
 @Composable
 private fun Block(modifier: Modifier, shape: Shape = MaterialTheme.shapes.large) {
-    Box(modifier.clip(shape).background(skeletonColor))
+    Box(modifier.clip(shape).background(shimmerColors.base))
 }
 
 /** Stands for a line of text; [width] is the part of the available width it takes. */
@@ -75,7 +69,7 @@ private fun Skeleton(modifier: Modifier, content: @Composable ColumnScope.() -> 
             Modifier
                 .fillMaxSize()
                 .clearAndSetSemantics { contentDescription = loading }
-                .shimmer(),
+                .loadingShimmer(),
             content = content
         )
     }
@@ -111,7 +105,7 @@ fun IngredientGridSkeleton(modifier: Modifier = Modifier) = Skeleton(modifier) {
                 Modifier
                     .padding(8.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(skeletonColor.copy(alpha = 0.35f))
+                    .background(shimmerColors.base.copy(alpha = 0.35f))
                     .padding(14.dp)
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,

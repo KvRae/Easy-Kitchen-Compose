@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
-import com.valentinilk.shimmer.shimmer
 
 /**
  * A picture from the internet: a shimmer while it loads, then the picture fades in.
@@ -33,8 +32,8 @@ fun ShimmerImage(
             Box(
                 Modifier
                     .matchParentSize()
-                    .shimmer()
-                    .background(skeletonColor)
+                    .loadingShimmer()
+                    .background(shimmerColors.base)
             )
         }
         AsyncImage(
