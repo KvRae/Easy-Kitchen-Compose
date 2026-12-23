@@ -1,6 +1,6 @@
 package com.kvrae.easykitchen.presentation.account
 
-import android.widget.Toast
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -41,10 +41,11 @@ fun ConfirmEmailScreen(navController: NavController) {
     val viewModel = koinViewModel<ConfirmEmailViewModel>()
     val state by viewModel.flow.state.collectAsState()
     val context = LocalContext.current
+    val snackbar = LocalAppSnackbar.current
 
     LaunchedEffect(state.done) {
         if (!state.done) return@LaunchedEffect
-        Toast.makeText(context, R.string.account_code_done, Toast.LENGTH_SHORT).show()
+        snackbar.show(context.getString(R.string.account_code_done))
         navController.popBackStack()
     }
 

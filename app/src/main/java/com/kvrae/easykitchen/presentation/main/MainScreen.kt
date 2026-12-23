@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.main
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import com.kvrae.easykitchen.presentation.miscellaneous.components.SideNavRail
@@ -76,6 +77,7 @@ fun MainScreen(
     onLogout: () -> Unit
 ) {
     val context = LocalContext.current
+    val snackbar = LocalAppSnackbar.current
     val userPreferencesManager = remember { UserPreferencesManager(context) }
     val username by userPreferencesManager.username.collectAsState(initial = "")
     val email by userPreferencesManager.email.collectAsState(initial = "")
@@ -136,7 +138,12 @@ fun MainScreen(
             selectedRoute = navItem,
             username = username,
             badges = mapOf(MAIN_PANTRY_ROUTE to useSoonCount),
-            onResetChat = { chatViewModel.clearMessages() },
+            onResetChat = {
+                val removed = chatViewModel.clearMessages()
+                if (removed.isNotEmpty()) snackbar.show(context.getString(R.string.shell_chat_cleared), context.getString(R.string.recipes_undo)) {
+                    chatViewModel.undoClear(removed)
+                }
+            },
             onNavItemChange = { navItem = it },
             onMenuClick = { scope.launch { drawerState.open() } },
             isLimitReached = isLimitReached

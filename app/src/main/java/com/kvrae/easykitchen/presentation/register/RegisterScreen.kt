@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.register
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import android.content.Context
 import android.util.Log
 import androidx.activity.compose.BackHandler
@@ -118,6 +119,7 @@ fun RegisterScreenContent(
     onLoginClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
+    val snackbar = LocalAppSnackbar.current
     var isVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -240,6 +242,7 @@ fun RegisterScreenContent(
                 Log.d(TAG, "Privacy Policy clicked")
                 openUrl(
                     context = context,
+                    snackbar = snackbar,
                     uri = "https://kvrae.github.io/EasyKitchenWebsite/privacy.html"
                 )
             },
@@ -247,6 +250,7 @@ fun RegisterScreenContent(
                 Log.d(TAG, "Terms & Conditions clicked")
                 openUrl(
                     context = context,
+                    snackbar = snackbar,
                     uri = "https://kvrae.github.io/EasyKitchenWebsite/terms.html"
                 )
             },

@@ -108,10 +108,18 @@ class ChatViewModel(
         problem = (error as? AiException)?.problem
     )
 
-    fun clearMessages() {
+    /** Returns the messages taken out, for [undoClear]. */
+    fun clearMessages(): List<Message> {
+        val removed = chatMessages.toList()
         chatMessages.clear()
         _chatState.value = ChatState.Idle
         userMessage = ""
+        return removed
+    }
+
+    /** Puts the old messages back, above any asked since. */
+    fun undoClear(messages: List<Message>) {
+        chatMessages.addAll(0, messages)
     }
 }
 

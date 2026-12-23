@@ -171,10 +171,15 @@ class MealPlannerViewModel(
         viewModelScope.launch { removePlannedMeal(id) }
     }
 
-    fun clearWeek() {
+    /** Returns the meals taken out, for [undoClearWeek]. */
+    fun clearWeek(): List<PlannedMeal> {
         val start = _weekStart.value
+        val removed = week.value.flatMap { it.slots.values.flatten() }
         viewModelScope.launch { clearWeekPlan(start, start.plusDays(6)) }
+        return removed
     }
+
+    suspend fun undoClearWeek(meals: List<PlannedMeal>) = clearWeekPlan.undo(meals)
 
     fun toggleItem(item: ShoppingListItem) {
         viewModelScope.launch { toggleShoppingItem(item.key, !item.isChecked) }

@@ -2,7 +2,6 @@
 <resources>
     <string name="kitchen_add">Add</string>
     <string name="kitchen_cancel">Cancel</string>
-    <string name="kitchen_clear">Clear</string>
     <string name="kitchen_retry">Retry</string>
     <string name="kitchen_today">Today</string>
     <string name="kitchen_tomorrow">Tomorrow</string>
@@ -12,8 +11,6 @@
     <string name="kitchen_slot_dinner">Dinner</string>
     <string name="kitchen_plan_title">Meal plan</string>
     <string name="kitchen_plan_clear_week">Clear week</string>
-    <string name="kitchen_plan_clear_week_title">Clear this week?</string>
-    <string name="kitchen_plan_clear_week_body">All meals planned for this week will be removed.</string>
     <string name="kitchen_plan_tab_plan">Plan</string>
     <string name="kitchen_plan_tab_shopping">Shopping list</string>
     <string name="kitchen_plan_tab_shopping_count">Shopping list (%1$d)</string>
@@ -52,8 +49,6 @@
     <string name="kitchen_pantry_add_ingredients">Add ingredients</string>
     <string name="kitchen_pantry_scan">Scan</string>
     <string name="kitchen_pantry_empty_action">Empty pantry</string>
-    <string name="kitchen_pantry_clear_title">Empty your pantry?</string>
-    <string name="kitchen_pantry_clear_confirm">Empty</string>
     <string name="kitchen_pantry_use_soon">Use soon</string>
     <string name="kitchen_pantry_recipes_that_use_them">Recipes that use them</string>
     <string name="kitchen_expiry_add">Add use-by date</string>
@@ -95,7 +90,6 @@
     <string name="kitchen_scan_untick">Untick anything that\'s wrong.</string>
     <string name="kitchen_scan_not_sure">Not sure</string>
     <string name="kitchen_scan_seen_as">Seen as \"%1$s\"</string>
-    <string name="kitchen_remove">Remove</string>
     <string name="kitchen_yesterday">Yesterday</string>
     <string name="kitchen_two_days_ago">2 days ago</string>
     <string name="kitchen_cook_exit">Exit cook mode</string>
@@ -110,7 +104,6 @@
     <string name="kitchen_cook_leave_title">Leave cook mode?</string>
     <string name="kitchen_cook_leave_body">Your running timers will stop.</string>
     <string name="kitchen_cook_leave">Leave</string>
-    <string name="kitchen_cook_keep_cooking">Keep cooking</string>
     <string name="kitchen_cook_step_number">STEP %1$d</string>
     <string name="kitchen_cook_start_timer">Start %1$s timer</string>
     <string name="kitchen_cook_timer_done">Done!</string>
@@ -128,8 +121,6 @@
     <string name="kitchen_journal_title">Cooking journal</string>
     <string name="kitchen_journal_subtitle_empty">Every dish you cook, remembered</string>
     <string name="kitchen_journal_earlier">Earlier</string>
-    <string name="kitchen_journal_remove_title">Remove this entry?</string>
-    <string name="kitchen_journal_remove_body">%1$s on %2$s will be removed from your journal.</string>
     <string name="kitchen_journal_streak_start">Cook something today to start a streak</string>
     <string name="kitchen_journal_streak_keep">Cook today to keep it going</string>
     <string name="kitchen_journal_stat_meals">Meals</string>
@@ -177,10 +168,6 @@
     <plurals name="kitchen_pantry_count">
         <item quantity="one">%1$d ingredient at home</item>
         <item quantity="other">%1$d ingredients at home</item>
-    </plurals>
-    <plurals name="kitchen_pantry_clear_body">
-        <item quantity="one">%1$d ingredient will be removed.</item>
-        <item quantity="other">All %1$d ingredients will be removed.</item>
     </plurals>
     <plurals name="kitchen_expiry_expired">
         <item quantity="one">Expired %1$d day ago</item>
@@ -256,4 +243,6 @@
     <string name="kitchen_meal_foods">Foods we found</string>
     <string name="kitchen_meal_food_nutrients">Protein %1$d g · Carbs %2$d g · Fat %3$d g</string>
     <string name="kitchen_meal_estimate_note">These are AI estimates from a photo and can be well off, for example with hidden oil or sauces. They aren\'t medical advice.</string>
+    <string name="kitchen_pantry_cleared">Pantry emptied</string>
+    <string name="kitchen_plan_week_cleared">Week cleared</string>
 </resources>

@@ -20,9 +20,6 @@
     <string name="shell_menu">Menu</string>
     <string name="shell_saved_recipes">Recettes enregistrées</string>
     <string name="shell_new_chat">Nouvelle discussion</string>
-    <string name="shell_new_chat_title">Commencer une nouvelle discussion ?</string>
-    <string name="shell_new_chat_body">Cette conversation sera effacée.</string>
-    <string name="shell_cancel">Annuler</string>
     <string name="shell_back">Retour</string>
     <string name="shell_your_kitchen">Votre cuisine</string>
     <string name="shell_cooking_journal">Journal de cuisine</string>
@@ -31,8 +28,6 @@
     <string name="shell_about">À propos d\'EasyKitchen</string>
     <string name="shell_disconnect">Se déconnecter</string>
     <string name="shell_tagline">Votre second de cuisine perso</string>
-    <string name="shell_disconnect_title">Se déconnecter du compte</string>
-    <string name="shell_disconnect_body">Voulez-vous vraiment vous déconnecter ? Vous devrez vous reconnecter pour accéder à votre compte.</string>
     <string name="shell_search_recipes">Rechercher des recettes</string>
     <string name="shell_diet_note">Recettes pour vous : %1$s</string>
     <string name="shell_no_streak">Pas de série</string>
@@ -137,4 +132,6 @@
     <string name="shell_server_waking_up">Réveil du serveur en cours. Cela peut prendre jusqu\'à une minute…</string>
     <string name="shell_drawer_scan_meal">Calories d\'un repas</string>
     <string name="shell_loading">Chargement…</string>
+    <string name="shell_chat_cleared">Discussion effacée</string>
+    <string name="shell_disconnect_question">Se déconnecter de votre compte ?</string>
 </resources>

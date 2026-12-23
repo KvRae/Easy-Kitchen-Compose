@@ -211,4 +211,19 @@ class MealPlannerViewModelTest {
 
         io.mockk.coVerify { pantryRepo.moveBoughtToPantry(match { items -> items.map { it.key } == listOf("lettuce") }) }
     }
+
+    @Test
+    fun `a cleared week can be put back`() = runTest(dispatcher) {
+        val week = listOf(planned("2026-12-15", MealSlot.LUNCH, "salad"), planned("2026-12-20", MealSlot.DINNER, "soup"))
+        val nextWeek = planned("2026-12-21", MealSlot.DINNER, "next-week")
+        repo.meals.value = week + nextWeek
+        val vm = viewModel()
+        backgroundScope.launch { vm.week.collect {} }
+
+        val removed = vm.clearWeek()
+        assertEquals(listOf("next-week"), repo.meals.value.map { it.mealId })
+
+        vm.undoClearWeek(removed)
+        assertEquals(setOf("salad", "soup", "next-week"), repo.meals.value.map { it.mealId }.toSet())
+    }
 }

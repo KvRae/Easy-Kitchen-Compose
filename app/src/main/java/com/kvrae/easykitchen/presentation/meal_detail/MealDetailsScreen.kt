@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
@@ -170,6 +171,7 @@ fun MealDetailsScreen(
     val texts = LocalRecipeTexts.current
     val currentTexts by rememberUpdatedState(texts)
     val snackbarHostState = remember { SnackbarHostState() }
+    val snackbar = LocalAppSnackbar.current
     LaunchedEffect(Unit) { plannerViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) } }
     LaunchedEffect(Unit) { journalViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) } }
     LaunchedEffect(Unit) { recipeInfoViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context, currentTexts)) } }
@@ -263,7 +265,7 @@ fun MealDetailsScreen(
                         hasVideo = !meal.youtube.isNullOrBlank(),
                         onPlan = { showAddToPlan = true },
                         onCooked = { showLogCooked = true },
-                        onVideo = { openYoutube(uri = meal.youtube.orEmpty(), context = context) },
+                        onVideo = { openYoutube(uri = meal.youtube.orEmpty(), context = context, snackbar = snackbar) },
                     )
 
                     IngredientsSection(
@@ -287,13 +289,13 @@ fun MealDetailsScreen(
                     )
 
                     meal.source?.takeIf { it.isNotBlank() }?.let { source ->
-                        TextButton(onClick = { openUrl(uri = source, context = context) }) {
+                        TextButton(onClick = { openUrl(uri = source, context = context, snackbar = snackbar) }) {
                             Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.recipes_view_original))
                         }
                     }
-                    meal.credit?.let { credit -> CreditSection(credit, isTranslated = !texts.isEnglish, onOpen = { openUrl(uri = it, context = context) }) }
+                    meal.credit?.let { credit -> CreditSection(credit, isTranslated = !texts.isEnglish, onOpen = { openUrl(uri = it, context = context, snackbar = snackbar) }) }
                     Spacer(Modifier.height(8.dp))
                 }
             }
