@@ -1,6 +1,7 @@
 package com.kvrae.easykitchen.presentation.login
 
 import com.kvrae.easykitchen.utils.UiText
+import android.app.Activity
 import android.app.Application
 import android.util.Log
 import androidx.credentials.GetCredentialRequest
@@ -26,7 +27,8 @@ class GoogleAuthViewModel(
     private val _googleAuthState = MutableStateFlow<GoogleAuthState>(GoogleAuthState.Idle)
     val googleAuthState: StateFlow<GoogleAuthState> = _googleAuthState
 
-    fun signIn(serverClientId: String) {
+    /** [activity] is the current screen: Google can't open its account chooser from the application context. */
+    fun signIn(activity: Activity, serverClientId: String) {
         viewModelScope.launch {
             try {
                 Log.d("GoogleAuthViewModel", "=== SIGN IN FLOW STARTED ===")
@@ -59,7 +61,7 @@ class GoogleAuthViewModel(
                 )
 
                 Log.d("GoogleAuthViewModel", "Calling handleGoogleCredentialResultUseCase...")
-                val result = handleGoogleCredentialResultUseCase(request)
+                val result = handleGoogleCredentialResultUseCase(activity, request)
                 Log.d(
                     "GoogleAuthViewModel",
                     "Credential result received: isSuccess=${result.isSuccess}"

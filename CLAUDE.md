@@ -52,4 +52,4 @@ Unit tests use JUnit4, MockK, `kotlinx-coroutines-test` (`runTest`) and `ktor-cl
 
 ## CI / branching
 
-`.github/workflows/ci.yml`: PRs target `develop`, `test`, or `main`. Pipeline = lint → assemble + unit tests for Debug and Release. Push to `main` publishes a signed APK/AAB as the GitHub Release `v<versionName>`, then uploads the APK to AppGallery as a draft (`scripts/appgallery_draft.py`; never submitted for review). Bump `versionName` and `versionCode` before merging to `main`; CI checks this. Setup and secrets: `RELEASING.md`. Firebase steps are placeholders.
+`.github/workflows/ci.yml`: PRs target `develop`, `test`, or `main`. Pipeline = lint → assemble + unit tests for Debug and Release. Push to `main` publishes a signed APK/AAB as the GitHub Release `v<versionName>`, then uploads a second APK, built with `GOOGLE_SIGN_IN=false` (no Google button on the login screen), to AppGallery as a draft (`scripts/appgallery_draft.py`; never submitted for review). Bump `versionName` and `versionCode` before merging to `main`; CI checks this. Setup and secrets: `RELEASING.md`. Firebase steps are placeholders.

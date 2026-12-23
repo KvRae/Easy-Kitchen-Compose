@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.data.repository
 
+import android.app.Activity
 import android.content.Context
 import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
@@ -17,12 +18,12 @@ import com.kvrae.easykitchen.data.remote.dto.User
  * If you need verified profile (email/displayName), validate the token on a backend.
  */
 interface AuthRepository {
-    suspend fun getGoogleUserFromCredentials(request: GetCredentialRequest): Result<User>
+    suspend fun getGoogleUserFromCredentials(activity: Activity, request: GetCredentialRequest): Result<User>
 }
 
 class AuthRepositoryImpl(private val context: Context) : AuthRepository {
 
-    override suspend fun getGoogleUserFromCredentials(request: GetCredentialRequest): Result<User> {
+    override suspend fun getGoogleUserFromCredentials(activity: Activity, request: GetCredentialRequest): Result<User> {
         return try {
             Log.d("AuthRepositoryImpl", "Starting credential retrieval...")
             val credentialManager = CredentialManager.create(context)
@@ -30,10 +31,10 @@ class AuthRepositoryImpl(private val context: Context) : AuthRepository {
 
             Log.d(
                 "AuthRepositoryImpl",
-                "Calling getCredential with context: ${context.javaClass.simpleName}"
+                "Calling getCredential with context: ${activity.javaClass.simpleName}"
             )
             val response: GetCredentialResponse =
-                credentialManager.getCredential(context = context, request = request)
+                credentialManager.getCredential(context = activity, request = request)
             Log.d(
                 "AuthRepositoryImpl",
                 "Credential response received, type: ${response.credential.type}"

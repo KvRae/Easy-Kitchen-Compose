@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.domain.usecases
 
+import android.app.Activity
 import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.kvrae.easykitchen.data.remote.dto.User
@@ -33,7 +34,7 @@ class BuildGoogleCredentialRequestUseCase {
 
 // Handle the Google credential flow via repository (suspending). Returns a User mapped from the ID token/profile.
 class HandleGoogleCredentialResultUseCase(private val authRepository: AuthRepository) {
-    suspend operator fun invoke(request: GetCredentialRequest): Result<User> {
-        return authRepository.getGoogleUserFromCredentials(request)
+    suspend operator fun invoke(activity: Activity, request: GetCredentialRequest): Result<User> {
+        return authRepository.getGoogleUserFromCredentials(activity, request)
     }
 }
