@@ -4,6 +4,8 @@ import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,6 +69,7 @@ fun MealsScreen(
 ) {
     val viewModel = koinViewModel<MealsViewModel>()
     val mealState by viewModel.mealState.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
     val currentFilter by viewModel.currentFilter.collectAsState()
     val filterOptions by viewModel.filterOptions.collectAsState()
     val savedIds by viewModel.savedMealIds.collectAsState()
@@ -130,9 +133,9 @@ fun MealsScreen(
         }
 
         PullToRefreshBox(
-            isRefreshing = false,
+            isRefreshing = isRefreshing,
             state = rememberPullToRefreshState(),
-            onRefresh = viewModel::fetchMeals,
+            onRefresh = viewModel::refresh,
             modifier = Modifier.weight(1f)
         ) {
             when (val state = mealState) {
@@ -212,6 +215,8 @@ private fun NoMatches(onClear: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
+            // Pull to refresh only works on content that scrolls
+            .verticalScroll(rememberScrollState())
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
