@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.semantics.semantics
+import kotlin.math.roundToInt
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.annotation.DrawableRes
@@ -563,6 +566,7 @@ private fun FactsStrip(info: RecipeInfo) {
                 Fact(icon, value, label, Modifier.weight(1f))
             }
         }
+        NutrientsStrip(info)
         val note = when (val n = time?.note) {
             is RecipeTimeDisplay.Note.IncludesResting -> stringResource(R.string.recipes_time_note_resting, formatMinutes(n.totalMinutes))
             RecipeTimeDisplay.Note.MostlyWaiting -> stringResource(R.string.recipes_time_note_waiting)
@@ -579,6 +583,38 @@ private fun FactsStrip(info: RecipeInfo) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+/** Grams per serving of protein, carbs, fat, fibre and sugar. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun NutrientsStrip(info: RecipeInfo) {
+    val nutrients = listOf(
+        R.string.kitchen_meal_protein to info.protein,
+        R.string.kitchen_meal_carbs to info.carbs,
+        R.string.kitchen_meal_fat to info.fat,
+        R.string.nutrition_fibre to info.fibre,
+        R.string.nutrition_sugar to info.sugar,
+    ).mapNotNull { (label, grams) -> grams?.let { label to it } }
+    if (nutrients.isEmpty()) return
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(stringResource(R.string.nutrition_per_serving), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            nutrients.forEach { (label, grams) ->
+                Column(Modifier.semantics(mergeDescendants = true) {}) {
+                    Text(stringResource(R.string.kitchen_meal_grams, grams.roundToInt()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }

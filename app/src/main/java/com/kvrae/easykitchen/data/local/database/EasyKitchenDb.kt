@@ -44,7 +44,7 @@ import com.kvrae.easykitchen.data.local.entity.ShoppingChecked
         CookLog::class,
         FoodLog::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 @TypeConverters(MealTypeConverters::class)
@@ -239,6 +239,15 @@ abstract class EasyKitchenDb: RoomDatabase() {
             }
         }
 
+        /** Protein, carbs, fat, fibre and sugar of recipes. */
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf("protein", "carbs", "fat", "fibre", "sugar").forEach {
+                    db.execSQL("ALTER TABLE `recipe_info` ADD COLUMN `$it` REAL")
+                }
+            }
+        }
+
         fun getInstance(context: Context): EasyKitchenDb {
             synchronized(this) {
                 return INSTANCE ?: databaseBuilder(
@@ -246,7 +255,7 @@ abstract class EasyKitchenDb: RoomDatabase() {
                     klass = EasyKitchenDb::class.java,
                     name = DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
                     .fallbackToDestructiveMigration() // Force recreation if migration fails
                     .build().also { INSTANCE = it }
             }

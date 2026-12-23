@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.domain.model.EatingTime
 import kotlin.math.roundToInt
 import com.kvrae.easykitchen.data.local.entity.FoodLog
 import com.kvrae.easykitchen.domain.usecases.CalculateDailyNeedsUseCase
@@ -201,12 +202,9 @@ class MealPlannerViewModel(
             try {
                 val date = LocalDate.parse(meal.date)
                 if (observeFood(date, date).first().any { it.isServingOf(meal) }) return@launch
-                val calories = observeRecipeInfo(MealDetail(id = meal.mealId)).first()?.caloriesPerServing?.takeIf { it > 0 }
-                if (calories == null) {
-                    _messages.send(UiText.Res(R.string.nutrition_unknown_calories))
-                    return@launch
-                }
-                logFood(FoodLog(date = meal.date, time = meal.slot, name = meal.name, mealId = meal.mealId, calories = calories.toDouble()))
+                val info = observeRecipeInfo(MealDetail(id = meal.mealId)).first()
+                val logged = logFood.recipe(meal.mealId, meal.name, info, servings = 1.0, date, EatingTime.fromName(meal.slot))
+                if (logged == null) _messages.send(UiText.Res(R.string.nutrition_unknown_calories))
             } finally {
                 markingEaten.remove(meal.id)
             }

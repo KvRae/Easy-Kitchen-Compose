@@ -20,4 +20,10 @@ data class RecipeInfo(
     val caloriesPerServing: Int?,
     val promptVersion: Int,
     val createdAt: Long,
+    /** Grams per serving, null when unknown. */
+    val protein: Double? = null,
+    val carbs: Double? = null,
+    val fat: Double? = null,
+    val fibre: Double? = null,
+    val sugar: Double? = null,
 )

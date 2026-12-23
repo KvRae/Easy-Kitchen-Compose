@@ -121,7 +121,7 @@ class CookJournalViewModelTest {
 
     @Test
     fun `servings eaten go in the food log with the recipe's calories`() = runTest(dispatcher) {
-        info.value = com.kvrae.easykitchen.data.local.entity.RecipeInfo("52772", 40, 10, 30, "Easy", 4, 450, 1, 0)
+        info.value = com.kvrae.easykitchen.data.local.entity.RecipeInfo("52772", 40, 10, 30, "Easy", 4, 450, 1, 0, protein = 20.0, carbs = 50.0, fat = 10.0)
         val vm = vm()
         vm.log(curry, LocalDate.parse("2026-12-16"), null, null, servingsEaten = 1.5, time = com.kvrae.easykitchen.domain.model.EatingTime.DINNER)
         vm.log(curry, LocalDate.parse("2026-12-16"), null, null, servingsEaten = 0.0)
@@ -130,8 +130,9 @@ class CookJournalViewModelTest {
         assertEquals(675.0, eaten.calories, 0.0)
         assertEquals("2026-12-16", eaten.date)
         assertEquals("DINNER", eaten.time)
-        // Only the calories of a recipe are known
-        assertNull(eaten.protein)
+        assertEquals(listOf(30.0, 75.0, 15.0), listOf(eaten.protein, eaten.carbs, eaten.fat))
+        // Unknown stays unknown, not zero
+        assertNull(eaten.fibre)
     }
 
     @Test
