@@ -42,6 +42,7 @@ import com.kvrae.easykitchen.data.remote.datasource.IngredientRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.IngredientRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.LoginRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.LoginRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.local.CatalogueVersionFile
 import com.kvrae.easykitchen.data.remote.datasource.MealRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.MealsRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.ResetPasswordRemoteDataSource
@@ -213,7 +214,8 @@ val dataModule = module {
         MealRepositoryImpl(
             get<MealRemoteDataSource>(),
             get<MealDao>(),
-            get()
+            get(),
+            CatalogueVersionFile(File(androidContext().noBackupFilesDir, "recipes.version"), BuildConfig.VERSION_CODE)
         )
     }
 
