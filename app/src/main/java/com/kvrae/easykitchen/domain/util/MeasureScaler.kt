@@ -79,7 +79,7 @@ object MeasureScaler {
         val tail = rest.trim()
         return when {
             tail.isEmpty() -> qty
-            glue -> qty + tail
+            glue || tail.first() in ",;.)،" -> qty + tail
             else -> "$qty $tail"
         }
     }

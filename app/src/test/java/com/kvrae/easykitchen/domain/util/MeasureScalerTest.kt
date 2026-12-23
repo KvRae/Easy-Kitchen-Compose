@@ -33,6 +33,7 @@ class MeasureScalerTest {
         assertEquals("2 tbs", MeasureScaler.scale("2 tbs", 1.0))
         assertEquals("½ cup", MeasureScaler.scale("1/2 cup", 1.0))
         assertEquals("To taste", MeasureScaler.scale("To taste", 1.0))
+        assertEquals("10, chopped", MeasureScaler.scale("10, chopped", 1.0))
         assertEquals("", MeasureScaler.scale(" ", 1.0))
     }
 

@@ -117,7 +117,7 @@
     <string name="recipes_stat_serves">حصص</string>
     <string name="recipes_stat_kcal">سعرة</string>
     <string name="recipes_stat_kcal_value">~%1$d</string>
-    <string name="recipes_ai_estimates">تقديرات بالذكاء الاصطناعي</string>
+    <string name="recipes_estimates">القيم تقديرية</string>
     <string name="recipes_time_min">%1$d د</string>
     <string name="recipes_time_h">%1$d س</string>
     <string name="recipes_time_h_min_short">%1$d س %2$d د</string>
