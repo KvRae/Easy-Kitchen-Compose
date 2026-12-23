@@ -48,6 +48,10 @@ In a short window (phone in landscape) the tabs move to `SideNavRail` and bars a
 
 The app's own icons are `food_icon_*` vector drawables, shown with `FoodIcon`: line icons on a 24 grid with a 1.6 line, one colour given by the app and a 20% second tone. Keep them plain: no faces, emojis or several colours. `IconBadge` and `SectionHeader` take these. The bottom tabs are `tab_*_outline` / `tab_*_selected`. Use Material icons for tools: back, search, close, settings.
 
+### Meal details
+
+Cards on `MealDetailsScreen` are `DetailCard`: one plain surface with a thin line, rows split by `CardDivider`. Put new facts in these instead of adding tinted boxes. Colour is for the icon, the next step and warnings.
+
 ### Messages
 
 Use `LocalAppSnackbar.current.show(...)` for messages, not `Toast` or `AlertDialog`: one snackbar above all screens, which stays while the screen changes. Do what can be undone at once and offer "Undo" (`undo...` functions in the ViewModels are `suspend`, so they work after the screen is gone); ask first only for what can't, such as logging out. Dialogs are for forms (`AddToPlanDialog`, `LogCookedDialog`).

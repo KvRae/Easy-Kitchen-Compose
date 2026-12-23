@@ -1,6 +1,12 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
-import androidx.compose.foundation.layout.FlowRow
+import com.kvrae.easykitchen.domain.model.Nutrition
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.semantics.semantics
 import kotlin.math.roundToInt
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
@@ -18,10 +24,8 @@ import androidx.compose.foundation.layout.heightIn
 import com.kvrae.easykitchen.presentation.diet.summaryText
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.RestaurantMenu
-import androidx.compose.ui.draw.shadow
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -72,7 +76,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -404,37 +407,19 @@ private fun Hero(meal: MealDetail, height: Dp, scrollPx: Int, collapse: Float) {
     }
 }
 
-/**
- * A solid card for the cuisine and category on the photo: an opaque surface with a shadow, so it
- * reads on bright and busy photos alike.
- */
+/** The cuisine or category on the photo: opaque, so it reads on bright and busy photos alike. */
 @Composable
 private fun HeroTag(icon: ImageVector, text: String) {
     Row(
         modifier = Modifier
-            .shadow(elevation = 6.dp, shape = RoundedCornerShape(14.dp))
-            .clip(RoundedCornerShape(14.dp))
+            .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
-            .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Box(
-            Modifier
-                .size(26.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
-        }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1
-        )
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }
 
@@ -527,7 +512,33 @@ private fun RoundIconButton(
     }
 }
 
-/* ---------------------------------------------------------------- Facts strip */
+/* ---------------------------------------------------------------- Cards */
+
+/** The one card of this screen: a plain surface with a thin line around it. */
+@Composable
+private fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(cardColor)
+            .border(1.dp, colors.outlineVariant.copy(alpha = 0.5f), shape),
+        content = content
+    )
+}
+
+/** White on the cream page, or a step lighter than the page in the dark. */
+private val cardColor: Color
+    @Composable get() = with(MaterialTheme.colorScheme) { if (surface.luminance() > 0.5f) Color.White else surfaceVariant }
+
+@Composable
+private fun CardDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(modifier, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+}
+
+/* ---------------------------------------------------------------- Facts and nutrients */
 
 @Composable
 private fun FactsStrip(info: RecipeInfo) {
@@ -544,96 +555,87 @@ private fun FactsStrip(info: RecipeInfo) {
         info.caloriesPerServing?.let { Triple(R.drawable.food_icon_flame, "$it", stringResource(R.string.recipes_stat_kcal_serving)) },
     )
     if (facts.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .clip(RoundedCornerShape(24.dp))
-                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
-                .padding(vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            facts.forEachIndexed { i, (icon, value, label) ->
-                if (i > 0) {
-                    Box(
-                        Modifier
-                            .width(1.dp)
-                            .fillMaxHeight(0.7f)
-                            .background(MaterialTheme.colorScheme.outlineVariant)
-                    )
-                }
-                Fact(icon, value, label, Modifier.weight(1f))
-            }
+    DetailCard {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 16.dp)) {
+            facts.forEach { (icon, value, label) -> Fact(icon, value, label, Modifier.weight(1f)) }
         }
-        NutrientsStrip(info)
+        Nutrients(info)
         val note = when (val n = time?.note) {
             is RecipeTimeDisplay.Note.IncludesResting -> stringResource(R.string.recipes_time_note_resting, formatMinutes(n.totalMinutes))
             RecipeTimeDisplay.Note.MostlyWaiting -> stringResource(R.string.recipes_time_note_waiting)
             null -> null
         }
-        Row(
-            modifier = Modifier.padding(start = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
-            Text(
-                text = listOfNotNull(stringResource(R.string.recipes_ai_estimates), note).joinToString(" · "),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        CardDivider()
+        Text(
+            text = listOfNotNull(stringResource(R.string.recipes_estimates), note).joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+        )
     }
 }
 
-/** Grams per serving of protein, carbs, fat, fibre and sugar. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** Protein, carbs and fat of a serving with their part of its energy, then fibre and sugar. */
 @Composable
-private fun NutrientsStrip(info: RecipeInfo) {
-    val nutrients = listOf(
-        R.string.kitchen_meal_protein to info.protein,
-        R.string.kitchen_meal_carbs to info.carbs,
-        R.string.kitchen_meal_fat to info.fat,
-        R.string.nutrition_fibre to info.fibre,
-        R.string.nutrition_sugar to info.sugar,
-    ).mapNotNull { (label, grams) -> grams?.let { label to it } }
-    if (nutrients.isEmpty()) return
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(stringResource(R.string.nutrition_per_serving), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            nutrients.forEach { (label, grams) ->
-                Column(Modifier.semantics(mergeDescendants = true) {}) {
-                    Text(stringResource(R.string.kitchen_meal_grams, grams.roundToInt()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Nutrients(info: RecipeInfo) {
+    val nutrition = Nutrition(protein = info.protein ?: return, carbs = info.carbs ?: return, fat = info.fat ?: return)
+    val colors = MaterialTheme.colorScheme
+    val main = listOf(
+        Triple(R.string.kitchen_meal_protein, nutrition.protein, colors.primary),
+        Triple(R.string.kitchen_meal_carbs, nutrition.carbs, colors.tertiary),
+        Triple(R.string.kitchen_meal_fat, nutrition.fat, colors.secondary),
+    )
+    CardDivider()
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.nutrition_per_serving), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        nutrition.energyShares()?.let { shares ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(CircleShape),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                shares.toList().forEachIndexed { i, share ->
+                    if (share > 0f) Box(Modifier.weight(share).fillMaxHeight().background(main[i].third))
                 }
             }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            main.forEach { (label, grams, color) ->
+                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                    Text(stringResource(R.string.kitchen_meal_grams, grams.roundToInt()), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+                        Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        val fibre = info.fibre
+        val sugar = info.sugar
+        if (fibre != null && sugar != null) Text(
+            stringResource(R.string.kitchen_meal_fibre_sugar, fibre.roundToInt(), sugar.roundToInt()),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant
+        )
     }
 }
 
 @Composable
 private fun Fact(@DrawableRes icon: Int, value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.Center
-        ) {
-            FoodIcon(icon, size = 22.dp, tint = MaterialTheme.colorScheme.tertiary)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        FoodIcon(icon, size = 24.dp)
+        Spacer(Modifier.height(8.dp))
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -646,14 +648,15 @@ private fun DietBanner(check: DietCheck?, profile: DietProfile) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(
-                if (ok) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                if (ok) cardColor
                 else MaterialTheme.colorScheme.errorContainer
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .then(if (ok) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), MaterialTheme.shapes.medium) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(
             imageVector = if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
@@ -666,7 +669,7 @@ private fun DietBanner(check: DietCheck?, profile: DietProfile) {
                 text = stringResource(if (ok) R.string.recipes_fits_diet else R.string.recipes_not_fit_diet),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onErrorContainer
+                color = if (ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onErrorContainer
             )
             Text(
                 text = if (ok) profile.summaryText()
@@ -689,59 +692,72 @@ private fun CookedBadge(history: RecipeCookHistory) {
     }
     Row(
         modifier = Modifier
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .clip(MaterialTheme.shapes.medium)
+            .background(cardColor)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), MaterialTheme.shapes.medium)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        FoodIcon(R.drawable.food_icon_pot, size = 20.dp, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+        FoodIcon(R.drawable.food_icon_pot, size = 20.dp)
         Text(
             text = pluralStringResource(R.plurals.recipes_cooked_times, history.timesCooked, history.timesCooked).let { times ->
                 if (last != null) stringResource(R.string.recipes_cooked_last, times, last) else times
             },
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onTertiaryContainer
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f, fill = false)
         )
         history.averageRating?.let {
-            Icon(Icons.Rounded.Star, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(16.dp))
-            Text("%.1f".format(it), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer)
+            Icon(Icons.Rounded.Star, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
+            Text("%.1f".format(it), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }
 
 @Composable
 private fun QuickActions(hasVideo: Boolean, onPlan: () -> Unit, onCooked: () -> Unit, onVideo: () -> Unit) {
-    // Equal widths so all pills fit on one line, even on narrow screens.
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth()
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
     ) {
-        ActionPill(icon = R.drawable.food_icon_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
-        ActionPill(icon = R.drawable.food_icon_cooked, label = stringResource(R.string.recipes_cooked_short), onClick = onCooked)
-        if (hasVideo) ActionPill(icon = R.drawable.food_icon_video, label = stringResource(R.string.recipes_video), onClick = onVideo)
+        ActionTile(icon = R.drawable.food_icon_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
+        ActionTile(icon = R.drawable.food_icon_cooked, label = stringResource(R.string.recipes_cooked_short), onClick = onCooked)
+        if (hasVideo) ActionTile(icon = R.drawable.food_icon_video, label = stringResource(R.string.recipes_video), onClick = onVideo)
     }
 }
 
 @Composable
-private fun RowScope.ActionPill(
+private fun RowScope.ActionTile(
     @DrawableRes icon: Int,
     label: String,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
+    // The icon is above the label, so longer languages keep the tile's full width
+    DetailCard(
+        Modifier
             .weight(1f)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
+            .fillMaxHeight()
+            .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
     ) {
-        val tint = MaterialTheme.colorScheme.onPrimaryContainer
-        FoodIcon(icon, size = 20.dp, tint = tint)
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tint, maxLines = 1)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            FoodIcon(icon, size = 24.dp)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -854,31 +870,33 @@ private fun IngredientsSection(
         SectionHeader(R.drawable.food_icon_basket, stringResource(R.string.recipes_ingredients)) {
             ServingsStepper(servingsLabel, canDecrease, canIncrease, onDecrease, onIncrease)
         }
-        if (atHome.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val progress by animateFloatAsState(haveCount / rows.size.toFloat(), label = "pantryProgress")
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(CircleShape),
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    drawStopIndicator = {}
-                )
-                Text(
-                    text = when {
-                        missing == 0 -> stringResource(R.string.recipes_have_all_at_home)
-                        haveCount == 0 -> pluralStringResource(R.plurals.recipes_none_in_pantry, rows.size, rows.size)
-                        else -> stringResource(R.string.recipes_home_progress, haveCount, rows.size, missing)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        DetailCard {
+            if (atHome.isNotEmpty()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = when {
+                            missing == 0 -> stringResource(R.string.recipes_have_all_at_home)
+                            haveCount == 0 -> pluralStringResource(R.plurals.recipes_none_in_pantry, rows.size, rows.size)
+                            else -> stringResource(R.string.recipes_home_progress, haveCount, rows.size, missing)
+                        },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    val progress by animateFloatAsState(haveCount / rows.size.toFloat(), label = "pantryProgress")
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(CircleShape),
+                        trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        drawStopIndicator = {}
+                    )
+                }
+                CardDivider()
             }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            rows.forEach { (i, name) ->
+            rows.forEachIndexed { position, (i, name) ->
+                // Starts where the names do
+                if (position > 0) CardDivider(Modifier.padding(start = 72.dp))
                 IngredientRow(
                     name = name.trim(),
                     measure = MeasureScaler.scale(LocalRecipeTexts.current.measure(meal.measures.getOrNull(i)), factor),
@@ -887,26 +905,27 @@ private fun IngredientsSection(
                     onClick = { onToggle(i) }
                 )
             }
+            if (missing > 0 && atHome.isNotEmpty()) {
+                CardDivider()
+                TextButton(
+                    onClick = onAddMissing,
+                    shape = RectangleShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                ) {
+                    Icon(Icons.Rounded.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(pluralStringResource(R.plurals.recipes_add_missing_button, missing, missing), fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
         Text(
             stringResource(R.string.recipes_tap_to_tick),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        if (missing > 0 && atHome.isNotEmpty()) {
-            OutlinedButton(
-                onClick = onAddMissing,
-                shape = CircleShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-            ) {
-                Icon(Icons.Rounded.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(pluralStringResource(R.plurals.recipes_add_missing_button, missing, missing))
-            }
-        }
     }
 }
 
@@ -917,17 +936,15 @@ private fun IngredientRow(name: String, measure: String, atHome: Boolean, checke
         label = "ingredientText"
     )
     val container by animateColorAsState(
-        if (checked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.06f) else Color.Transparent,
         label = "ingredientRow"
     )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
             .background(container)
-            .clickable(role = Role.Checkbox, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -937,10 +954,8 @@ private fun IngredientRow(name: String, measure: String, atHome: Boolean, checke
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(6.dp)
+                .size(44.dp)
+                .padding(2.dp)
                 .alpha(if (checked) 0.5f else 1f)
         )
         Column(Modifier.weight(1f)) {
@@ -957,16 +972,17 @@ private fun IngredientRow(name: String, measure: String, atHome: Boolean, checke
                 if (measure.isNotEmpty()) {
                     Text(
                         measure,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = if (checked) 0.5f else 1f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (checked) 0.6f else 1f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
                 if (atHome) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Icon(Icons.Rounded.Home, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(12.dp))
-                        Text(stringResource(R.string.recipes_at_home), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                        Icon(Icons.Rounded.Home, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(12.dp))
+                        Text(stringResource(R.string.recipes_at_home), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 1)
                     }
                 }
             }
@@ -983,11 +999,10 @@ private fun CheckCircle(checked: Boolean) {
     )
     Box(
         modifier = Modifier
-            .padding(end = 4.dp)
-            .size(26.dp)
+            .size(24.dp)
             .clip(CircleShape)
             .background(fill)
-            .border(2.dp, if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape),
+            .border(1.5.dp, if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         AnimatedVisibility(visible = checked, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
@@ -1094,10 +1109,15 @@ private fun TimelineStep(number: Int, text: String, isDone: Boolean, isNext: Boo
             modifier = Modifier
                 .weight(1f)
                 .padding(bottom = if (isLast) 0.dp else 16.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(if (isNext) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else Color.Transparent)
-                .clickable(role = Role.Checkbox, onClick = onClick)
-                .padding(horizontal = if (isNext) 14.dp else 4.dp, vertical = if (isNext) 12.dp else 6.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .then(
+                    if (isNext) Modifier
+                        .background(cardColor)
+                        .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), MaterialTheme.shapes.medium)
+                    else Modifier
+                )
+                .toggleable(value = isDone, role = Role.Checkbox, onValueChange = { onClick() })
+                .padding(horizontal = if (isNext) 16.dp else 4.dp, vertical = if (isNext) 14.dp else 6.dp)
                 .alpha(if (isDone) 0.5f else 1f)
         ) {
             if (isNext) {
