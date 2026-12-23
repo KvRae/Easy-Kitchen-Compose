@@ -24,11 +24,14 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -94,6 +97,38 @@ class MealsViewModelColdStartTest {
         assertEquals(listOf("Pie"), viewModel.names())
         updates.send(Result.failure(Exception("timeout")))
         assertEquals(listOf("Pie"), viewModel.names())
+    }
+
+    @Test
+    fun `the refresh spinner stays until the server has answered`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        updates.send(Result.success(listOf(testMeal("Pie"))))
+        updates.close()
+
+        updates = Channel(Channel.UNLIMITED)
+        viewModel.refresh()
+        advanceTimeBy(5_000)
+        assertTrue(viewModel.isRefreshing.value)
+        viewModel.refresh()
+        assertEquals(2, loads)
+
+        updates.send(Result.success(listOf(testMeal("Soup"))))
+        updates.close()
+        advanceUntilIdle()
+        assertFalse(viewModel.isRefreshing.value)
+        assertEquals(listOf("Soup"), viewModel.names())
+    }
+
+    @Test
+    fun `refreshing while the first load is still running waits for it`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.refresh()
+        assertEquals(1, loads)
+        advanceTimeBy(5_000)
+        assertTrue(viewModel.isRefreshing.value)
+        updates.close()
+        advanceUntilIdle()
+        assertFalse(viewModel.isRefreshing.value)
     }
 
     @Test

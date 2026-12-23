@@ -12,7 +12,9 @@ import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.ObserveDietProfileUseCase
 import com.kvrae.easykitchen.domain.usecases.isCompatible
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.last
 import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.Refresher
 import com.kvrae.easykitchen.domain.usecases.MatchMealsToPantryUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -57,41 +59,56 @@ class FilteredMealsViewModel(
     private val _partialMatches = MutableStateFlow<List<MealResponse>>(emptyList())
     val partialMatches: StateFlow<List<MealResponse>> = _partialMatches
 
+    private val refresher = Refresher(viewModelScope)
+    val isRefreshing: StateFlow<Boolean> = refresher.isRefreshing
+
+    /** Repeats the current list with the server's recipes. */
+    private var reload: suspend () -> Unit = {}
+
+    /** Pull to refresh. The recipes on screen stay there meanwhile. */
+    fun refresh() = refresher.refresh { reload() }
+
+    /** The recipes on the phone when there are any; with [fresh], the server's if it answers. */
+    private suspend fun loadMeals(fresh: Boolean): Result<List<MealResponse>> =
+        if (fresh) getMealsUseCase.observe().last() else getMealsUseCase()
+
     fun filterMealsByIngredients(selectedIngredientNames: List<String>) {
         if (selectedIngredientNames.isEmpty()) {
             _filteredMealsState.value = FilteredMealsState.Error(UiText.Res(R.string.recipes_err_no_ingredients))
             return
         }
 
-        viewModelScope.launch {
-            _filteredMealsState.value = FilteredMealsState.Loading
+        reload = { showMealsByIngredients(selectedIngredientNames, fresh = true) }
+        _filteredMealsState.value = FilteredMealsState.Loading
+        viewModelScope.launch { showMealsByIngredients(selectedIngredientNames) }
+    }
 
-            try {
-                val result = getMealsUseCase()
+    private suspend fun showMealsByIngredients(selectedIngredientNames: List<String>, fresh: Boolean = false) {
+        try {
+            val result = loadMeals(fresh)
 
-                result.fold(
-                    onSuccess = { meals ->
-                        val result = matchMealsToPantryUseCase(
-                            meals = dietMeals(meals),
-                            haveIngredients = selectedIngredientNames
-                        )
-                        _filteredMealsState.value = if (result.isEmpty) {
-                            FilteredMealsState.Error(UiText.Res(R.string.recipes_err_none_with_ingredients))
-                        } else {
-                            FilteredMealsState.PantryMatches(result)
-                        }
-                    },
-                    onFailure = { error ->
-                        _filteredMealsState.value = FilteredMealsState.Error(
-                            error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
-                        )
+            result.fold(
+                onSuccess = { meals ->
+                    val result = matchMealsToPantryUseCase(
+                        meals = dietMeals(meals),
+                        haveIngredients = selectedIngredientNames
+                    )
+                    _filteredMealsState.value = if (result.isEmpty) {
+                        FilteredMealsState.Error(UiText.Res(R.string.recipes_err_none_with_ingredients))
+                    } else {
+                        FilteredMealsState.PantryMatches(result)
                     }
-                )
-            } catch (e: Exception) {
-                _filteredMealsState.value = FilteredMealsState.Error(
-                    e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_err_unexpected)
-                )
-            }
+                },
+                onFailure = { error ->
+                    _filteredMealsState.value = FilteredMealsState.Error(
+                        error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
+                    )
+                }
+            )
+        } catch (e: Exception) {
+            _filteredMealsState.value = FilteredMealsState.Error(
+                e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_err_unexpected)
+            )
         }
     }
 
@@ -100,39 +117,42 @@ class FilteredMealsViewModel(
             _filteredMealsState.value = FilteredMealsState.Error(UiText.Res(R.string.recipes_err_no_category))
             return
         }
-        viewModelScope.launch {
-            _filteredMealsState.value = FilteredMealsState.Loading
-            try {
-                val result = getMealsUseCase()
-                result.fold(
-                    onSuccess = { meals ->
-                        val matches = dietMeals(meals).filter {
-                            it.strCategory.equals(categoryName, ignoreCase = true)
-                        }
-                        _exactMatches.value = matches
-                        _partialMatches.value = emptyList()
-                        if (matches.isEmpty()) {
-                            _filteredMealsState.value = FilteredMealsState.Error(
-                                UiText.Res(R.string.recipes_err_none_in_category, UiText.Category(categoryName))
-                            )
-                        } else {
-                            _filteredMealsState.value = FilteredMealsState.Success(
-                                exactMatches = matches,
-                                partialMatches = emptyList()
-                            )
-                        }
-                    },
-                    onFailure = { error ->
+        reload = { showMealsByCategory(categoryName, fresh = true) }
+        _filteredMealsState.value = FilteredMealsState.Loading
+        viewModelScope.launch { showMealsByCategory(categoryName) }
+    }
+
+    private suspend fun showMealsByCategory(categoryName: String, fresh: Boolean = false) {
+        try {
+            val result = loadMeals(fresh)
+            result.fold(
+                onSuccess = { meals ->
+                    val matches = dietMeals(meals).filter {
+                        it.strCategory.equals(categoryName, ignoreCase = true)
+                    }
+                    _exactMatches.value = matches
+                    _partialMatches.value = emptyList()
+                    if (matches.isEmpty()) {
                         _filteredMealsState.value = FilteredMealsState.Error(
-                            error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
+                            UiText.Res(R.string.recipes_err_none_in_category, UiText.Category(categoryName))
+                        )
+                    } else {
+                        _filteredMealsState.value = FilteredMealsState.Success(
+                            exactMatches = matches,
+                            partialMatches = emptyList()
                         )
                     }
-                )
-            } catch (e: Exception) {
-                _filteredMealsState.value = FilteredMealsState.Error(
-                    e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_err_unexpected)
-                )
-            }
+                },
+                onFailure = { error ->
+                    _filteredMealsState.value = FilteredMealsState.Error(
+                        error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
+                    )
+                }
+            )
+        } catch (e: Exception) {
+            _filteredMealsState.value = FilteredMealsState.Error(
+                e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_err_unexpected)
+            )
         }
     }
 }

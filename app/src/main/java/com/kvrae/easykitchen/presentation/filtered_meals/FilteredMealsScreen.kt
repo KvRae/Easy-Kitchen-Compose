@@ -29,7 +29,9 @@ import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -64,6 +66,7 @@ import com.kvrae.easykitchen.utils.UiText
 import org.koin.androidx.compose.koinViewModel
 
 /** Recipes for a category, or what you can cook from chosen/pantry ingredients. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilteredMealsScreen(
     navController: NavController,
@@ -80,6 +83,7 @@ fun FilteredMealsScreen(
         viewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) }
     }
     val state by viewModel.filteredMealsState.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
     val exactMatches by viewModel.exactMatches.collectAsState()
     val partialMatches by viewModel.partialMatches.collectAsState()
 
@@ -120,45 +124,50 @@ fun FilteredMealsScreen(
         val body = Modifier
             .padding(padding)
             .fillMaxSize()
-        when (val s = state) {
-            is FilteredMealsState.Loading -> CircularLoadingScreen(modifier = body)
-            is FilteredMealsState.Error -> NoDataScreen(
-                modifier = body,
-                message = stringResource(R.string.recipes_no_recipes_found),
-                subtitle = s.message.asString(),
-                icon = Icons.Rounded.RestaurantMenu
-            )
-            is FilteredMealsState.PantryMatches -> RecipeGrid(body) {
-                pantrySections(
-                    result = s.result,
-                    savedIds = savedIds,
-                    onOpen = open,
-                    onToggleSave = mealsViewModel::toggleFavorite,
-                    onAddMissing = viewModel::addMissingToShoppingList
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = viewModel::refresh,
+            modifier = body
+        ) {
+            when (val s = state) {
+                is FilteredMealsState.Loading -> CircularLoadingScreen(modifier = Modifier.fillMaxSize())
+                is FilteredMealsState.Error -> NoDataScreen(
+                    message = stringResource(R.string.recipes_no_recipes_found),
+                    subtitle = s.message.asString(),
+                    icon = Icons.Rounded.RestaurantMenu
                 )
-            }
-            is FilteredMealsState.Success -> RecipeGrid(body) {
-                section(
-                    key = "exact",
-                    icon = if (byCategory) Icons.Rounded.Category else Icons.Rounded.Verified,
-                    title = if (byCategory) UiText.Plural(R.plurals.recipes_count, exactMatches.size)
-                    else UiText.Res(R.string.recipes_uses_all),
-                    subtitle = null,
-                    meals = exactMatches,
-                    savedIds = savedIds,
-                    onOpen = open,
-                    onToggleSave = mealsViewModel::toggleFavorite,
-                )
-                section(
-                    key = "partial",
-                    icon = Icons.Rounded.Lightbulb,
-                    title = UiText.Res(R.string.recipes_uses_some),
-                    subtitle = null,
-                    meals = partialMatches,
-                    savedIds = savedIds,
-                    onOpen = open,
-                    onToggleSave = mealsViewModel::toggleFavorite,
-                )
+                is FilteredMealsState.PantryMatches -> RecipeGrid(Modifier.fillMaxSize()) {
+                    pantrySections(
+                        result = s.result,
+                        savedIds = savedIds,
+                        onOpen = open,
+                        onToggleSave = mealsViewModel::toggleFavorite,
+                        onAddMissing = viewModel::addMissingToShoppingList
+                    )
+                }
+                is FilteredMealsState.Success -> RecipeGrid(Modifier.fillMaxSize()) {
+                    section(
+                        key = "exact",
+                        icon = if (byCategory) Icons.Rounded.Category else Icons.Rounded.Verified,
+                        title = if (byCategory) UiText.Plural(R.plurals.recipes_count, exactMatches.size)
+                        else UiText.Res(R.string.recipes_uses_all),
+                        subtitle = null,
+                        meals = exactMatches,
+                        savedIds = savedIds,
+                        onOpen = open,
+                        onToggleSave = mealsViewModel::toggleFavorite,
+                    )
+                    section(
+                        key = "partial",
+                        icon = Icons.Rounded.Lightbulb,
+                        title = UiText.Res(R.string.recipes_uses_some),
+                        subtitle = null,
+                        meals = partialMatches,
+                        savedIds = savedIds,
+                        onOpen = open,
+                        onToggleSave = mealsViewModel::toggleFavorite,
+                    )
+                }
             }
         }
     }

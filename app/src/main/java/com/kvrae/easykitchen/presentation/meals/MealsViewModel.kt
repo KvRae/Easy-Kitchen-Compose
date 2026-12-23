@@ -23,6 +23,7 @@ import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveMealUseCase
 import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.Refresher
 import com.kvrae.easykitchen.utils.getMealCategoryByTime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,9 @@ class MealsViewModel(
     private val checkMealDiet: CheckMealDietUseCase,
     private val recipeTexts: RecipeTextsRepository,
 ) : ViewModel() {
+
+    private val refresher = Refresher(viewModelScope)
+    val isRefreshing: StateFlow<Boolean> = refresher.isRefreshing
 
     private val _dietProfile = MutableStateFlow(DietProfile())
     val dietProfile: StateFlow<DietProfile> = _dietProfile
@@ -116,6 +120,12 @@ class MealsViewModel(
             val saved = getSavedMealsUseCase()
             _savedMealIds.value = saved.mapNotNull { it.id }.toSet()
         }
+    }
+
+    /** Pull to refresh. Joins a load that is already running, e.g. while the server wakes up. */
+    fun refresh() = refresher.refresh {
+        fetchMeals()
+        loadJob?.join()
     }
 
     /** Loads recipes. Recipes already on screen stay there while the server is asked for newer ones. */

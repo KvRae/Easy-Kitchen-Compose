@@ -120,15 +120,16 @@ fun HomeScreen(
     val viewModel = koinViewModel<HomeViewModel>()
     val mealsViewModel = koinViewModel<MealsViewModel>()
     val homeState by viewModel.homeState.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
     val dashboard by viewModel.dashboard.collectAsState()
     val userLocation by viewModel.userLocation.collectAsState()
     val savedIds by mealsViewModel.savedMealIds.collectAsState()
 
     PullToRefreshBox(
         modifier = Modifier.statusBarsPadding(),
-        isRefreshing = false,
+        isRefreshing = isRefreshing,
         state = rememberPullToRefreshState(),
-        onRefresh = { viewModel.getData() }
+        onRefresh = viewModel::refresh
     ) {
         when (val state = homeState) {
             is HomeState.Loading -> CircularLoadingScreen(lottieRawRes = R.raw.food_loading, size = 360.dp)

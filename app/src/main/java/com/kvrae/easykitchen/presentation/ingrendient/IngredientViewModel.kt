@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.Refresher
 import com.kvrae.easykitchen.data.remote.dto.IngredientResponse
 import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.domain.usecases.AddToPantryUseCase
@@ -31,6 +32,9 @@ class IngredientViewModel(
     private val setPantryExpiry: SetPantryExpiryUseCase,
     private val recipeTexts: RecipeTextsRepository,
 ) : ViewModel() {
+
+    private val refresher = Refresher(viewModelScope)
+    val isRefreshing: StateFlow<Boolean> = refresher.isRefreshing
     private val _ingredientsState = MutableStateFlow<IngredientState>(IngredientState.Loading)
     val ingredientsState: StateFlow<IngredientState> = _ingredientsState
 
@@ -66,6 +70,12 @@ class IngredientViewModel(
                 pantryKeys.addAll(items.map { it.key })
             }
         }
+    }
+
+    /** Pull to refresh. Joins a load that is already running, e.g. while the server wakes up. */
+    fun refresh() = refresher.refresh {
+        getIngredients()
+        loadJob?.join()
     }
 
     /** Loads ingredients. Those already on screen stay there while the server is asked for newer ones. */

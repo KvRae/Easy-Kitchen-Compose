@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.Refresher
 import com.kvrae.easykitchen.data.remote.dto.CategoryResponse
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.UserLocation
@@ -49,6 +50,9 @@ class HomeViewModel(
     matchMealsToPantry: MatchMealsToPantryUseCase,
     dateProvider: DateProvider,
 ) : ViewModel() {
+
+    private val refresher = Refresher(viewModelScope)
+    val isRefreshing: StateFlow<Boolean> = refresher.isRefreshing
 
     private val today: LocalDate = LocalDate.parse(dateProvider.todayKey())
 
@@ -103,6 +107,12 @@ class HomeViewModel(
 
     init {
         getData()
+    }
+
+    /** Pull to refresh. Joins a load that is already running, e.g. while the server wakes up. */
+    fun refresh() = refresher.refresh {
+        getData()
+        loadJob?.join()
     }
 
     /** Loads Home. Content already on screen stays there while the server is asked for newer data. */

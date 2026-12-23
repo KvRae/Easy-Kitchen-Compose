@@ -32,9 +32,6 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -60,7 +57,7 @@ fun IngredientsScreen(
     val basketCount by viewModel.basketCount.collectAsState()
 
     val searchQuery by viewModel.searchQuery.collectAsState()
-    var isRefreshing by remember { mutableStateOf(false) }
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
     val swipeRefreshState = rememberPullToRefreshState()
 
     Box(
@@ -86,11 +83,7 @@ fun IngredientsScreen(
                 modifier = Modifier.fillMaxSize(),
                 state = swipeRefreshState,
                 isRefreshing = isRefreshing,
-                onRefresh = {
-                    isRefreshing = true
-                    viewModel.getIngredients()
-                    isRefreshing = false
-                }
+                onRefresh = viewModel::refresh
             ) {
 
                 when (ingredientsState) {
