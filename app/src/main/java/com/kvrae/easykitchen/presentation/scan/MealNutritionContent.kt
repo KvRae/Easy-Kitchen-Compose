@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.kvrae.easykitchen.presentation.nutrition.EatingTimeChips
 import com.kvrae.easykitchen.domain.model.EatingTime
 import androidx.compose.foundation.background
@@ -48,6 +51,15 @@ fun MealNutritionContent(
     onToggleFood: (Int) -> Unit,
 ) {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item(key = "saved") {
+            Text(
+                stringResource(if (state.isSaved) R.string.nutrition_scan_saved else R.string.nutrition_scan_not_saved),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+            )
+        }
         item(key = "total") { TotalCard(state.meal.dish, state.total) }
         item(key = "portion") {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import androidx.activity.compose.BackHandler
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
@@ -104,6 +105,7 @@ fun FoodScanScreen(
     val scope = rememberCoroutineScope()
     val short = isShortWindow()
     val snackbar = LocalAppSnackbar.current
+    val unnamed = stringResource(R.string.nutrition_scanned_meal)
     var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     fun analyze(uri: Uri) {
@@ -112,7 +114,7 @@ fun FoodScanScreen(
         scope.launch {
             val bytes = runCatching { withContext(Dispatchers.IO) { ScanImageLoader.loadJpeg(context, uri, source.maxImageSide) } }
             bytes.fold(
-                onSuccess = { viewModel.analyze(it, source, known, language) },
+                onSuccess = { viewModel.analyze(it, source, known, language, unnamed) },
                 onFailure = { viewModel.onImageError(UiText.Res(R.string.kitchen_scan_image_error)) }
             )
         }
@@ -130,29 +132,29 @@ fun FoodScanScreen(
     }
 
     LaunchedEffect(state) {
-        if (state is ScanState.Logged) {
-            snackbar.show(context.getString(R.string.nutrition_added_to_day))
-            cameraFile.delete()
-            navController.popBackStack()
-        }
         val added = state as? ScanState.Added ?: return@LaunchedEffect
         snackbar.show(context.resources.getQuantityString(R.plurals.kitchen_scan_added, added.count, added.count))
         cameraFile.delete()
         navController.popBackStack()
     }
 
+    // A scanned meal is already saved, so leaving in any way keeps it
+    fun close() {
+        if (state is ScanState.Meal) cameraFile.delete()
+        navController.popBackStack()
+    }
+    BackHandler(enabled = state is ScanState.Meal, onBack = ::close)
+
     Scaffold(
         topBar = {
             ScreenHeader(
                 title = source.title(),
                 subtitle = stringResource(if (source == ScanSource.MEAL) R.string.kitchen_meal_subtitle else R.string.kitchen_scan_subtitle),
-                onBack = { navController.popBackStack() }
+                onBack = ::close
             )
         },
         bottomBar = {
-            val meal = state as? ScanState.Meal
-            if (meal != null) {
-                val unnamed = stringResource(R.string.nutrition_scanned_meal)
+            if (state is ScanState.Meal) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -161,18 +163,21 @@ fun FoodScanScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlinedButton(
-                        onClick = { photoUri = null; viewModel.reset() },
+                        onClick = {
+                            photoUri = null
+                            viewModel.undoMeal()
+                            snackbar.show(context.getString(R.string.nutrition_scan_undone))
+                        },
                         modifier = Modifier.height(if (short) 44.dp else 52.dp),
                         shape = RoundedCornerShape(16.dp)
-                    ) { Text(stringResource(R.string.kitchen_scan_rescan)) }
+                    ) { Text(stringResource(R.string.recipes_undo)) }
                     Button(
-                        onClick = { viewModel.addMealToDay(unnamed) },
-                        enabled = meal.total.calories > 0,
+                        onClick = ::close,
                         modifier = Modifier
                             .weight(1f)
                             .height(if (short) 44.dp else 52.dp),
                         shape = RoundedCornerShape(16.dp)
-                    ) { Text(stringResource(R.string.nutrition_add_to_day)) }
+                    ) { Text(stringResource(R.string.recipes_done)) }
                 }
             }
             val review = state as? ScanState.Review
@@ -215,7 +220,7 @@ fun FoodScanScreen(
         }
         val content: @Composable () -> Unit = {
             when (val s = state) {
-                ScanState.Idle, ScanState.Logged, is ScanState.Added -> ScanIntro(
+                ScanState.Idle, is ScanState.Added -> ScanIntro(
                     source = source,
                     onCamera = { takePicture.launch(cameraUri) },
                     onGallery = {

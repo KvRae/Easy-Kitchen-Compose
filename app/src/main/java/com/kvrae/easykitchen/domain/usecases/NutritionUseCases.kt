@@ -30,14 +30,18 @@ class ObserveFoodLogUseCase(private val repository: NutritionRepository) {
 class LogFoodUseCase(private val repository: NutritionRepository) {
     suspend operator fun invoke(log: FoodLog): Long = repository.addFood(log.copy(createdAt = System.currentTimeMillis()))
 
-    /** A photographed meal, with everything known about it. */
-    suspend fun scanned(name: String, nutrition: Nutrition, date: LocalDate, time: EatingTime): Long = invoke(
-        FoodLog(
+    /** A photographed meal, with everything known about it. [saved] is its row when it's already in the log. */
+    suspend fun scanned(name: String, nutrition: Nutrition, date: LocalDate, time: EatingTime, saved: FoodLog? = null): FoodLog {
+        val log = FoodLog(
+            id = saved?.id ?: 0, createdAt = saved?.createdAt ?: System.currentTimeMillis(),
             date = date.toString(), time = time.name, name = name, calories = nutrition.calories,
             protein = nutrition.protein, carbs = nutrition.carbs, fat = nutrition.fat,
             fibre = nutrition.fibre, sugar = nutrition.sugar,
         )
-    )
+        if (saved == null) return log.copy(id = repository.addFood(log))
+        repository.updateFood(log)
+        return log
+    }
 
     /** Servings of a recipe. Null, and nothing is added, when its calories aren't known. */
     suspend fun recipe(mealId: String?, name: String, info: RecipeInfo?, servings: Double, date: LocalDate, time: EatingTime): Long? {

@@ -54,6 +54,7 @@ class FoodScanViewModelTest {
         MoveBoughtToPantryUseCase(pantryRepo),
         ScanMealUseCase(scanRepo),
         LogFoodUseCase(foodLog),
+        com.kvrae.easykitchen.domain.usecases.DeleteFoodUseCase(foodLog),
         object : com.kvrae.easykitchen.domain.util.DateProvider { override fun todayKey() = "2026-12-23" },
     )
 
@@ -155,20 +156,45 @@ class FoodScanViewModelTest {
     }
 
     @Test
-    fun `a meal goes in today's food log once, at the time chosen`() {
+    fun `a meal is in today's food log at once, and follows the changes`() {
         val rice = MealFood("Riz", 200.0, Nutrition(260.0, 5.0, 56.0, 1.0, 1.0, 0.0), ScanConfidence.HIGH)
         coEvery { scanRepo.scanMeal(any(), any()) } returns Result.success(ScannedMeal("", listOf(rice)))
         val vm = vm()
-        vm.analyze(byteArrayOf(3), ScanSource.MEAL, emptyList())
+        vm.analyze(byteArrayOf(3), ScanSource.MEAL, emptyList(), unnamed = "Scanned meal")
+        val saved = foodLog.food.value.single()
+        assertEquals(listOf("Scanned meal", "2026-12-23"), listOf(saved.name, saved.date))
+        assertEquals(listOf(260.0, 5.0, 56.0, 1.0, 1.0, 0.0), listOf(saved.calories, saved.protein, saved.carbs, saved.fat, saved.fibre, saved.sugar))
+
         vm.setPortion(2.0)
         vm.setTime(com.kvrae.easykitchen.domain.model.EatingTime.BREAKFAST)
-        vm.addMealToDay("Scanned meal")
-        vm.addMealToDay("Scanned meal")
+        val changed = foodLog.food.value.single()
+        assertEquals(saved.id to saved.createdAt, changed.id to changed.createdAt)
+        assertEquals("BREAKFAST", changed.time)
+        assertEquals(520.0, changed.calories, 0.0)
+        assertEquals(112.0, changed.carbs!!, 0.0)
 
-        val eaten = foodLog.food.value.single()
-        assertEquals(listOf("Scanned meal", "2026-12-23", "BREAKFAST"), listOf(eaten.name, eaten.date, eaten.time))
-        assertEquals(520.0, eaten.calories, 0.0)
-        assertEquals(112.0, eaten.carbs!!, 0.0)
-        assertEquals(ScanState.Logged, vm.state.value)
+        // Without any food there is nothing to save, until one is ticked again
+        vm.toggleFood(0)
+        assertTrue(foodLog.food.value.isEmpty())
+        vm.toggleFood(0)
+        assertEquals(520.0, foodLog.food.value.single().calories, 0.0)
+    }
+
+    @Test
+    fun `undo removes only the meal just scanned`() {
+        val rice = MealFood("Riz", 200.0, Nutrition(260.0, 5.0, 56.0, 1.0), ScanConfidence.HIGH)
+        coEvery { scanRepo.scanMeal(any(), any()) } returns Result.success(ScannedMeal("Riz", listOf(rice)))
+        vm().analyze(byteArrayOf(3), ScanSource.MEAL, emptyList())
+        val earlier = foodLog.food.value.single()
+
+        val vm = vm()
+        vm.analyze(byteArrayOf(3), ScanSource.MEAL, emptyList())
+        assertEquals(2, foodLog.food.value.size)
+        vm.undoMeal()
+        assertEquals(listOf(earlier), foodLog.food.value)
+        assertEquals(ScanState.Idle, vm.state.value)
+        // Scanning again adds a new one
+        vm.analyze(byteArrayOf(4), ScanSource.MEAL, emptyList())
+        assertEquals(2, foodLog.food.value.size)
     }
 }

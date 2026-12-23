@@ -23,6 +23,7 @@ import java.time.LocalDate
 interface NutritionRepository {
     fun observeFood(from: LocalDate, to: LocalDate): Flow<List<FoodLog>>
     suspend fun addFood(log: FoodLog): Long
+    suspend fun updateFood(log: FoodLog)
     suspend fun deleteFood(id: Long)
 
     fun observeWater(from: LocalDate, to: LocalDate): Flow<List<WaterLog>>
@@ -42,6 +43,7 @@ class NutritionRepositoryImpl(context: Context, private val dao: FoodLogDao, pri
 
     override fun observeFood(from: LocalDate, to: LocalDate) = dao.observeRange(from.toString(), to.toString())
     override suspend fun addFood(log: FoodLog) = dao.insert(log)
+    override suspend fun updateFood(log: FoodLog) = dao.update(log)
     override suspend fun deleteFood(id: Long) = dao.delete(id)
 
     override fun observeWater(from: LocalDate, to: LocalDate) = waterDao.observeRange(from.toString(), to.toString())

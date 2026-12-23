@@ -292,7 +292,7 @@
     <string name="kitchen_meal_title">امسح وجبتك</string>
     <string name="kitchen_meal_subtitle">السعرات والبروتين والكربوهيدرات والدهون</string>
     <string name="kitchen_meal_analyzing">جارٍ تقدير القيم الغذائية…</string>
-    <string name="kitchen_meal_intro">صوّر طبقك من الأعلى مع شوكة أو ملعقة بجانبه لتوضيح الحجم. سنقدّر السعرات والبروتين والكربوهيدرات والدهون لكل صنف.</string>
+    <string name="kitchen_meal_intro">صوّر طبقك من الأعلى مع شوكة أو ملعقة بجانبه لتوضيح الحجم. سنقدّر السعرات والبروتين والكربوهيدرات والدهون لكل صنف. ستُحفظ الوجبة في تغذيتي ويمكنك التراجع عن ذلك.</string>
     <string name="kitchen_meal_calories">%1$d سعرة</string>
     <string name="kitchen_meal_grams">%1$d غ</string>
     <string name="kitchen_meal_protein">بروتين</string>

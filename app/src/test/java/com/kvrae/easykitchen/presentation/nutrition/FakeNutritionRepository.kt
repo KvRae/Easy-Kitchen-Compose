@@ -23,6 +23,10 @@ class FakeNutritionRepository : NutritionRepository {
         return id
     }
 
+    override suspend fun updateFood(log: FoodLog) {
+        food.value = food.value.map { if (it.id == log.id) log else it }
+    }
+
     override suspend fun deleteFood(id: Long) {
         food.value = food.value.filterNot { it.id == id }
     }

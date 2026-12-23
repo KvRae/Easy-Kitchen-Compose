@@ -391,7 +391,7 @@ val presentationModule = module {
         )
     }
     viewModel { SavedMealsViewModel(get(), get(), get(), get()) }
-    viewModel { com.kvrae.easykitchen.presentation.scan.FoodScanViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { com.kvrae.easykitchen.presentation.scan.FoodScanViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel {
         MealPlannerViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),

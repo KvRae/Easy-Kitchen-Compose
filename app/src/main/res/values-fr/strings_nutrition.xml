@@ -71,8 +71,6 @@
     <string name="nutrition_forget">Supprimer mes informations</string>
     <string name="nutrition_forgotten">Vos informations sont supprimées</string>
     <string name="nutrition_needs_note">Estimation selon la formule de Mifflin-St Jeor, pas un avis médical. Elle ne convient pas pendant la grossesse ou l\'allaitement. Si vous avez un problème de santé ou avez eu un trouble alimentaire, demandez à un médecin ou un diététicien. Vos informations restent sur ce téléphone.</string>
-    <string name="nutrition_add_to_day">Ajouter à ma journée</string>
-    <string name="nutrition_added_to_day">Ajouté à Ma nutrition</string>
     <string name="nutrition_servings_eaten">Combien de portions avez-vous mangées ?</string>
     <string name="nutrition_servings_hint">%1$d kcal, ajoutées à Ma nutrition</string>
     <string name="nutrition_home_today">%1$d sur %2$d kcal aujourd\'hui</string>
@@ -110,5 +108,8 @@
     <string name="nutrition_reason_saved">Enregistrée</string>
     <string name="nutrition_reason_protein">Riche en protéines</string>
     <string name="nutrition_reason_fibre">Riche en fibres</string>
+    <string name="nutrition_scan_saved">Enregistré dans Ma nutrition. Vos changements ici le sont aussi.</string>
+    <string name="nutrition_scan_not_saved">Aucun aliment n\'est coché, donc rien n\'est enregistré.</string>
+    <string name="nutrition_scan_undone">Retiré de Ma nutrition</string>
     <string name="nutrition_home_calories">%1$d kcal aujourd\'hui</string>
 </resources>

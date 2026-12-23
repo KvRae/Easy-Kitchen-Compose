@@ -247,7 +247,7 @@
     <string name="kitchen_meal_title">Scannez votre repas</string>
     <string name="kitchen_meal_subtitle">Calories, protéines, glucides et lipides</string>
     <string name="kitchen_meal_analyzing">Estimation des valeurs nutritives…</string>
-    <string name="kitchen_meal_intro">Photographiez votre assiette d\'en haut, avec une fourchette ou une cuillère à côté pour l\'échelle. Nous estimerons les calories, protéines, glucides et lipides de chaque aliment.</string>
+    <string name="kitchen_meal_intro">Photographiez votre assiette d\'en haut, avec une fourchette ou une cuillère à côté pour l\'échelle. Nous estimerons les calories, protéines, glucides et lipides de chaque aliment. Le repas est enregistré dans Ma nutrition, et vous pouvez annuler.</string>
     <string name="kitchen_meal_calories">%1$d kcal</string>
     <string name="kitchen_meal_grams">%1$d g</string>
     <string name="kitchen_meal_protein">Protéines</string>

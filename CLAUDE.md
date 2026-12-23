@@ -64,7 +64,7 @@ Changing the language doesn't restart the activity (`configChanges` in the manif
 
 `ChefRepository` (shared by the Chef tab and cook mode) sends questions to the backend and keeps the questions left today, which the server returns with every answer. The app only displays the limit. Requests carry `X-Device-Id`, a hash of the phone's Android id (`UserPreferencesManager.aiDeviceId`), and the account's token: the server counts both and answers 403 `email_unverified` until the email is confirmed.
 
-Photo scans share `FoodScanScreen`/`FoodScanViewModel`: `ScanSource.FRIDGE` and `RECEIPT` fill the pantry, `MEAL` shows calories and nutrients (nothing is saved).
+Photo scans share `FoodScanScreen`/`FoodScanViewModel`: `ScanSource.FRIDGE` and `RECEIPT` fill the pantry, `MEAL` shows calories and nutrients. A scanned meal goes in the food log at once, and `FoodScanViewModel` keeps that row the same as the screen until it is closed or undone.
 
 ### My nutrition
 
