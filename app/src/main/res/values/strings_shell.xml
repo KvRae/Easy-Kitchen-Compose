@@ -132,8 +132,8 @@
     <string name="shell_drawer_scan_fridge">Scan fridge</string>
     <string name="shell_drawer_scan_receipt">Scan receipt</string>
     <string name="shell_drawer_version">Version %1$s</string>
-    <string name="shell_language_content_note">Recipes come from an English library. Names, ingredients and measures follow your language; the steps of many recipes are still in English.</string>
-    <string name="shell_language_content_note_short">Many recipe steps are still in English.</string>
+    <string name="shell_language_content_note">Recipes are translated from an English library. Anything not translated yet appears in English.</string>
+    <string name="shell_language_content_note_short">Recipes follow your language.</string>
     <string name="shell_server_waking_up">Waking up the server. This can take up to a minute…</string>
     <string name="shell_drawer_scan_meal">Calories in a meal</string>
 </resources>
