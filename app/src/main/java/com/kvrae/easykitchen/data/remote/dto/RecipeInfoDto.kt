@@ -11,4 +11,15 @@ data class RecipeInfoDto(
     val difficulty: String? = null,
     val servings: Int? = null,
     val caloriesPerServing: Int? = null,
+    val nutrition: RecipeNutritionDto? = null,
+)
+
+/** Grams per serving. Missing for recipes that don't say how much of their main ingredients to use. */
+@Serializable
+data class RecipeNutritionDto(
+    val protein: Double? = null,
+    val carbs: Double? = null,
+    val fat: Double? = null,
+    val fibre: Double? = null,
+    val sugar: Double? = null,
 )

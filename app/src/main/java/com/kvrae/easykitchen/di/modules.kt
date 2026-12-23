@@ -157,6 +157,9 @@ import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
+/** Bump when the app reads more of each recipe, so that it downloads them once more. */
+private const val RECIPE_FIELDS_VERSION = 1
+
 val networkModule = module {
     single {
         HttpClient(Android) {
@@ -225,7 +228,7 @@ val dataModule = module {
             get<MealRemoteDataSource>(),
             get<MealDao>(),
             get(),
-            CatalogueVersionFile(File(androidContext().noBackupFilesDir, "recipes.version"), BuildConfig.VERSION_CODE)
+            CatalogueVersionFile(File(androidContext().noBackupFilesDir, "recipes.version"), BuildConfig.VERSION_CODE * 100 + RECIPE_FIELDS_VERSION)
         )
     }
 

@@ -3,7 +3,7 @@ package com.kvrae.easykitchen.domain.usecases
 import kotlin.math.ceil
 import com.kvrae.easykitchen.domain.model.GoalWeightProblem
 import com.kvrae.easykitchen.data.local.entity.FoodLog
-import com.kvrae.easykitchen.data.remote.dto.MealDetail
+import com.kvrae.easykitchen.data.local.entity.RecipeInfo
 import com.kvrae.easykitchen.data.repository.NutritionRepository
 import com.kvrae.easykitchen.domain.model.BodyGoal
 import com.kvrae.easykitchen.domain.model.BodyProfile
@@ -35,13 +35,17 @@ class LogFoodUseCase(private val repository: NutritionRepository) {
         )
     )
 
-    /** Servings of a recipe. Only its calories are known. */
-    suspend fun recipe(meal: MealDetail, servings: Double, caloriesPerServing: Int, date: LocalDate, time: EatingTime): Long = invoke(
-        FoodLog(
-            date = date.toString(), time = time.name, name = meal.name.orEmpty(), mealId = meal.id,
-            calories = servings * caloriesPerServing,
+    /** Servings of a recipe. Null, and nothing is added, when its calories aren't known. */
+    suspend fun recipe(mealId: String?, name: String, info: RecipeInfo?, servings: Double, date: LocalDate, time: EatingTime): Long? {
+        val calories = info?.caloriesPerServing?.takeIf { it > 0 } ?: return null
+        return invoke(
+            FoodLog(
+                date = date.toString(), time = time.name, name = name, mealId = mealId, calories = servings * calories,
+                protein = info.protein?.times(servings), carbs = info.carbs?.times(servings), fat = info.fat?.times(servings),
+                fibre = info.fibre?.times(servings), sugar = info.sugar?.times(servings),
+            )
         )
-    )
+    }
 }
 
 class DeleteFoodUseCase(private val repository: NutritionRepository) {

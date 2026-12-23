@@ -49,6 +49,7 @@ class RecipeInfoRepositoryImpl(
         private val DIFFICULTIES = setOf("Easy", "Medium", "Hard")
 
         internal fun RecipeInfoDto.toEntity(mealId: String, now: Long): RecipeInfo {
+            fun Double?.grams() = this?.takeIf { it in 0.0..1000.0 }
             fun Int?.inRange(range: IntRange) = this?.takeIf { it in range }
             val prep = prepMinutes.inRange(0..24 * 60)
             val cook = cookMinutes.inRange(0..24 * 60)
@@ -66,6 +67,11 @@ class RecipeInfoRepositoryImpl(
                 caloriesPerServing = caloriesPerServing.inRange(10..5000),
                 promptVersion = PROMPT_VERSION,
                 createdAt = now,
+                protein = nutrition?.protein.grams(),
+                carbs = nutrition?.carbs.grams(),
+                fat = nutrition?.fat.grams(),
+                fibre = nutrition?.fibre.grams(),
+                sugar = nutrition?.sugar.grams(),
             )
         }
     }

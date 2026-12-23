@@ -61,8 +61,8 @@ class CookJournalViewModel(
         if (meal.id.isNullOrBlank()) return
         viewModelScope.launch {
             logCookedMeal(meal, cookedOn, rating, note)
-            if (servingsEaten > 0) caloriesPerServing(meal).first()?.let { calories ->
-                logFood.recipe(meal, servingsEaten, calories, cookedOn, time)
+            if (servingsEaten > 0) {
+                logFood.recipe(meal.id, meal.name.orEmpty(), observeRecipeInfo(meal).first(), servingsEaten, cookedOn, time)
             }
             val stats = computeStatsNow()
             _messages.send(

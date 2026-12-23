@@ -23,7 +23,7 @@
     <string name="nutrition_grams_of">%1$d من %2$d g</string>
     <string name="nutrition_fibre">الألياف</string>
     <string name="nutrition_sugar">السكر</string>
-    <string name="nutrition_missing">البروتين والكربوهيدرات والدهون والألياف والسكر تغطي %1$d من %2$d kcal فقط. لا نعرف للوصفات سوى السعرات الحرارية.</string>
+    <string name="nutrition_missing">البروتين والكربوهيدرات والدهون والألياف والسكر تغطي %1$d من %2$d kcal فقط. لا نعرف لبعض الوصفات سوى السعرات الحرارية.</string>
     <string name="nutrition_only_calories">السعرات فقط</string>
     <string name="nutrition_calories_per_day">السعرات في اليوم</string>
     <string name="nutrition_target_line">هدفك: %1$d kcal</string>
@@ -95,5 +95,6 @@
     <string name="nutrition_goal_weight_not_above">لزيادة الوزن، اختر رقمًا أكبر من وزنك الحالي.</string>
     <string name="nutrition_weeks_to_goal">عدد الأسابيع حتى الوزن المستهدف (تقدير)</string>
     <string name="nutrition_update_weight">حدّث وزنك هنا كل أسبوع أو أسبوعين، فاحتياجاتك تتغير معه.</string>
+    <string name="nutrition_per_serving">العناصر الغذائية لكل حصة</string>
     <string name="nutrition_home_calories">%1$d kcal اليوم</string>
 </resources>
