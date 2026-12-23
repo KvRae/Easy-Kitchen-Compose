@@ -13,7 +13,8 @@ interface RecipeInfoRepository {
     /** The saved info, updated when the server's arrives. Null when there is none. */
     fun observeInfo(mealId: String): Flow<RecipeInfo?>
 
-    suspend fun saveFromServer(meals: List<MealResponse>)
+    /** False when it could not be saved. */
+    suspend fun saveFromServer(meals: List<MealResponse>): Boolean
 }
 
 class RecipeInfoRepositoryImpl(
@@ -23,19 +24,21 @@ class RecipeInfoRepositoryImpl(
 
     override fun observeInfo(mealId: String): Flow<RecipeInfo?> = dao.observe(mealId, PROMPT_VERSION)
 
-    override suspend fun saveFromServer(meals: List<MealResponse>) {
+    override suspend fun saveFromServer(meals: List<MealResponse>): Boolean {
         val infos = meals.mapNotNull { meal ->
             val id = meal.idResponse?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             meal.info?.toEntity(id, clock())
         }
-        if (infos.isEmpty()) return
-        try {
+        if (infos.isEmpty()) return true
+        return try {
             dao.upsertAll(infos)
+            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // The recipes matter more, so they still load without their info
             Log.w("RecipeInfoRepository", "Couldn't save recipe info", e)
+            false
         }
     }
 

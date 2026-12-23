@@ -147,7 +147,8 @@ class HomeViewModel(
         mealResult: Result<List<MealResponse>>,
         categoryResult: Result<List<CategoryResponse>>?,
     ) {
-        val meals = mealResult.getOrNull().orEmpty()
+        // The first recipes may be on screen when the connection drops before the others arrive
+        val meals = mealResult.getOrNull() ?: (_homeState.value as? HomeState.Success)?.meals.orEmpty()
         val categories = categoryResult?.getOrNull().orEmpty()
         when {
             meals.isNotEmpty() || categories.isNotEmpty() ->
