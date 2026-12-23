@@ -242,4 +242,18 @@
         <item quantity="one">%1$d question left today</item>
         <item quantity="other">%1$d questions left today</item>
     </plurals>
+    <string name="kitchen_meal_title">Scan your meal</string>
+    <string name="kitchen_meal_subtitle">Calories, protein, carbs and fat</string>
+    <string name="kitchen_meal_analyzing">Estimating the nutrition…</string>
+    <string name="kitchen_meal_intro">Photograph your plate from above, with a fork or spoon beside it for scale. We\'ll estimate the calories, protein, carbs and fat of each food.</string>
+    <string name="kitchen_meal_calories">%1$d kcal</string>
+    <string name="kitchen_meal_grams">%1$d g</string>
+    <string name="kitchen_meal_protein">Protein</string>
+    <string name="kitchen_meal_carbs">Carbs</string>
+    <string name="kitchen_meal_fat">Fat</string>
+    <string name="kitchen_meal_fibre_sugar">Fibre %1$d g · Sugar %2$d g</string>
+    <string name="kitchen_meal_portion">How much did you eat?</string>
+    <string name="kitchen_meal_foods">Foods we found</string>
+    <string name="kitchen_meal_food_nutrients">Protein %1$d g · Carbs %2$d g · Fat %3$d g</string>
+    <string name="kitchen_meal_estimate_note">These are AI estimates from a photo and can be well off, for example with hidden oil or sauces. They aren\'t medical advice.</string>
 </resources>

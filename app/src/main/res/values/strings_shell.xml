@@ -135,4 +135,5 @@
     <string name="shell_language_content_note">Recipes, steps and most ingredient names come from an English recipe library, so they stay in English. Menus, buttons and the AI chef use your language.</string>
     <string name="shell_language_content_note_short">Recipes stay in English.</string>
     <string name="shell_server_waking_up">Waking up the server. This can take up to a minute…</string>
+    <string name="shell_drawer_scan_meal">Calories in a meal</string>
 </resources>

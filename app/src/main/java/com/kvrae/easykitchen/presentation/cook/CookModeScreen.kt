@@ -271,7 +271,8 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 stepNumber = stepIndex + 1,
                 exchanges = chefExchanges,
                 limit = chefLimit,
-                onAsk = { question -> chefViewModel.ask(meal, steps.map { it.text }, stepIndex, question) }
+                onAsk = { question -> chefViewModel.ask(meal, steps.map { it.text }, stepIndex, question) },
+                onOpen = navController::navigate
             )
         }
     }

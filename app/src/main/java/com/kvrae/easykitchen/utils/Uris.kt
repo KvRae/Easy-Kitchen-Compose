@@ -12,7 +12,12 @@ const val MEALS_URL = "${BASE_URL}food"
 
 const val LOGIN_URL = "${BASE_URL}login"
 const val GOOGLE_LOGIN_URL = "${BASE_URL}auth/google"
-const val REGISTER_URL = "${BASE_URL}register"
+const val SIGN_UP_URL = "${BASE_URL}signup"
+const val CONFIRM_SIGN_UP_URL = "${BASE_URL}signup/confirm"
+const val EMAIL_CODE_URL = "${BASE_URL}email/code"
+const val CONFIRM_EMAIL_URL = "${BASE_URL}email/confirm"
+const val REFRESH_URL = "${BASE_URL}refresh"
+const val LOGOUT_URL = "${BASE_URL}logout"
 
 const val FORGET_PASSWORD_URL = "${BASE_URL}forgot"
 const val VERIFY_OTP_URL = "${BASE_URL}verify"

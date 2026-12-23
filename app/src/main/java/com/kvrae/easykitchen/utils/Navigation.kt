@@ -27,6 +27,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.kvrae.easykitchen.data.remote.dto.asMealDetail
+import com.kvrae.easykitchen.data.session.SessionManager
+import com.kvrae.easykitchen.presentation.account.ConfirmEmailScreen
 import com.kvrae.easykitchen.presentation.basket.BasketScreen
 import com.kvrae.easykitchen.presentation.filtered_meals.FilteredMealsScreen
 import com.kvrae.easykitchen.presentation.forget_password.ForgetPasswordScreen
@@ -54,6 +56,7 @@ const val SPLASH_SCREEN_ROUTE = "splash"
 const val ONBOARDING_SCREEN_ROUTE = "onboarding"
 const val LOGIN_SCREEN_ROUTE = "login"
 const val REGISTER_SCREEN_ROUTE = "register"
+const val CONFIRM_EMAIL_ROUTE = "confirm_email"
 const val FORGET_PASS_SCREEN_ROUTE = "forget"
 const val MAIN_SCREEN_ROUTE = "main"
 const val MEAL_DETAILS_SCREEN_ROUTE = "details"
@@ -93,6 +96,8 @@ sealed class Screen(
 
     data object RegisterScreen : Screen(REGISTER_SCREEN_ROUTE)
 
+    data object ConfirmEmailScreen : Screen(CONFIRM_EMAIL_ROUTE)
+
     data object ForgetPassScreen : Screen(FORGET_PASS_SCREEN_ROUTE)
 
     data object MainScreen : Screen(MAIN_SCREEN_ROUTE)
@@ -127,6 +132,7 @@ sealed class Screen(
 fun Navigation() {
     val mealsViewModel = koinViewModel<MealsViewModel>()
     val userPreferencesManager: UserPreferencesManager = koinInject()
+    val sessionManager: SessionManager = koinInject()
     val isNetworkOn = rememberNetworkConnectivity()
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
@@ -136,6 +142,8 @@ fun Navigation() {
     fun logout() {
         scope.launch {
             userPreferencesManager.clearUserData()
+            // The server may need a minute to wake up, so don't wait for it
+            sessionManager.end()?.let { launch { sessionManager.endOnServer(it) } }
             if (BuildConfig.GOOGLE_SIGN_IN) {
                 // So Google asks which account to use next time. Signing out works without it.
                 try {
@@ -168,6 +176,10 @@ fun Navigation() {
             ForgetPasswordScreen(
                 navController = navController,
             )
+        }
+
+        composable(Screen.ConfirmEmailScreen.route) {
+            ConfirmEmailScreen(navController = navController)
         }
 
         composable(Screen.LoginScreen.route) {

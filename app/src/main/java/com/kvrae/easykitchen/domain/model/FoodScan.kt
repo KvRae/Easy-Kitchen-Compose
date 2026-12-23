@@ -10,6 +10,9 @@ enum class ScanSource(
 
     /** Grocery receipt: read the food lines. */
     RECEIPT(2048),
+
+    /** A plate of food: estimate its nutrition. */
+    MEAL(1280),
 }
 
 enum class ScanConfidence { HIGH, MEDIUM, LOW }

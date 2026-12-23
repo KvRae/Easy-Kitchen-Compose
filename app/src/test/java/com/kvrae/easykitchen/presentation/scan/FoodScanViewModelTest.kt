@@ -9,12 +9,16 @@ import com.kvrae.easykitchen.data.local.entity.PantryItem
 import com.kvrae.easykitchen.data.repository.FoodScanRepository
 import com.kvrae.easykitchen.data.repository.PantryRepository
 import com.kvrae.easykitchen.domain.model.DetectedFood
+import com.kvrae.easykitchen.domain.model.MealFood
+import com.kvrae.easykitchen.domain.model.Nutrition
+import com.kvrae.easykitchen.domain.model.ScannedMeal
 import com.kvrae.easykitchen.domain.model.ScanConfidence
 import com.kvrae.easykitchen.domain.model.ScanSource
 import com.kvrae.easykitchen.domain.usecases.MoveBoughtToPantryUseCase
 import com.kvrae.easykitchen.domain.usecases.ObservePantryUseCase
 import com.kvrae.easykitchen.domain.usecases.PrepareScanCandidatesUseCase
 import com.kvrae.easykitchen.domain.usecases.ScanFoodUseCase
+import com.kvrae.easykitchen.domain.usecases.ScanMealUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -44,6 +48,7 @@ class FoodScanViewModelTest {
         PrepareScanCandidatesUseCase(),
         ObservePantryUseCase(pantryRepo),
         MoveBoughtToPantryUseCase(pantryRepo),
+        ScanMealUseCase(scanRepo),
     )
 
     @Before
@@ -91,7 +96,7 @@ class FoodScanViewModelTest {
         coEvery { scanRepo.scan(any(), any()) } returns Result.failure(AiException(AiProblem.DEVICE_LIMIT, AiQuota(0, 5)))
         val vm = vm()
         vm.analyze(byteArrayOf(1), ScanSource.FRIDGE, emptyList())
-        assertEquals(ScanState.Error(UiText.Plural(R.plurals.kitchen_scan_limit_reached, 5), canRetry = false), vm.state.value)
+        assertEquals(ScanState.Error(UiText.Plural(R.plurals.kitchen_scan_limit_reached, 5), canRetry = false, AiProblem.DEVICE_LIMIT), vm.state.value)
     }
 
     @Test
@@ -99,7 +104,7 @@ class FoodScanViewModelTest {
         coEvery { scanRepo.scan(any(), any()) } returns Result.failure(AiException(AiProblem.OFFLINE))
         val vm = vm()
         vm.analyze(byteArrayOf(1), ScanSource.FRIDGE, emptyList())
-        assertEquals(ScanState.Error(UiText.Res(R.string.ai_error_offline), canRetry = true), vm.state.value)
+        assertEquals(ScanState.Error(UiText.Res(R.string.ai_error_offline), canRetry = true, AiProblem.OFFLINE), vm.state.value)
     }
 
     @Test
@@ -111,5 +116,35 @@ class FoodScanViewModelTest {
         vm.analyze(byteArrayOf(2), ScanSource.RECEIPT, emptyList())
         assertEquals(1, (vm.state.value as ScanState.Review).selectedCount)
         coVerify { scanRepo.scan(any(), ScanSource.RECEIPT) }
+    }
+
+    @Test
+    fun `a meal shows totals for the foods and portion chosen`() {
+        val rice = MealFood("Riz", 200.0, Nutrition(260.0, 5.0, 56.0, 1.0, 1.0, 0.0), ScanConfidence.HIGH)
+        val chicken = MealFood("Poulet", 150.0, Nutrition(240.0, 45.0, 0.0, 6.0), ScanConfidence.LOW)
+        coEvery { scanRepo.scanMeal(any(), "fr") } returns Result.success(ScannedMeal("Poulet au riz", listOf(rice, chicken)))
+        val vm = vm()
+
+        vm.analyze(byteArrayOf(3), ScanSource.MEAL, emptyList(), "fr")
+        assertEquals(Nutrition(500.0, 50.0, 56.0, 7.0, 1.0, 0.0), (vm.state.value as ScanState.Meal).total)
+
+        vm.toggleFood(0)
+        vm.setPortion(0.5)
+        assertEquals(Nutrition(120.0, 22.5, 0.0, 3.0), (vm.state.value as ScanState.Meal).total)
+        vm.toggleFood(0)
+        assertEquals(250.0, (vm.state.value as ScanState.Meal).total.calories, 0.001)
+    }
+
+    @Test
+    fun `a photo without food is an error, and an account problem can be retried once fixed`() {
+        coEvery { scanRepo.scanMeal(any(), any()) } returns Result.success(ScannedMeal("", emptyList()))
+        val vm = vm()
+        vm.analyze(byteArrayOf(3), ScanSource.MEAL, emptyList())
+        assertEquals(ScanState.Error(UiText.Res(R.string.kitchen_scan_no_food), canRetry = false), vm.state.value)
+
+        coEvery { scanRepo.scanMeal(any(), any()) } returns Result.failure(AiException(AiProblem.EMAIL_UNCONFIRMED))
+        vm.retry()
+        val error = vm.state.value as ScanState.Error
+        assertEquals(AiProblem.EMAIL_UNCONFIRMED to true, error.problem to error.canRetry)
     }
 }

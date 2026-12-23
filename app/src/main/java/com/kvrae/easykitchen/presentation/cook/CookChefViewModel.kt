@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
+import com.kvrae.easykitchen.domain.model.AiException
+import com.kvrae.easykitchen.domain.model.AiProblem
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
 import com.kvrae.easykitchen.domain.usecases.AskChefUseCase
 import com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase
@@ -33,6 +35,7 @@ data class ChefExchange(
     val stepIndex: Int,
     val answer: String? = null,
     val error: UiText? = null,
+    val problem: AiProblem? = null,
 ) {
     val isPending: Boolean get() = answer == null && error == null
 }
@@ -91,13 +94,20 @@ class CookChefViewModel(
                 previous = previous,
             )
             askChef(prompt).fold(
-                onSuccess = { finish(id, answer = it.trim()) },
-                onFailure = { finish(id, error = aiErrorText(it, limitReached = R.plurals.account_chat_limit_reached)) }
+                onSuccess = { answer -> update(id) { it.copy(answer = answer.trim()) } },
+                onFailure = { fail(id, it) }
             )
         }
     }
 
-    private fun finish(id: Int, answer: String? = null, error: UiText? = null) {
-        _exchanges.update { list -> list.map { if (it.id == id) it.copy(answer = answer, error = error) else it } }
+    private fun fail(id: Int, error: Throwable) = update(id) {
+        it.copy(
+            error = aiErrorText(error, limitReached = R.plurals.account_chat_limit_reached),
+            problem = (error as? AiException)?.problem
+        )
+    }
+
+    private fun update(id: Int, change: (ChefExchange) -> ChefExchange) {
+        _exchanges.update { list -> list.map { if (it.id == id) change(it) else it } }
     }
 }

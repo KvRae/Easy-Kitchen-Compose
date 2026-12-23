@@ -6,6 +6,10 @@ import com.kvrae.easykitchen.domain.model.AiException
 import com.kvrae.easykitchen.domain.model.AiProblem
 import com.kvrae.easykitchen.domain.model.AiQuota
 import com.kvrae.easykitchen.domain.model.DetectedFood
+import com.kvrae.easykitchen.data.session.signedIn
+import com.kvrae.easykitchen.domain.model.MealFood
+import com.kvrae.easykitchen.domain.model.Nutrition
+import com.kvrae.easykitchen.domain.model.ScannedMeal
 import com.kvrae.easykitchen.domain.model.ScanConfidence
 import com.kvrae.easykitchen.domain.model.ScanSource
 import io.ktor.client.HttpClient
@@ -59,6 +63,7 @@ class AiRemoteDataSourceTest {
             surviveColdStart(retryDelayMillis = 1)
         },
         device = { "device-1234567890" },
+        session = signedIn(),
     )
 
     private suspend fun failure(source: AiRemoteDataSource): AiException {
@@ -80,6 +85,7 @@ class AiRemoteDataSourceTest {
         val request = requests.single()
         assertTrue(request.url.encodedPath.endsWith("ai/chat"))
         assertEquals("device-1234567890", request.headers["X-Device-Id"])
+        assertEquals("Bearer access-1", request.headers["Authorization"])
         assertEquals("""{"message":"No butter?"}""", String(request.body.toByteArray()))
     }
 
@@ -97,6 +103,21 @@ class AiRemoteDataSourceTest {
     }
 
     @Test
+    fun `a meal scan returns the nutrition of each food`() = runTest {
+        val meal = source {
+            """{"dish":"Poulet","items":[{"name":"Riz","confidence":"low","grams":180,"calories":234.5,"protein":4.3,
+                "carbs":51,"fat":0.4,"fibre":0.7,"sugar":0.1}],"remaining":4,"limit":5}"""
+        }.scanMeal(byteArrayOf(1), "fr")
+
+        assertEquals(
+            ScannedMeal("Poulet", listOf(MealFood("Riz", 180.0, Nutrition(234.5, 4.3, 51.0, 0.4, 0.7, 0.1), ScanConfidence.LOW))),
+            meal
+        )
+        assertEquals("meal", requests.single().url.parameters["source"])
+        assertEquals("fr", requests.single().url.parameters["lang"])
+    }
+
+    @Test
     fun `quota is read from the limits`() = runTest {
         val quota = source { """{"chat":{"remaining":2,"limit":5},"scan":{"remaining":5,"limit":5}}""" }.chatQuota()
         assertEquals(AiQuota(2, 5), quota)
@@ -108,6 +129,7 @@ class AiRemoteDataSourceTest {
         assertEquals(AiProblem.DEVICE_LIMIT, limited.problem)
         assertEquals(AiQuota(0, 5), limited.quota)
         mapOf(
+            "account_limit" to AiProblem.DEVICE_LIMIT, "email_unverified" to AiProblem.EMAIL_UNCONFIRMED,
             "app_limit" to AiProblem.SHARED_LIMIT, "network_limit" to AiProblem.SHARED_LIMIT, "busy" to AiProblem.BUSY,
             "too_fast" to AiProblem.BUSY, "blocked" to AiProblem.BLOCKED, "unavailable" to AiProblem.UNAVAILABLE,
         ).forEach { (code, problem) ->

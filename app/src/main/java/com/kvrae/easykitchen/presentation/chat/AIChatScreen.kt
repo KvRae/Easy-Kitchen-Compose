@@ -58,7 +58,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.kvrae.easykitchen.domain.model.AiProblem
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
+import com.kvrae.easykitchen.presentation.account.AccountFixButton
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.utils.rememberNetworkConnectivity
@@ -67,6 +69,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun ChatScreen(
+    onOpen: (route: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel = koinViewModel<ChatViewModel>()
@@ -126,8 +129,9 @@ fun ChatScreen(
                 ) {
                     ChatErrorPlaceHolder(
                         message = error.message.asString(),
-                        isNetworkError = error.isNetworkError
+                        isNetworkError = error.problem == AiProblem.OFFLINE
                     )
+                    AccountFixButton(error.problem, onOpen)
                 }
             }
 
@@ -162,9 +166,9 @@ fun ChatScreen(
                     // Show error banner if there's an error but messages exist
                     if (chatState is ChatState.Error && viewModel.chatMessages.isNotEmpty()) {
                         item {
-                            ErrorMessageBanner(
-                                message = (chatState as ChatState.Error).message.asString()
-                            )
+                            val error = chatState as ChatState.Error
+                            ErrorMessageBanner(message = error.message.asString())
+                            AccountFixButton(error.problem, onOpen, Modifier.padding(top = 8.dp))
                         }
                     }
 

@@ -258,4 +258,18 @@
         <item quantity="many">%1$d questions restantes aujourd\'hui</item>
         <item quantity="other">%1$d questions restantes aujourd\'hui</item>
     </plurals>
+    <string name="kitchen_meal_title">Scannez votre repas</string>
+    <string name="kitchen_meal_subtitle">Calories, protéines, glucides et lipides</string>
+    <string name="kitchen_meal_analyzing">Estimation des valeurs nutritives…</string>
+    <string name="kitchen_meal_intro">Photographiez votre assiette d\'en haut, avec une fourchette ou une cuillère à côté pour l\'échelle. Nous estimerons les calories, protéines, glucides et lipides de chaque aliment.</string>
+    <string name="kitchen_meal_calories">%1$d kcal</string>
+    <string name="kitchen_meal_grams">%1$d g</string>
+    <string name="kitchen_meal_protein">Protéines</string>
+    <string name="kitchen_meal_carbs">Glucides</string>
+    <string name="kitchen_meal_fat">Lipides</string>
+    <string name="kitchen_meal_fibre_sugar">Fibres %1$d g · Sucres %2$d g</string>
+    <string name="kitchen_meal_portion">Quelle quantité avez-vous mangée ?</string>
+    <string name="kitchen_meal_foods">Aliments trouvés</string>
+    <string name="kitchen_meal_food_nutrients">Protéines %1$d g · Glucides %2$d g · Lipides %3$d g</string>
+    <string name="kitchen_meal_estimate_note">Ce sont des estimations de l\'IA à partir d\'une photo. Elles peuvent être loin de la réalité, par exemple avec de l\'huile ou des sauces cachées. Ce ne sont pas des conseils médicaux.</string>
 </resources>

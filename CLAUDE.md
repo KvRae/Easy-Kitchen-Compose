@@ -44,7 +44,13 @@ All wiring is manual in `di/modules.kt` (`networkModule`, `databaseModule`, `dat
 
 ### AI chat
 
-`ChefRepository` (shared by the Chef tab and cook mode) sends questions to the backend and keeps the questions left today, which the server returns with every answer. The app only displays the limit. Requests carry a random `X-Device-Id` made per install (`UserPreferencesManager.aiDeviceId`).
+`ChefRepository` (shared by the Chef tab and cook mode) sends questions to the backend and keeps the questions left today, which the server returns with every answer. The app only displays the limit. Requests carry `X-Device-Id`, a hash of the phone's Android id (`UserPreferencesManager.aiDeviceId`), and the account's token: the server counts both and answers 403 `email_unverified` until the email is confirmed.
+
+Photo scans share `FoodScanScreen`/`FoodScanViewModel`: `ScanSource.FRIDGE` and `RECEIPT` fill the pantry, `MEAL` shows calories and nutrients (nothing is saved).
+
+### Accounts
+
+`SessionManager` (`data/session`) holds the tokens and renews them; use `sessionManager.authorized { token -> ... }` for requests that need the account. They are stored encrypted with a Keystore key and left out of backups. Signing up is two steps: details, then the emailed code (`EmailCodeFlow`), which creates the account. `ConfirmEmailScreen` does the same for accounts made before 1.2.
 
 ## Testing notes
 

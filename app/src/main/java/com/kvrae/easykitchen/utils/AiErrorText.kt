@@ -11,6 +11,8 @@ fun aiErrorText(error: Throwable, limitReached: Int): UiText {
         AiProblem.DEVICE_LIMIT -> ai.quota?.let { UiText.Plural(limitReached, it.limit) }
             ?: UiText.Res(R.string.ai_error_shared_limit)
         AiProblem.SHARED_LIMIT -> UiText.Res(R.string.ai_error_shared_limit)
+        AiProblem.SIGNED_OUT -> UiText.Res(R.string.ai_error_signed_out)
+        AiProblem.EMAIL_UNCONFIRMED -> UiText.Res(R.string.ai_error_email_unconfirmed)
         AiProblem.BUSY -> UiText.Res(R.string.ai_error_busy)
         AiProblem.BLOCKED -> UiText.Res(R.string.ai_error_blocked)
         AiProblem.UNAVAILABLE -> UiText.Res(R.string.ai_error_unavailable)

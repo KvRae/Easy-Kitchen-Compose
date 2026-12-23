@@ -10,4 +10,6 @@
         <item quantity="many">Vous avez utilisé vos %1$d scans de photos pour aujourd\'hui. Réessayez demain.</item>
         <item quantity="other">Vous avez utilisé vos %1$d scans de photos pour aujourd\'hui. Réessayez demain.</item>
     </plurals>
+    <string name="ai_error_signed_out">Connectez-vous pour utiliser le chef IA et les scans.</string>
+    <string name="ai_error_email_unconfirmed">Confirmez votre e-mail pour utiliser le chef IA et les scans.</string>
 </resources>

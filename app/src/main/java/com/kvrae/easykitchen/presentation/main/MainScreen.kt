@@ -115,6 +115,7 @@ fun MainScreen(
                     onLogout = { closeDrawerThen(onLogout) },
                     onSavedClick = { closeDrawerThen { navController.navigate(Screen.SavedMealsScreen.route) } },
                     onScanFridgeClick = { closeDrawerThen { navController.navigate(FOOD_SCAN_ROUTE) } },
+                    onScanMealClick = { closeDrawerThen { navController.navigate("$FOOD_SCAN_ROUTE?source=MEAL") } },
                     onScanReceiptClick = { closeDrawerThen { navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT") } },
                     onJournalClick = { closeDrawerThen { navController.navigate(Screen.CookJournalScreen.route) } },
                     onDietProfileClick = { closeDrawerThen { navController.navigate(Screen.DietProfileScreen.route) } },
@@ -231,7 +232,7 @@ fun MainScreenNavigation(
         MAIN_MEALS_ROUTE -> MealsScreen(modifier = modifier, navController = navController)
         MAIN_PLAN_ROUTE -> MealPlannerScreen(navController = navController, modifier = modifier, asTab = true)
         MAIN_PANTRY_ROUTE -> BasketScreen(navController = navController, modifier = modifier, asTab = true)
-        MAIN_CHAT_ROUTE -> ChatScreen(modifier = modifier)
+        MAIN_CHAT_ROUTE -> ChatScreen(onOpen = navController::navigate, modifier = modifier)
         else -> HomeScreen(modifier = modifier, navController = navController, onOpenTab = onOpenTab)
     }
 }
