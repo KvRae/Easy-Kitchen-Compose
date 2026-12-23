@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.filtered_meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -90,13 +91,14 @@ fun FilteredMealsScreen(
         }
     }
 
+    val texts = LocalRecipeTexts.current
     val byCategory = !categoryName.isNullOrBlank()
-    val title = if (byCategory) categoryName!! else stringResource(R.string.recipes_what_you_can_cook)
+    val title = if (byCategory) texts.category(categoryName) else stringResource(R.string.recipes_what_you_can_cook)
     val subtitle = when {
         byCategory -> stringResource(R.string.recipes_in_category)
         selectedIngredientNames.size <= 3 -> stringResource(
             R.string.recipes_with_ingredients,
-            selectedIngredientNames.joinToString(", ") { it.lowercase() }
+            selectedIngredientNames.joinToString(", ") { texts.ingredient(it).lowercase() }
         )
         else -> pluralStringResource(
             R.plurals.recipes_with_n_ingredients,
@@ -263,9 +265,10 @@ private fun LazyGridScope.pantrySections(
 /** What the recipe still needs, with a one-tap "add to shopping list". */
 @Composable
 private fun MissingRow(match: MealMatch, onAdd: () -> Unit) {
+    val texts = LocalRecipeTexts.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(R.string.recipes_needs, match.missing.joinToString(", ") { it.lowercase() }),
+            stringResource(R.string.recipes_needs, match.missing.joinToString(", ") { texts.ingredient(it).lowercase() }),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,

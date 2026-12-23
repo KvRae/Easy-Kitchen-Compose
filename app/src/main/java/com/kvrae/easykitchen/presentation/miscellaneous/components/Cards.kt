@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -383,7 +384,7 @@ fun IngredientCard(
 
             // Ingredient Name
             Text(
-                text = ingredient.name.orEmpty(),
+                text = LocalRecipeTexts.current.ingredient(ingredient.name),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.ExtraBold,
                 color = if (isChecked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
@@ -498,7 +499,7 @@ fun MealImageCoveredCard(
                 )
             }
             Text(
-                text = meal.name.orEmpty(),
+                text = LocalRecipeTexts.current.meal(meal.name),
                 style = MaterialTheme.typography.headlineSmall,
                 softWrap = true,
                 fontWeight = FontWeight.ExtraBold,
@@ -531,7 +532,7 @@ fun MealImageCoveredCard(
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = meal.area.orEmpty(),
+                            text = LocalRecipeTexts.current.area(meal.area),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimary

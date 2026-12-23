@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.layout.navigationBarsPadding
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -117,6 +118,10 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     val context = LocalContext.current
 
     val short = isShortWindow()
+    val texts = LocalRecipeTexts.current
+    // Timers are found in the English steps; only the text on screen is translated.
+    val shownSteps = remember(texts, steps) { texts.steps(meal.id, steps.map { it.text }) }
+    val stepsAreTranslated = texts.hasSteps(meal.id)
 
     KeepScreenOn()
 
@@ -141,7 +146,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 title = {
                     Column {
                         Text(
-                            meal.name.orEmpty(),
+                            texts.meal(meal.name),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -254,13 +259,13 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
             ) { page ->
                 StepPage(
                     index = page,
-                    step = steps[page],
+                    step = steps[page].copy(text = shownSteps[page]),
                     onAskChef = {
                         chefViewModel.refreshLimit()
                         showChef = true
                     },
                     onStartTimer = { detected ->
-                        viewModel.startTimer(context.getString(R.string.kitchen_cook_timer_label, page + 1, detected.text), detected.seconds)
+                        viewModel.startTimer(context.getString(R.string.kitchen_cook_timer_label, page + 1, if (stepsAreTranslated) formatClock(detected.seconds * 1000L) else detected.text), detected.seconds)
                     }
                 )
             }
@@ -291,7 +296,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
 
     if (showLogCooked) {
         com.kvrae.easykitchen.presentation.journal.LogCookedDialog(
-            mealName = meal.name.orEmpty(),
+            mealName = texts.meal(meal.name),
             today = journalViewModel.today,
             dismissLabel = stringResource(R.string.kitchen_cook_skip),
             onDismiss = {
@@ -438,14 +443,14 @@ private fun IngredientsChecklist(meal: MealDetail, checked: Set<Int>, onToggle: 
             ) {
                 Checkbox(checked = isChecked, onCheckedChange = { onToggle(index) })
                 Text(
-                    meal.ingredients[index],
+                    LocalRecipeTexts.current.ingredient(meal.ingredients[index]),
                     style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (isChecked) TextDecoration.LineThrough else null,
                     modifier = Modifier.weight(1f)
                 )
                 meal.measures.getOrNull(index)?.let {
                     Text(
-                        it,
+                        LocalRecipeTexts.current.measure(it),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier

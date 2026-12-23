@@ -113,7 +113,7 @@ class FilteredMealsViewModel(
                         _partialMatches.value = emptyList()
                         if (matches.isEmpty()) {
                             _filteredMealsState.value = FilteredMealsState.Error(
-                                UiText.Res(R.string.recipes_err_none_in_category, categoryName)
+                                UiText.Res(R.string.recipes_err_none_in_category, UiText.Category(categoryName))
                             )
                         } else {
                             _filteredMealsState.value = FilteredMealsState.Success(

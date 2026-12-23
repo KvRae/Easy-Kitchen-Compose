@@ -78,7 +78,7 @@ class RecipeInfoViewModel(
             }
             addToShoppingList(missing, meal.name)
             _messages.send(
-                if (missing.size == 1) UiText.Res(R.string.recipes_added_one, missing.first())
+                if (missing.size == 1) UiText.Res(R.string.recipes_added_one, UiText.Ingredient(missing.first()))
                 else UiText.Plural(R.plurals.recipes_added_ingredients, missing.size)
             )
         }

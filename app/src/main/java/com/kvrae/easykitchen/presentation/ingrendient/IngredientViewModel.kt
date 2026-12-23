@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.ingrendient
 
+import com.kvrae.easykitchen.data.repository.RecipeTextsRepository
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,6 +29,7 @@ class IngredientViewModel(
     private val removeFromPantry: RemoveFromPantryUseCase,
     private val clearPantry: ClearPantryUseCase,
     private val setPantryExpiry: SetPantryExpiryUseCase,
+    private val recipeTexts: RecipeTextsRepository,
 ) : ViewModel() {
     private val _ingredientsState = MutableStateFlow<IngredientState>(IngredientState.Loading)
     val ingredientsState: StateFlow<IngredientState> = _ingredientsState
@@ -131,7 +133,7 @@ class IngredientViewModel(
                 _filteredIngredientsState.value = IngredientState.Success(allIngredients)
             } else {
                 val filtered = allIngredients.filter { ingredient ->
-                    ingredient.strIngredient?.contains(query, ignoreCase = true) == true ||
+                    recipeTexts.texts.value.matchesIngredient(query, ingredient.strIngredient) ||
                             ingredient.strDescription?.contains(query, ignoreCase = true) == true
                 }
                 _filteredIngredientsState.value = IngredientState.Success(filtered)

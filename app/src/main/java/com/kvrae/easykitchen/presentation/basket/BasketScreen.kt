@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.basket
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
@@ -257,7 +258,7 @@ private fun UseSoonCard(items: List<PantryItem>, onFindRecipes: () -> Unit) {
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                text = items.joinToString(", ") { it.name },
+                text = items.map { LocalRecipeTexts.current.ingredient(it.name) }.joinToString(", "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onTertiaryContainer
             )
@@ -299,7 +300,7 @@ private fun PantryItemCard(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = item.name,
+                text = LocalRecipeTexts.current.ingredient(item.name),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -309,7 +310,7 @@ private fun PantryItemCard(
             ExpiryChip(date = item.expiryDate(), today = today, onClick = onExpiryClick)
         }
         IconButton(onClick = onRemove) {
-            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.kitchen_remove_item, item.name))
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.kitchen_remove_item, LocalRecipeTexts.current.ingredient(item.name)))
         }
     }
 }

@@ -44,6 +44,10 @@ All wiring is manual in `di/modules.kt` (`networkModule`, `databaseModule`, `dat
 
 In a short window (phone in landscape) the tabs move to `SideNavRail` and bars and pictures shrink: use `isShortWindow()`, `tabsOnSide()` and `recipeColumns()` from `presentation/miscellaneous/kit/WindowSize.kt`. Side insets (camera cutout, button bar) are applied once in `MainActivity`.
 
+### Recipe texts in French and Arabic
+
+Recipe data stays in English in the DTOs, Room, the planner and the pantry, because diet checks, pantry matching, timers and pictures read the English text. `RecipeTexts` (`domain/model`) translates when showing: use `LocalRecipeTexts.current` in screens, and `UiText.Ingredient/Area/Category` in ViewModels. Never store or compare a translated text. `RecipeTextsRepository` downloads `/api/translations/{fr|ar}` for the app's language and keeps it in `filesDir/translations`. Missing texts show in English. Translate a measure before scaling it.
+
 ### AI chat
 
 `ChefRepository` (shared by the Chef tab and cook mode) sends questions to the backend and keeps the questions left today, which the server returns with every answer. The app only displays the limit. Requests carry `X-Device-Id`, a hash of the phone's Android id (`UserPreferencesManager.aiDeviceId`), and the account's token: the server counts both and answers 403 `email_unverified` until the email is confirmed.

@@ -183,6 +183,7 @@ fun RecipeCard(
     isSaved: Boolean? = null,
     onToggleSave: (() -> Unit)? = null,
 ) {
+    val name = LocalRecipeTexts.current.meal(title)
     Box(
         modifier = modifier
             .width(width)
@@ -194,7 +195,7 @@ fun RecipeCard(
             model = image,
             placeholder = mealPlaceholder(title),
             error = mealPlaceholder(title),
-            contentDescription = title,
+            contentDescription = name,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
@@ -221,7 +222,7 @@ fun RecipeCard(
                 .padding(14.dp)
         ) {
             Text(
-                title.orEmpty(),
+                name,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -251,6 +252,8 @@ fun RecipeTile(
     isSaved: Boolean = false,
     onToggleSave: () -> Unit,
 ) {
+    val texts = LocalRecipeTexts.current
+    val name = texts.meal(title)
     Column(modifier = modifier.pressable(onClick)) {
         Box(
             Modifier
@@ -262,7 +265,7 @@ fun RecipeTile(
                 model = image,
                 placeholder = mealPlaceholder(title),
                 error = mealPlaceholder(title),
-                contentDescription = title,
+                contentDescription = name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
@@ -281,7 +284,7 @@ fun RecipeTile(
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            title.orEmpty(),
+            name,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
@@ -289,8 +292,8 @@ fun RecipeTile(
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         val meta = listOfNotNull(
-            area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) },
-            category?.takeIf { it.isNotBlank() }
+            area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }?.let(texts::area),
+            category?.takeIf { it.isNotBlank() }?.let(texts::category)
         ).joinToString(" · ")
         if (meta.isNotEmpty()) {
             Row(

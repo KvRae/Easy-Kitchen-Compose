@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import androidx.compose.runtime.rememberUpdatedState
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.ui.unit.Dp
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import com.kvrae.easykitchen.data.remote.dto.RecipeCredit
@@ -169,10 +171,12 @@ fun MealDetailsScreen(
     val atHome by recipeInfoViewModel.atHome.collectAsState()
     LaunchedEffect(meal.id) { recipeInfoViewModel.load(meal) }
 
+    val texts = LocalRecipeTexts.current
+    val currentTexts by rememberUpdatedState(texts)
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { plannerViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) } }
     LaunchedEffect(Unit) { journalViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) } }
-    LaunchedEffect(Unit) { recipeInfoViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) } }
+    LaunchedEffect(Unit) { recipeInfoViewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context, currentTexts)) } }
 
     var showAddToPlan by remember { mutableStateOf(false) }
     var showLogCooked by remember { mutableStateOf(false) }
@@ -213,7 +217,7 @@ fun MealDetailsScreen(
                 RecipeShareText.facts(it.totalMinutes, it.difficulty, it.caloriesPerServing, RecipeSharer.labels(context))
             }.orEmpty()
             try {
-                RecipeSharer.share(context, meal, facts)
+                RecipeSharer.share(context, texts.meal(meal), facts, isTranslated = !texts.isEnglish)
             } finally {
                 isSharing = false
             }
@@ -280,7 +284,7 @@ fun MealDetailsScreen(
                     )
 
                     StepsSection(
-                        steps = steps,
+                        steps = texts.steps(meal.id, steps),
                         done = doneSteps,
                         onToggle = { i -> doneSteps = if (i in doneSteps) doneSteps - i else doneSteps + i }
                     )
@@ -292,13 +296,13 @@ fun MealDetailsScreen(
                             Text(stringResource(R.string.recipes_view_original))
                         }
                     }
-                    meal.credit?.let { credit -> CreditSection(credit, onOpen = { openUrl(uri = it, context = context) }) }
+                    meal.credit?.let { credit -> CreditSection(credit, isTranslated = !texts.isEnglish, onOpen = { openUrl(uri = it, context = context) }) }
                     Spacer(Modifier.height(8.dp))
                 }
             }
 
             TopBar(
-                title = meal.name.orEmpty(),
+                title = texts.meal(meal.name),
                 collapse = collapse,
                 isFavorite = isFavorite,
                 isSharing = isSharing,
@@ -313,7 +317,7 @@ fun MealDetailsScreen(
 
     if (showLogCooked) {
         LogCookedDialog(
-            mealName = meal.name.orEmpty(),
+            mealName = texts.meal(meal.name),
             today = journalViewModel.today,
             onDismiss = { showLogCooked = false },
             onSave = { day, rating, note ->
@@ -324,7 +328,7 @@ fun MealDetailsScreen(
     }
     if (showAddToPlan) {
         AddToPlanDialog(
-            mealName = meal.name.orEmpty(),
+            mealName = texts.meal(meal.name),
             today = plannerViewModel.today,
             onDismiss = { showAddToPlan = false },
             onConfirm = { date, slot ->
@@ -349,7 +353,7 @@ private fun Hero(meal: MealDetail, height: Dp, scrollPx: Int, collapse: Float) {
             model = meal.image,
             placeholder = mealPlaceholder(meal.name),
             error = mealPlaceholder(meal.name),
-            contentDescription = meal.name,
+            contentDescription = LocalRecipeTexts.current.meal(meal.name),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
@@ -378,7 +382,7 @@ private fun Hero(meal: MealDetail, height: Dp, scrollPx: Int, collapse: Float) {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = meal.name.orEmpty(),
+                text = LocalRecipeTexts.current.meal(meal.name),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
@@ -389,8 +393,8 @@ private fun Hero(meal: MealDetail, height: Dp, scrollPx: Int, collapse: Float) {
             val category = meal.category?.takeIf { it.isNotBlank() }
             if (area != null || category != null) {
                 Row(modifier = Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    area?.let { HeroTag(Icons.Rounded.Place, it) }
-                    category?.let { HeroTag(Icons.Rounded.RestaurantMenu, it) }
+                    area?.let { HeroTag(Icons.Rounded.Place, LocalRecipeTexts.current.area(it)) }
+                    category?.let { HeroTag(Icons.Rounded.RestaurantMenu, LocalRecipeTexts.current.category(it)) }
                 }
             }
         }
@@ -631,7 +635,7 @@ private fun DietBanner(check: DietCheck?, profile: DietProfile) {
             Text(
                 text = if (ok) profile.summaryText()
                 else check.conflicts.entries.map { (flag, items) ->
-                    stringResource(R.string.recipes_diet_conflict, stringResource(flag.labelRes), items.joinToString(", "))
+                    stringResource(R.string.recipes_diet_conflict, stringResource(flag.labelRes), items.map { LocalRecipeTexts.current.ingredient(it) }.joinToString(", "))
                 }.joinToString("\n"),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onErrorContainer
@@ -713,11 +717,12 @@ private fun RowScope.ActionPill(
 
 /** Names the recipe's and photo's authors and licences, each opening its page. */
 @Composable
-private fun CreditSection(credit: RecipeCredit, onOpen: (String) -> Unit) {
+private fun CreditSection(credit: RecipeCredit, isTranslated: Boolean, onOpen: (String) -> Unit) {
     Column {
         credit.recipeLine?.let { CreditLine(stringResource(R.string.recipes_credit_recipe, it), credit.licenseUrl, onOpen) }
         credit.photoLine?.let { CreditLine(stringResource(R.string.recipes_credit_photo, it), credit.photoPage, onOpen) }
         if (!credit.changes.isNullOrBlank()) CreditLine(stringResource(R.string.recipes_credit_changes), null, onOpen)
+        if (isTranslated && credit.recipeLine != null) CreditLine(stringResource(R.string.recipes_credit_translated), null, onOpen)
     }
 }
 
@@ -844,7 +849,7 @@ private fun IngredientsSection(
             rows.forEach { (i, name) ->
                 IngredientRow(
                     name = name.trim(),
-                    measure = MeasureScaler.scale(meal.measures.getOrNull(i).orEmpty(), factor),
+                    measure = MeasureScaler.scale(LocalRecipeTexts.current.measure(meal.measures.getOrNull(i)), factor),
                     atHome = atHome.getOrNull(i) == true,
                     checked = i in gathered,
                     onClick = { onToggle(i) }
@@ -909,7 +914,7 @@ private fun IngredientRow(name: String, measure: String, atHome: Boolean, checke
         )
         Column(Modifier.weight(1f)) {
             Text(
-                text = name,
+                text = LocalRecipeTexts.current.ingredient(name),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = textColor,

@@ -92,6 +92,7 @@
     <string name="recipes_credit_recipe">Recipe: %1$s</string>
     <string name="recipes_credit_photo">Photo: %1$s</string>
     <string name="recipes_credit_changes">Adapted from the original. Time, level and calories are estimates.</string>
+    <string name="recipes_credit_translated">Text translated from English</string>
     <string name="recipes_share_recipe">Share recipe</string>
     <string name="recipes_remove_saved">Remove from saved</string>
     <string name="recipes_save_recipe">Save recipe</string>

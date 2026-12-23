@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -393,7 +394,7 @@ private fun ReviewList(candidates: List<ScanCandidate>, onToggle: (String) -> Un
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text(LocalRecipeTexts.current.ingredient(item.name), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     val inPantry = stringResource(R.string.kitchen_shopping_in_pantry)
                     val notSure = stringResource(R.string.kitchen_scan_not_sure)
                     val seenAs = stringResource(R.string.kitchen_scan_seen_as, item.detectedAs)

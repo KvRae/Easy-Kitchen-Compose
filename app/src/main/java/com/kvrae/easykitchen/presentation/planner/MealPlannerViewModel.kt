@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.domain.model.RecipeTexts
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.kvrae.easykitchen.R
@@ -214,15 +215,15 @@ private val MealSlot.addedRes: Int
     }
 
 /** Plain-text version of the list, for sharing to notes / messaging apps. */
-fun List<ShoppingListItem>.toShareText(weekStart: LocalDate, context: Context): String = buildString {
+fun List<ShoppingListItem>.toShareText(weekStart: LocalDate, context: Context, texts: RecipeTexts): String = buildString {
     val date = weekStart.format(
         java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
             .withLocale(java.util.Locale.getDefault())
     )
     appendLine(context.getString(R.string.kitchen_plan_share_header, date))
     this@toShareText.filter { !it.isChecked && !it.inPantry }.forEach { item ->
-        append("• ").append(item.name)
-        if (item.measures.isNotEmpty()) append(" (").append(item.measures.joinToString(", ")).append(")")
+        append("• ").append(texts.ingredient(item.name))
+        if (item.measures.isNotEmpty()) append(" (").append(item.measures.joinToString(", ") { texts.measure(it) }).append(")")
         appendLine()
     }
 }.trimEnd()

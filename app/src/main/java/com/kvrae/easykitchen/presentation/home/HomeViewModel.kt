@@ -199,7 +199,7 @@ class HomeViewModel(
 
         if (areaMeals.isNotEmpty()) {
             val title = if (area.isNotBlank()) {
-                UiText.Res(R.string.shell_based_on_location_area, area)
+                UiText.Res(R.string.shell_based_on_location_area, UiText.Area(area))
             } else {
                 UiText.Res(R.string.shell_based_on_location)
             }

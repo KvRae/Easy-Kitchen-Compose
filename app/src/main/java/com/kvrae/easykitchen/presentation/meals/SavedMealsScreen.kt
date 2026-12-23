@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +47,7 @@ fun SavedMealsScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    val texts = LocalRecipeTexts.current
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -88,7 +90,7 @@ fun SavedMealsScreen(
                             scope.launch {
                                 snackbar.currentSnackbarData?.dismiss()
                                 val result = snackbar.showSnackbar(
-                                    context.getString(R.string.recipes_removed, meal.name.orEmpty()),
+                                    context.getString(R.string.recipes_removed, texts.meal(meal.name)),
                                     actionLabel = context.getString(R.string.recipes_undo)
                                 )
                                 if (result == SnackbarResult.ActionPerformed) {

@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -109,6 +110,7 @@ fun MealPlannerScreen(
     var selectedTab by rememberSaveable { mutableStateOf(0) }
     var pickerTarget by remember { mutableStateOf<SlotTarget?>(null) }
     var confirmClearWeek by remember { mutableStateOf(false) }
+    val texts = LocalRecipeTexts.current
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -169,7 +171,7 @@ fun MealPlannerScreen(
                     HeaderAction(Icons.Rounded.Share, contentDescription = shareLabel, onClick = {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shoppingList.toShareText(weekStart, context))
+                            putExtra(Intent.EXTRA_TEXT, shoppingList.toShareText(weekStart, context, texts))
                         }
                         context.startActivity(Intent.createChooser(send, shareLabel))
                     })
@@ -423,7 +425,7 @@ private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: ()
         )
         Spacer(Modifier.width(10.dp))
         Text(
-            text = meal.name,
+            text = LocalRecipeTexts.current.meal(meal.name),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             maxLines = 2,
@@ -433,7 +435,7 @@ private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: ()
         IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
             Icon(
                 Icons.Rounded.Close,
-                contentDescription = stringResource(R.string.kitchen_remove_item, meal.name),
+                contentDescription = stringResource(R.string.kitchen_remove_item, LocalRecipeTexts.current.meal(meal.name)),
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -454,6 +456,7 @@ private fun ShoppingList(
         )
         return
     }
+    val texts = LocalRecipeTexts.current
     LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
         items(items, key = { it.key }) { item ->
             Row(
@@ -466,7 +469,7 @@ private fun ShoppingList(
                 Checkbox(checked = item.isChecked, onCheckedChange = { onToggle(item) })
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = item.name,
+                        text = texts.ingredient(item.name),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
@@ -475,7 +478,7 @@ private fun ShoppingList(
                     )
                     val inPantryText = stringResource(R.string.kitchen_shopping_in_pantry)
                     val forMeals = item.mealNames.takeIf { it.isNotEmpty() }
-                        ?.let { stringResource(R.string.kitchen_shopping_for_meals, it.joinToString(", ")) }
+                        ?.let { stringResource(R.string.kitchen_shopping_for_meals, it.joinToString(", ") { name -> texts.meal(name) }) }
                     val subtitle = listOfNotNull(
                         inPantryText.takeIf { item.inPantry },
                         forMeals
@@ -493,7 +496,7 @@ private fun ShoppingList(
                 }
                 if (item.measures.isNotEmpty()) {
                     Text(
-                        text = item.measures.joinToString(" + "),
+                        text = item.measures.joinToString(" + ") { texts.measure(it) },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 2,
@@ -508,7 +511,7 @@ private fun ShoppingList(
                     IconButton(onClick = { onRemove(item) }, modifier = Modifier.size(36.dp)) {
                         Icon(
                             Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.kitchen_shopping_remove_item, item.name),
+                            contentDescription = stringResource(R.string.kitchen_shopping_remove_item, texts.ingredient(item.name)),
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -529,6 +532,7 @@ private fun RecipePickerSheet(
     onPick: (MealResponse) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    val texts = LocalRecipeTexts.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -568,13 +572,11 @@ private fun RecipePickerSheet(
                 }
 
                 is RecipePickerState.Loaded -> {
-                    val results = remember(state.meals, query) {
+                    val results = remember(state.meals, query, texts) {
                         val q = query.trim()
                         if (q.isEmpty()) state.meals
                         else state.meals.filter {
-                            it.strMeal.orEmpty().contains(q, true) ||
-                                it.strArea.orEmpty().contains(q, true) ||
-                                it.strCategory.orEmpty().contains(q, true)
+                            texts.matchesMeal(q, it.strMeal, it.strArea, it.strCategory)
                         }
                     }
                     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -601,14 +603,14 @@ private fun RecipePickerSheet(
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        meal.strMeal.orEmpty(),
+                                        texts.meal(meal.strMeal),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        listOfNotNull(meal.strArea, meal.strCategory).joinToString(" · "),
+                                        listOfNotNull(meal.strArea?.let(texts::area), meal.strCategory?.let(texts::category)).joinToString(" · "),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
