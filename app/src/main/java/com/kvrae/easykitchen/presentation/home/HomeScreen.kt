@@ -1,7 +1,7 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HomeSkeleton
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
@@ -63,7 +63,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -91,7 +90,6 @@ import com.kvrae.easykitchen.utils.MAIN_PANTRY_ROUTE
 import com.kvrae.easykitchen.utils.MAIN_PLAN_ROUTE
 import com.kvrae.easykitchen.utils.Screen
 import com.kvrae.easykitchen.utils.UiText
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import org.koin.androidx.compose.koinViewModel
 import java.util.Calendar
 
@@ -552,11 +550,11 @@ private fun TodayCard(
             .clip(shape)
             .clickable(role = Role.Button) { onOpen(next) }
     ) {
-        ShimmerImage(
-            model = next.image,
-            fallback = mealPlaceholder(next.name),
+        RecipePhoto(
+            url = next.image,
+            title = next.name,
             contentDescription = LocalRecipeTexts.current.meal(next.name),
-            contentScale = ContentScale.Crop,
+            large = true,
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.primaryContainer)

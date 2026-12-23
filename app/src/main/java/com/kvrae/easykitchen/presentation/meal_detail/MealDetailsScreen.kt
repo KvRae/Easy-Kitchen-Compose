@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import androidx.compose.runtime.rememberUpdatedState
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
@@ -136,7 +137,6 @@ import com.kvrae.easykitchen.utils.openYoutube
 import com.kvrae.easykitchen.domain.util.IngredientImageSize
 import com.kvrae.easykitchen.domain.util.ingredientImageUrl
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ingredientPlaceholder
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
@@ -350,11 +350,11 @@ private fun Hero(meal: MealDetail, height: Dp, scrollPx: Int, collapse: Float) {
             .height(height)
             .clip(RoundedCornerShape(0.dp))
     ) {
-        ShimmerImage(
-            model = meal.image,
-            fallback = mealPlaceholder(meal.name),
+        RecipePhoto(
+            url = meal.image,
+            title = meal.name,
             contentDescription = LocalRecipeTexts.current.meal(meal.name),
-            contentScale = ContentScale.Crop,
+            large = true,
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.primaryContainer)
