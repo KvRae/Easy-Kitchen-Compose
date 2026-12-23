@@ -116,7 +116,7 @@
     <string name="kitchen_cook_timer_done">انتهى!</string>
     <string name="kitchen_cook_pause">إيقاف مؤقت</string>
     <string name="kitchen_cook_resume">استئناف</string>
-    <string name="kitchen_cook_add_minute">+١ د</string>
+    <string name="kitchen_cook_add_minute">+1 د</string>
     <string name="kitchen_cook_dismiss">إغلاق</string>
     <string name="kitchen_cook_cancel_timer">إلغاء المؤقت</string>
     <string name="kitchen_cook_tick_off">أشّر عليها أثناء الطهي</string>

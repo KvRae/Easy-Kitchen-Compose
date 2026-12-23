@@ -13,7 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import android.graphics.Color
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
+import android.os.LocaleList
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,11 +29,22 @@ import com.kvrae.easykitchen.ui.theme.EasyKitchenTheme
 import com.kvrae.easykitchen.utils.App
 import com.kvrae.easykitchen.utils.ThemeMode
 import com.kvrae.easykitchen.utils.UserPreferencesManager
+import com.kvrae.easykitchen.utils.withLatinDigits
+import java.util.Locale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 // AppCompatActivity so the in-app language (AppCompatDelegate) applies on every Android version.
 class MainActivity : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        // By now AppCompat has applied the language chosen in the app
+        val locales = baseContext.resources.configuration.locales
+        val latin = Array(locales.size()) { locales[it].withLatinDigits() }
+        applyOverrideConfiguration(Configuration().apply { setLocales(LocaleList(*latin)) })
+        latin.firstOrNull()?.let(Locale::setDefault)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = UserPreferencesManager(applicationContext)
