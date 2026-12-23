@@ -144,4 +144,5 @@
     <string name="shell_language_content_note_short">الوصفات تتبع لغتك.</string>
     <string name="shell_server_waking_up">جارٍ تشغيل الخادم. قد يستغرق ذلك دقيقة…</string>
     <string name="shell_drawer_scan_meal">سعرات وجبة</string>
+    <string name="shell_loading">جارٍ التحميل…</string>
 </resources>

@@ -31,5 +31,7 @@ class EasyKitchenApp : Application(), ImageLoaderFactory {
     /** The loader Coil uses for every image in the app. */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
         .okHttpClient { OkHttpClient.Builder().addInterceptor(ImageUserAgent()).build() }
+        // Pictures fade in after their shimmer; those already in memory appear at once
+        .crossfade(true)
         .build()
 }

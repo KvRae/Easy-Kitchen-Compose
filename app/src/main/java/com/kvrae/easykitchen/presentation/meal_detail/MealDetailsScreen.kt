@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import androidx.compose.runtime.rememberUpdatedState
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.ui.unit.Dp
@@ -106,7 +107,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.RecipeInfo
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
@@ -143,8 +143,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val HeroHeight = 380.dp
-private val ShortHeroHeight = 220.dp
+internal val HeroHeight = 380.dp
+internal val ShortHeroHeight = 220.dp
 private val SheetOverlap = 32.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -214,7 +214,8 @@ fun MealDetailsScreen(
         isSharing = true
         scope.launch {
             val facts = recipeInfo?.let {
-                RecipeShareText.facts(it.totalMinutes, it.difficulty, it.caloriesPerServing, RecipeSharer.labels(context))
+                val level = recipeLevelRes(it.difficulty)?.let { level -> context.getString(level) }
+                RecipeShareText.facts(it.totalMinutes, level, it.caloriesPerServing, RecipeSharer.labels(context))
             }.orEmpty()
             try {
                 RecipeSharer.share(context, texts.meal(meal), facts, isTranslated = !texts.isEnglish)
@@ -349,10 +350,9 @@ private fun Hero(meal: MealDetail, height: Dp, scrollPx: Int, collapse: Float) {
             .height(height)
             .clip(RoundedCornerShape(0.dp))
     ) {
-        AsyncImage(
+        ShimmerImage(
             model = meal.image,
-            placeholder = mealPlaceholder(meal.name),
-            error = mealPlaceholder(meal.name),
+            fallback = mealPlaceholder(meal.name),
             contentDescription = LocalRecipeTexts.current.meal(meal.name),
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -537,7 +537,7 @@ private fun FactsStrip(info: RecipeInfo) {
                 stringResource(if (it.kind == RecipeTimeDisplay.Kind.HANDS_ON) R.string.recipes_stat_hands_on else R.string.recipes_stat_total)
             )
         },
-        info.difficulty?.let { Triple(Icons.Rounded.SignalCellularAlt, it, stringResource(R.string.recipes_stat_level)) },
+        recipeLevelRes(info.difficulty)?.let { Triple(Icons.Rounded.SignalCellularAlt, stringResource(it), stringResource(R.string.recipes_stat_level)) },
         info.caloriesPerServing?.let { Triple(Icons.Rounded.LocalFireDepartment, "$it", stringResource(R.string.recipes_stat_kcal_serving)) },
     )
     if (facts.isEmpty()) return
@@ -899,10 +899,9 @@ private fun IngredientRow(name: String, measure: String, atHome: Boolean, checke
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        AsyncImage(
+        ShimmerImage(
             model = ingredientImageUrl(name, IngredientImageSize.SMALL),
-            placeholder = ingredientPlaceholder(name),
-            error = ingredientPlaceholder(name),
+            fallback = ingredientPlaceholder(name),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier

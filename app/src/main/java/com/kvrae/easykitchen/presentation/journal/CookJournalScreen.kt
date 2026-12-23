@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -58,7 +59,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.kvrae.easykitchen.data.local.entity.CookLog
 import com.kvrae.easykitchen.domain.model.CookingStats
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
@@ -243,10 +243,9 @@ private fun LogRow(log: CookLog, onClick: () -> Unit, onDelete: () -> Unit) {
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AsyncImage(
+        ShimmerImage(
             model = log.image,
-            placeholder = mealPlaceholder(log.mealName),
-            error = mealPlaceholder(log.mealName),
+            fallback = mealPlaceholder(log.mealName),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier

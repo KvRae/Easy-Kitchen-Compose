@@ -211,4 +211,7 @@
         <item quantity="many">%1$d مكوّنًا · لا شيء منها في مخزنك بعد</item>
         <item quantity="other">%1$d مكوّن · لا شيء منها في مخزنك بعد</item>
     </plurals>
+    <string name="recipes_level_easy">سهل</string>
+    <string name="recipes_level_medium">متوسط</string>
+    <string name="recipes_level_hard">صعب</string>
 </resources>

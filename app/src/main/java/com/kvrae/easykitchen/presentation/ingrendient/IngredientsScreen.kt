@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.ingrendient
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.IngredientGridSkeleton
 import androidx.compose.ui.res.stringResource
 import com.kvrae.easykitchen.R
 import SearchField
@@ -41,7 +42,6 @@ import androidx.navigation.NavController
 import com.kvrae.easykitchen.data.remote.dto.IngredientResponse
 import com.kvrae.easykitchen.data.remote.dto.asDto
 import com.kvrae.easykitchen.presentation.miscellaneous.components.IngredientCard
-import com.kvrae.easykitchen.presentation.miscellaneous.screens.CircularLoadingScreen
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import org.koin.androidx.compose.koinViewModel
 
@@ -87,7 +87,7 @@ fun IngredientsScreen(
             ) {
 
                 when (ingredientsState) {
-                    is IngredientState.Loading -> CircularLoadingScreen()
+                    is IngredientState.Loading -> IngredientGridSkeleton()
                     is IngredientState.Success -> {
                         val filteredIngredients =
                             (filteredIngredientState as IngredientState.Success).ingredients

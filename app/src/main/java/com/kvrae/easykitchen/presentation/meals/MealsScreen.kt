@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeGridSkeleton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
@@ -55,7 +56,6 @@ import com.kvrae.easykitchen.presentation.diet.summaryText
 import com.kvrae.easykitchen.presentation.meals.components.FilterBottomSheet
 import com.kvrae.easykitchen.presentation.meals.components.MealSearchBar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeTile
-import com.kvrae.easykitchen.presentation.miscellaneous.screens.MealsImageCoveredListLoad
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
 import org.koin.androidx.compose.koinViewModel
@@ -139,7 +139,7 @@ fun MealsScreen(
             modifier = Modifier.weight(1f)
         ) {
             when (val state = mealState) {
-                is MealState.Loading -> MealsImageCoveredListLoad()
+                is MealState.Loading -> RecipeGridSkeleton()
                 // Filtering down to nothing is reported as an error; show a friendly empty state instead.
                 is MealState.Error -> if (hasFilters) {
                     NoMatches(onClear = viewModel::clearFilters)

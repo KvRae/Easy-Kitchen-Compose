@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.filtered_meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeGridSkeleton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.background
@@ -59,7 +60,6 @@ import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeTile
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.SectionHeader
-import com.kvrae.easykitchen.presentation.miscellaneous.screens.CircularLoadingScreen
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
 import com.kvrae.easykitchen.utils.UiText
@@ -130,7 +130,7 @@ fun FilteredMealsScreen(
             modifier = body
         ) {
             when (val s = state) {
-                is FilteredMealsState.Loading -> CircularLoadingScreen(modifier = Modifier.fillMaxSize())
+                is FilteredMealsState.Loading -> RecipeGridSkeleton()
                 is FilteredMealsState.Error -> NoDataScreen(
                     message = stringResource(R.string.recipes_no_recipes_found),
                     subtitle = s.message.asString(),
