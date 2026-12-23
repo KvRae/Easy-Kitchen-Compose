@@ -44,6 +44,10 @@ All wiring is manual in `di/modules.kt` (`networkModule`, `databaseModule`, `dat
 
 In a short window (phone in landscape) the tabs move to `SideNavRail` and bars and pictures shrink: use `isShortWindow()`, `tabsOnSide()` and `recipeColumns()` from `presentation/miscellaneous/kit/WindowSize.kt`. Side insets (camera cutout, button bar) are applied once in `MainActivity`.
 
+### Icons
+
+The app's own colour icons are `food_icon_*` drawables, shown untinted with `FoodIcon` (or `FoodIconOnButton` on a button in the main colour, where their reds would disappear). `IconBadge` and `SectionHeader` take these. The bottom tabs are `tab_*_outline` / `tab_*_selected`, tinted by the app. Use Material icons for tools: back, search, close, settings.
+
 ### Recipe texts in French and Arabic
 
 Recipe data stays in English in the DTOs, Room, the planner and the pantry, because diet checks, pantry matching, timers and pictures read the English text. `RecipeTexts` (`domain/model`) translates when showing: use `LocalRecipeTexts.current` in screens, and `UiText.Ingredient/Area/Category` in ViewModels. Never store or compare a translated text. `RecipeTextsRepository` downloads `/api/translations/{fr|ar}` for the app's language and keeps it in `filesDir/translations`. Missing texts show in English. Translate a measure before scaling it.

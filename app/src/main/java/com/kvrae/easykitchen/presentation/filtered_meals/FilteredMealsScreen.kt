@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.filtered_meals
 
+import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeGridSkeleton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
@@ -17,16 +18,11 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddShoppingCart
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.RestaurantMenu
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -148,7 +143,7 @@ fun FilteredMealsScreen(
                 is FilteredMealsState.Success -> RecipeGrid(Modifier.fillMaxSize()) {
                     section(
                         key = "exact",
-                        icon = if (byCategory) Icons.Rounded.Category else Icons.Rounded.Verified,
+                        icon = if (byCategory) R.drawable.food_icon_dinner else R.drawable.food_icon_pot,
                         title = if (byCategory) UiText.Plural(R.plurals.recipes_count, exactMatches.size)
                         else UiText.Res(R.string.recipes_uses_all),
                         subtitle = null,
@@ -159,7 +154,7 @@ fun FilteredMealsScreen(
                     )
                     section(
                         key = "partial",
-                        icon = Icons.Rounded.Lightbulb,
+                        icon = R.drawable.food_icon_basket,
                         title = UiText.Res(R.string.recipes_uses_some),
                         subtitle = null,
                         meals = partialMatches,
@@ -185,7 +180,7 @@ private fun RecipeGrid(modifier: Modifier, content: LazyGridScope.() -> Unit) {
     )
 }
 
-private fun LazyGridScope.header(key: String, icon: ImageVector, title: UiText, subtitle: UiText?) {
+private fun LazyGridScope.header(key: String, @DrawableRes icon: Int, title: UiText, subtitle: UiText?) {
     item(key = "h_$key", span = { GridItemSpan(maxLineSpan) }) {
         SectionHeader(
             icon = icon,
@@ -198,7 +193,7 @@ private fun LazyGridScope.header(key: String, icon: ImageVector, title: UiText, 
 
 private fun LazyGridScope.section(
     key: String,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: UiText,
     subtitle: UiText?,
     meals: List<MealResponse>,
@@ -231,17 +226,17 @@ private fun LazyGridScope.pantrySections(
     listOf(
         Triple(
             "ready",
-            Icons.Rounded.Check to UiText.Res(R.string.recipes_ready_to_cook),
+            R.drawable.food_icon_pot to UiText.Res(R.string.recipes_ready_to_cook),
             UiText.Res(R.string.recipes_have_everything) to result.readyToCook
         ),
         Triple(
             "almost",
-            Icons.Rounded.ShoppingCart to UiText.Res(R.string.recipes_almost_there),
+            R.drawable.food_icon_basket to UiText.Res(R.string.recipes_almost_there),
             UiText.Res(R.string.recipes_almost_there_sub, MatchMealsToPantryUseCase.ALMOST_THERE_MAX) to result.almostThere
         ),
         Triple(
             "more",
-            Icons.Rounded.AutoAwesome to UiText.Res(R.string.recipes_more_ideas),
+            R.drawable.food_icon_chef to UiText.Res(R.string.recipes_more_ideas),
             UiText.Res(R.string.recipes_more_ideas_sub) to result.moreIdeas
         ),
     ).forEach { (key, head, body) ->

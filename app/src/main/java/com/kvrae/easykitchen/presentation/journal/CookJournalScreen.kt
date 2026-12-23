@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import androidx.compose.ui.draw.alpha
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.ui.res.pluralStringResource
@@ -26,10 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -148,12 +147,8 @@ private fun StreakCard(stats: CookingStats) {
                 .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                Icons.Rounded.LocalFireDepartment,
-                contentDescription = null,
-                tint = if (stats.currentStreak > 0) Color(0xFFFF7043) else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(48.dp)
-            )
+            // Pale until a streak starts
+            FoodIcon(R.drawable.food_icon_flame, Modifier.alpha(if (stats.currentStreak > 0) 1f else 0.4f), size = 52.dp)
             Spacer(Modifier.width(16.dp))
             Column {
                 Text(
@@ -287,7 +282,7 @@ private fun EmptyJournal(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(96.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+        FoodIcon(R.drawable.food_icon_journal, size = 104.dp)
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.kitchen_journal_empty_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))

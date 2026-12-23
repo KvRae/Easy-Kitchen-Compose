@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeListSkeleton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
@@ -24,14 +25,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.MoreVert
@@ -140,7 +138,7 @@ fun MealPlannerScreen(
                         androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(R.string.kitchen_shopping_scan_receipt)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null) },
+                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_receipt, size = 28.dp) },
                                 onClick = {
                                     menu = false
                                     navController.navigate("${com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE}?source=RECEIPT")
@@ -149,7 +147,7 @@ fun MealPlannerScreen(
                             if (shoppingList.any { it.isChecked }) {
                                 androidx.compose.material3.DropdownMenuItem(
                                     text = { Text(stringResource(R.string.kitchen_shopping_move_to_pantry)) },
-                                    leadingIcon = { Icon(Icons.Rounded.Kitchen, contentDescription = null) },
+                                    leadingIcon = { FoodIcon(R.drawable.food_icon_fridge, size = 28.dp) },
                                     onClick = {
                                         menu = false
                                         viewModel.moveCheckedToPantry()

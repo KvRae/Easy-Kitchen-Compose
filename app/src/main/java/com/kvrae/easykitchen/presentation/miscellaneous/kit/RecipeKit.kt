@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.kit
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -71,22 +72,22 @@ private fun Modifier.pressable(onClick: () -> Unit): Modifier {
 
 /** Icon in a soft square: the one icon holder for section titles and cards. */
 @Composable
-fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier) {
+fun IconBadge(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(36.dp)
+            .size(44.dp)
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        FoodIcon(icon, size = 30.dp)
     }
 }
 
 /** Section title used across Home and Meals: icon in a soft square, serif title, optional action. */
 @Composable
 fun SectionHeader(
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,

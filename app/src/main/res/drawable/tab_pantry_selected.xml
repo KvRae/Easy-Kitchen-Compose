@@ -1,0 +1,38 @@
+<!-- Bottom tab, drawn for Easy Kitchen. Tinted by the app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M5,5.500A2.500,2.500 0 0,1 7.500,3H16.500A2.500,2.500 0 0,1 19,5.500V18A2.500,2.500 0 0,1 16.500,20.500H7.500A2.500,2.500 0 0,1 5,18Z"
+        android:fillColor="#000000"
+        android:fillAlpha="0.28" />
+    <path
+        android:pathData="M5,10V5.500A2.500,2.500 0 0,1 7.500,3H16.500A2.500,2.500 0 0,1 19,5.500V10Z"
+        android:fillColor="#000000" />
+    <path
+        android:pathData="M5,5.500A2.500,2.500 0 0,1 7.500,3H16.500A2.500,2.500 0 0,1 19,5.500V18A2.500,2.500 0 0,1 16.500,20.500H7.500A2.500,2.500 0 0,1 5,18Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.500,13V15.500M7.500,20.500V21.800M16.500,20.500V21.800"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M11.299999999999999,14a0.9,0.9 0 1,0 1.8,0a0.9,0.9 0 1,0 -1.8,0Z"
+        android:fillColor="#000000" />
+    <path
+        android:pathData="M14.9,14a0.9,0.9 0 1,0 1.8,0a0.9,0.9 0 1,0 -1.8,0Z"
+        android:fillColor="#000000" />
+    <path
+        android:pathData="M12.900,16.200q1.100,1.200 2.200,0"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.chat
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
@@ -324,24 +325,7 @@ private fun ColumnScope.EmptyChatPlaceHolder(
     ) {
         // The icon would push the suggestions off a short screen.
         if (!isShortWindow()) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = androidx.compose.ui.res.painterResource(com.kvrae.easykitchen.R.drawable.chef_hat_filled),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.onPrimary
-                )
-            }
+            FoodIcon(R.drawable.food_icon_chef, size = 84.dp)
             Spacer(modifier = Modifier.height(6.dp))
         }
         Text(

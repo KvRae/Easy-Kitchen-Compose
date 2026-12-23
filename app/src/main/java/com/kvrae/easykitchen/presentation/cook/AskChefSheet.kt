@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
@@ -104,7 +104,7 @@ fun AskChefSheet(
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                FoodIcon(R.drawable.food_icon_chef, size = 34.dp)
             }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.kitchen_cook_chef_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
@@ -35,12 +36,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -296,15 +294,13 @@ private fun ScanIntro(source: ScanSource, onCamera: () -> Unit, onGallery: () ->
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
+        FoodIcon(
             when (source) {
-                ScanSource.RECEIPT -> Icons.AutoMirrored.Rounded.ReceiptLong
-                ScanSource.MEAL -> Icons.Rounded.Restaurant
-                ScanSource.FRIDGE -> Icons.Rounded.CameraAlt
+                ScanSource.RECEIPT -> R.drawable.food_icon_scan_receipt
+                ScanSource.MEAL -> R.drawable.food_icon_scan_meal
+                ScanSource.FRIDGE -> R.drawable.food_icon_scan_fridge
             },
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-            modifier = Modifier.size(if (isShortWindow()) 48.dp else 96.dp)
+            size = if (isShortWindow()) 48.dp else 112.dp
         )
         Spacer(Modifier.height(16.dp))
         Text(

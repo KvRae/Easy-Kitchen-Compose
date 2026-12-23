@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kvrae.easykitchen.utils.NavItem
-import com.kvrae.easykitchen.utils.painter
 
 /**
  * The tabs of [BottomNavBar] down the side, for a phone held sideways. The tabs share the height
@@ -69,7 +69,7 @@ fun SideNavRail(
                             .padding(horizontal = 14.dp, vertical = 3.dp)
                     ) {
                         Icon(
-                            painter = (if (selected) item.selectedIcon else item.icon).painter(),
+                            painter = painterResource(if (selected) item.selectedIcon else item.icon),
                             contentDescription = null,
                             tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                             modifier = Modifier.size(22.dp)

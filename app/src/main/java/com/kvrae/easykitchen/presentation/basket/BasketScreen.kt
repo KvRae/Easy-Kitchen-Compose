@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.basket
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.rememberScrollState
@@ -25,8 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
@@ -38,7 +37,6 @@ import com.kvrae.easykitchen.utils.ADD_INGREDIENTS_ROUTE
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
@@ -145,7 +143,7 @@ fun BasketScreen(
                         DropdownMenu(expanded = showScanMenu, onDismissRequest = { showScanMenu = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.kitchen_scan_fridge)) },
-                                leadingIcon = { Icon(Icons.Rounded.Kitchen, contentDescription = null) },
+                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_fridge, size = 28.dp) },
                                 onClick = {
                                     showScanMenu = false
                                     navController.navigate(FOOD_SCAN_ROUTE)
@@ -153,7 +151,7 @@ fun BasketScreen(
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.kitchen_scan_receipt)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null) },
+                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_receipt, size = 28.dp) },
                                 onClick = {
                                     showScanMenu = false
                                     navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT")
@@ -416,12 +414,7 @@ fun EmptyPantryContent(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (!isShortWindow()) {
-                Icon(
-                    imageVector = Icons.Rounded.Kitchen,
-                    contentDescription = null,
-                    modifier = Modifier.size(120.dp),
-                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                )
+                FoodIcon(R.drawable.food_icon_fridge, size = 120.dp)
                 Spacer(modifier = Modifier.height(24.dp))
             }
             Text(
@@ -444,7 +437,7 @@ fun EmptyPantryContent(
             }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = onScanReceiptClick, shape = RoundedCornerShape(12.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
+                FoodIcon(R.drawable.food_icon_scan_receipt)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.kitchen_scan_receipt))
             }

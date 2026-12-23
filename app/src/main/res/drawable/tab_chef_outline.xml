@@ -1,0 +1,19 @@
+<!-- Bottom tab, drawn for Easy Kitchen. Tinted by the app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7,20.500V15.300A5,5 0 0,1 6.800,5.700A6,6 0 0,1 17.200,5.700A5,5 0 0,1 17,15.300V20.500A1,1 0 0,1 16,21.500H8A1,1 0 0,1 7,20.500Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M7,17.500H17M10,11.500V13.500M14,11.500V13.500"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
