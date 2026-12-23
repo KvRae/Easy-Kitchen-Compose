@@ -71,8 +71,6 @@
     <string name="nutrition_forget">حذف بياناتي</string>
     <string name="nutrition_forgotten">تم حذف بياناتك</string>
     <string name="nutrition_needs_note">تقدير وفق معادلة Mifflin-St Jeor وليس نصيحة طبية، ولا يناسب الحمل أو الرضاعة. إذا كانت لديك حالة صحية أو سبق أن عانيت من اضطراب في الأكل، فاسأل طبيبًا أو أخصائي تغذية. تبقى بياناتك على هذا الهاتف.</string>
-    <string name="nutrition_add_to_day">أضف إلى يومي</string>
-    <string name="nutrition_added_to_day">أُضيف إلى تغذيتي</string>
     <string name="nutrition_servings_eaten">كم حصة أكلت؟</string>
     <string name="nutrition_servings_hint">%1$d kcal تُضاف إلى تغذيتي</string>
     <string name="nutrition_home_today">%1$d من %2$d kcal اليوم</string>
@@ -110,5 +108,8 @@
     <string name="nutrition_reason_saved">محفوظة</string>
     <string name="nutrition_reason_protein">غنية بالبروتين</string>
     <string name="nutrition_reason_fibre">غنية بالألياف</string>
+    <string name="nutrition_scan_saved">حُفظت الوجبة في تغذيتي، وتُحفظ التغييرات التي تجريها هنا أيضًا.</string>
+    <string name="nutrition_scan_not_saved">لم تحدد أي طعام، لذلك لم يُحفظ شيء.</string>
+    <string name="nutrition_scan_undone">أُزيلت من تغذيتي</string>
     <string name="nutrition_home_calories">%1$d kcal اليوم</string>
 </resources>

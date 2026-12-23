@@ -232,7 +232,7 @@
     <string name="kitchen_meal_title">Scan your meal</string>
     <string name="kitchen_meal_subtitle">Calories, protein, carbs and fat</string>
     <string name="kitchen_meal_analyzing">Estimating the nutrition…</string>
-    <string name="kitchen_meal_intro">Photograph your plate from above, with a fork or spoon beside it for scale. We\'ll estimate the calories, protein, carbs and fat of each food.</string>
+    <string name="kitchen_meal_intro">Photograph your plate from above, with a fork or spoon beside it for scale. We\'ll estimate the calories, protein, carbs and fat of each food. We\'ll save it in My nutrition, and you can undo that.</string>
     <string name="kitchen_meal_calories">%1$d kcal</string>
     <string name="kitchen_meal_grams">%1$d g</string>
     <string name="kitchen_meal_protein">Protein</string>
