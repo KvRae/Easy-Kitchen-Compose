@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meals.components
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -140,7 +141,7 @@ fun FilterBottomSheet(
                                 tempFilter.copy(categories = tempFilter.categories + category)
                             }
                         },
-                        label = { Text(category) },
+                        label = { Text(LocalRecipeTexts.current.category(category)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -176,7 +177,7 @@ fun FilterBottomSheet(
                                 tempFilter.copy(areas = tempFilter.areas + area)
                             }
                         },
-                        label = { Text(area) },
+                        label = { Text(LocalRecipeTexts.current.area(area)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer

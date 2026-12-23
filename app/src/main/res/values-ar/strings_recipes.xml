@@ -108,6 +108,7 @@
     <string name="recipes_credit_recipe">الوصفة: %1$s</string>
     <string name="recipes_credit_photo">الصورة: %1$s</string>
     <string name="recipes_credit_changes">مقتبسة من الأصل. الوقت والمستوى والسعرات تقديرية.</string>
+    <string name="recipes_credit_translated">النص مترجم من الإنجليزية</string>
     <string name="recipes_share_recipe">مشاركة الوصفة</string>
     <string name="recipes_remove_saved">إزالة من المحفوظات</string>
     <string name="recipes_save_recipe">حفظ الوصفة</string>

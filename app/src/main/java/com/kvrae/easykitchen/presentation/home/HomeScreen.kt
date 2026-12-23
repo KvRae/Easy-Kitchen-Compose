@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -281,8 +282,12 @@ private fun HomeContent(
                         subtitle = when {
                             !usingUp -> stringResource(R.string.shell_ready_or_close)
                             dashboard.useSoon.size >= 2 ->
-                                stringResource(R.string.shell_before_spoils_two, dashboard.useSoon[0], dashboard.useSoon[1])
-                            else -> stringResource(R.string.shell_before_spoils_one, dashboard.useSoon.firstOrNull().orEmpty())
+                                stringResource(
+                                    R.string.shell_before_spoils_two,
+                                    LocalRecipeTexts.current.ingredient(dashboard.useSoon[0]),
+                                    LocalRecipeTexts.current.ingredient(dashboard.useSoon[1])
+                                )
+                            else -> stringResource(R.string.shell_before_spoils_one, LocalRecipeTexts.current.ingredient(dashboard.useSoon.firstOrNull()))
                         },
                         modifier = pad
                     )
@@ -292,10 +297,10 @@ private fun HomeContent(
                             RecipeCard(
                                 title = meal.strMeal,
                                 image = meal.strMealThumb,
-                                meta = meal.strArea.cleanArea(),
+                                meta = meal.strArea.cleanArea()?.let(LocalRecipeTexts.current::area),
                                 badge = when {
                                     pick.usesSoon.isNotEmpty() -> CardBadge(
-                                        stringResource(R.string.shell_badge_uses, pick.usesSoon.first().lowercase()),
+                                        stringResource(R.string.shell_badge_uses, LocalRecipeTexts.current.ingredient(pick.usesSoon.first()).lowercase()),
                                         Icons.Rounded.Timer,
                                         strong = true
                                     )
@@ -418,7 +423,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
                     RecipeCard(
                         title = meal.strMeal,
                         image = meal.strMealThumb,
-                        meta = meal.strArea.cleanArea(),
+                        meta = meal.strArea.cleanArea()?.let(LocalRecipeTexts.current::area),
                         isSaved = meal.idResponse in savedIds,
                         onToggleSave = { actions.toggleSave(meal) },
                         onClick = { actions.openMeal(meal.idResponse) }
@@ -550,7 +555,7 @@ private fun TodayCard(
             model = next.image,
             placeholder = mealPlaceholder(next.name),
             error = mealPlaceholder(next.name),
-            contentDescription = next.name,
+            contentDescription = LocalRecipeTexts.current.meal(next.name),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
@@ -589,7 +594,7 @@ private fun TodayCard(
             verticalAlignment = Alignment.Bottom
         ) {
             Text(
-                next.name,
+                LocalRecipeTexts.current.meal(next.name),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,

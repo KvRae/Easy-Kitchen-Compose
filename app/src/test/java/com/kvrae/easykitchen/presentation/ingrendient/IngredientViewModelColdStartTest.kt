@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.ingrendient
 
+import com.kvrae.easykitchen.data.repository.FakeRecipeTexts
 import android.util.Log
 import com.kvrae.easykitchen.data.remote.dto.IngredientResponse
 import com.kvrae.easykitchen.data.repository.IngredientRepository
@@ -60,6 +61,7 @@ class IngredientViewModelColdStartTest {
             RemoveFromPantryUseCase(pantry),
             ClearPantryUseCase(pantry),
             SetPantryExpiryUseCase(pantry),
+            FakeRecipeTexts(),
         )
     }
 

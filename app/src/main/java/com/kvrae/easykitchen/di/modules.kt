@@ -1,5 +1,11 @@
 package com.kvrae.easykitchen.di
 
+import org.koin.android.ext.koin.androidContext
+import java.io.File
+import com.kvrae.easykitchen.data.repository.RecipeTextsRepositoryImpl
+import com.kvrae.easykitchen.data.repository.RecipeTextsRepository
+import com.kvrae.easykitchen.data.remote.datasource.TranslationRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.remote.datasource.TranslationRemoteDataSource
 import android.util.Log
 import com.kvrae.easykitchen.BuildConfig
 import com.kvrae.easykitchen.data.remote.datasource.AccountRemoteDataSource
@@ -200,6 +206,8 @@ val dataModule = module {
     single<CategoryRepository> { CategoryRepositoryImpl(get(), get()) }
 
     single<MealRemoteDataSource> {MealsRemoteDataSourceImpl(get())}
+    single<TranslationRemoteDataSource> { TranslationRemoteDataSourceImpl(get()) }
+    single<RecipeTextsRepository> { RecipeTextsRepositoryImpl(get(), File(androidContext().filesDir, "translations")) }
 
     single<MealRepository> {
         MealRepositoryImpl(
@@ -311,8 +319,8 @@ val domainModule = module {
 val presentationModule = module {
     viewModel { SplashViewModel(get<PingServerUseCase>(), get<UserPreferencesRepository>()) }
     viewModel { OnboardingViewModel(get<UserPreferencesRepository>()) }
-    viewModel { MealsViewModel(get(), get(), get(), get(), get(), get()) }
-    single { IngredientViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { MealsViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    single { IngredientViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { FilteredMealsViewModel(get(), get(), get(), get(), get()) }
     viewModel { LoginViewModel(
         get<LoginUseCase>(),

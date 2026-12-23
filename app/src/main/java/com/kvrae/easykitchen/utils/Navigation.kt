@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.utils
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ProvideRecipeTexts
 import android.util.Log
 import androidx.compose.ui.platform.LocalContext
 import androidx.credentials.ClearCredentialStateRequest
@@ -48,7 +49,8 @@ import org.koin.compose.viewmodel.koinViewModel
 // setting the navigation composable
 @Composable
 fun App() {
-    Navigation()
+    val isNetworkOn = rememberNetworkConnectivity()
+    ProvideRecipeTexts(isNetworkOn) { Navigation(isNetworkOn) }
 }
 
 // App Navigation routes
@@ -129,11 +131,10 @@ sealed class Screen(
 
 // setting the navigation composable
 @Composable
-fun Navigation() {
+fun Navigation(isNetworkOn: Boolean) {
     val mealsViewModel = koinViewModel<MealsViewModel>()
     val userPreferencesManager: UserPreferencesManager = koinInject()
     val sessionManager: SessionManager = koinInject()
-    val isNetworkOn = rememberNetworkConnectivity()
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current

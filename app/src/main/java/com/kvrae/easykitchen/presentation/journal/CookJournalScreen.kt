@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.kvrae.easykitchen.R
@@ -128,7 +129,7 @@ fun CookJournalScreen(navController: NavController) {
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text(stringResource(R.string.kitchen_journal_remove_title)) },
-            text = { Text(stringResource(R.string.kitchen_journal_remove_body, log.mealName, log.cookedOn)) },
+            text = { Text(stringResource(R.string.kitchen_journal_remove_body, LocalRecipeTexts.current.meal(log.mealName), log.cookedOn)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.delete(log.id)
@@ -255,7 +256,7 @@ private fun LogRow(log: CookLog, onClick: () -> Unit, onDelete: () -> Unit) {
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(log.mealName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(LocalRecipeTexts.current.meal(log.mealName), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(dateLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 log.rating?.let { stars ->

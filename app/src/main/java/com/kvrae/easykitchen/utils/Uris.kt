@@ -7,6 +7,7 @@ const val BASE_URL =  BuildConfig.BASE_URL
 
 const val INGREDIENT_IMAGE_URL = "https://www.themealdb.com/images/ingredients/"
 const val CATEGORIES_URL = "${BASE_URL}categories"
+const val TRANSLATIONS_URL = "${BASE_URL}translations"
 const val INGREDIENTS_URL = "${BASE_URL}ingredients"
 const val MEALS_URL = "${BASE_URL}food"
 

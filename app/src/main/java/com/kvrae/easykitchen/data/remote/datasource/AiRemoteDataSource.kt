@@ -21,6 +21,7 @@ import com.kvrae.easykitchen.domain.model.ScannedMeal
 import com.kvrae.easykitchen.utils.AI_CHAT_URL
 import com.kvrae.easykitchen.utils.AI_LIMITS_URL
 import com.kvrae.easykitchen.utils.AI_SCAN_URL
+import com.kvrae.easykitchen.utils.withLatinDigits
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
@@ -68,7 +69,7 @@ class AiRemoteDataSourceImpl(
             contentType(ContentType.Application.Json)
             setBody(AiChatRequest(message))
         }
-    }.read()
+    }.read<AiChatResponse>().let { it.copy(reply = it.reply.withLatinDigits()) }
 
     override suspend fun chatQuota(): AiQuota = request {
         client.get(AI_LIMITS_URL) { identify(it) }

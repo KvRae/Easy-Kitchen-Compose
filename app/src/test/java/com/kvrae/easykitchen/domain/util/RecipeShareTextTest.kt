@@ -82,4 +82,13 @@ class RecipeShareTextTest {
         assertTrue(msg.contains("Vidéo : https://youtube.com/watch?v=x"))
         assertTrue(msg.endsWith("Partagé depuis Easy Kitchen"))
     }
+
+    @Test
+    fun `a translated recipe says so next to its credit`() {
+        val credited = curry.copy(credit = RecipeCredit(source = "Wikibooks Cookbook", license = "CC BY-SA 4.0"))
+        val note = ShareLabels(translated = "Texte traduit")
+        assertTrue(RecipeShareText.message(credited, emptyList(), note).contains("CC BY-SA 4.0 · Texte traduit"))
+        assertFalse(RecipeShareText.message(credited, emptyList()).contains("Texte traduit"))
+        assertFalse(RecipeShareText.message(curry, emptyList(), note).contains("Texte traduit"))
+    }
 }

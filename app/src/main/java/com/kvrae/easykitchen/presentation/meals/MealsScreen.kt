@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.background
@@ -103,7 +104,7 @@ fun MealsScreen(
                     }
                     items(filterOptions.availableCategories, key = { it }) { category ->
                         val selected = category in currentFilter.categories
-                        CategoryChip(category, selected) {
+                        CategoryChip(LocalRecipeTexts.current.category(category), selected) {
                             viewModel.applyFilter(
                                 currentFilter.copy(categories = if (selected) emptySet() else setOf(category))
                             )

@@ -117,8 +117,8 @@ fun LanguageTransitionHost(content: @Composable () -> Unit) {
 fun isShowingNonEnglish(): Boolean = LocalConfiguration.current.locales[0].language != "en"
 
 /**
- * Explains that recipes and most ingredient names stay in English: they come from an English
- * recipe library, and only the app itself is translated. Shown next to the language choices.
+ * Explains that recipes are translated from an English library, so a new one may appear in English
+ * at first. Shown next to the language choices.
  */
 @Composable
 fun EnglishContentNote(modifier: Modifier = Modifier) {

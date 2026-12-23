@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import java.util.Locale
+import java.text.Collator
+import com.kvrae.easykitchen.domain.model.RecipeTexts
+import com.kvrae.easykitchen.data.repository.RecipeTextsRepository
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,6 +36,7 @@ class MealsViewModel(
     private val getSavedMealsUseCase: GetSavedMealsUseCase,
     observeDietProfile: ObserveDietProfileUseCase,
     private val checkMealDiet: CheckMealDietUseCase,
+    private val recipeTexts: RecipeTextsRepository,
 ) : ViewModel() {
 
     private val _dietProfile = MutableStateFlow(DietProfile())
@@ -95,6 +100,8 @@ class MealsViewModel(
     init {
         fetchMeals()
         refreshSavedMeals()
+        // Names sort and match differently in each language
+        viewModelScope.launch { recipeTexts.texts.collect { applyFilter(_currentFilter.value) } }
         viewModelScope.launch {
             observeDietProfile().collect { profile ->
                 _dietProfile.value = profile
@@ -151,6 +158,7 @@ class MealsViewModel(
     fun applyFilter(filter: MealFilter) {
         viewModelScope.launch {
             _currentFilter.value = filter
+            val texts = recipeTexts.texts.value
             var filtered = _meals.value
             // Nothing to filter yet: keep showing the loading or error state
             if (filtered.isEmpty()) return@launch
@@ -158,12 +166,7 @@ class MealsViewModel(
             // Apply search query filter
             if (filter.searchQuery.isNotBlank()) {
                 filtered = filtered.filter { meal ->
-                    meal.strMeal?.contains(filter.searchQuery, ignoreCase = true) == true ||
-                            meal.strCategory?.contains(
-                                filter.searchQuery,
-                                ignoreCase = true
-                            ) == true ||
-                            meal.strArea?.contains(filter.searchQuery, ignoreCase = true) == true
+                    texts.matchesMeal(filter.searchQuery, meal.strMeal, meal.strArea, meal.strCategory)
                 }
             }
 
@@ -196,10 +199,10 @@ class MealsViewModel(
 
             // Apply sorting
             filtered = when (filter.sortBy) {
-                SortOption.NAME_ASC -> filtered.sortedBy { it.strMeal }
-                SortOption.NAME_DESC -> filtered.sortedByDescending { it.strMeal }
-                SortOption.CATEGORY -> filtered.sortedBy { it.strCategory }
-                SortOption.AREA -> filtered.sortedBy { it.strArea }
+                SortOption.NAME_ASC -> filtered.sortedByText(texts) { texts.meal(it.strMeal) }
+                SortOption.NAME_DESC -> filtered.sortedByText(texts) { texts.meal(it.strMeal) }.asReversed()
+                SortOption.CATEGORY -> filtered.sortedByText(texts) { texts.category(it.strCategory) }
+                SortOption.AREA -> filtered.sortedByText(texts) { texts.area(it.strArea) }
             }
 
             if (filtered.isEmpty()) {
@@ -208,6 +211,16 @@ class MealsViewModel(
                 _filteredMeals.value = filtered
                 _mealState.value = MealState.Success(filtered)
             }
+        }
+    }
+
+    /** Alphabetical order of the app's language, so É sorts with E. English keeps the plain order it always had. */
+    private suspend fun List<MealResponse>.sortedByText(texts: RecipeTexts, text: (MealResponse) -> String): List<MealResponse> {
+        if (texts.isEnglish) return sortedBy(text)
+        val list = this
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val collator = Collator.getInstance(Locale.forLanguageTag(texts.language))
+            list.map { it to collator.getCollationKey(text(it)) }.sortedBy { it.second }.map { it.first }
         }
     }
 
@@ -251,9 +264,7 @@ class MealsViewModel(
                 meals.value
             } else {
                 meals.value.filter { meal ->
-                    meal.strMeal?.contains(query, ignoreCase = true) == true ||
-                            meal.strArea?.contains(query, ignoreCase = true) == true ||
-                            meal.strCategory?.contains(query, ignoreCase = true) == true
+                    recipeTexts.texts.value.matchesMeal(query, meal.strMeal, meal.strArea, meal.strCategory)
                 }
             }
         }
