@@ -34,6 +34,7 @@
     <string name="account_google_unavailable">Google Sign-In unavailable. Try regular login.</string>
     <string name="account_google_auth_service_unavailable">Auth service unavailable. Try again later.</string>
     <string name="account_google_failed">Google sign-in failed</string>
+    <string name="account_google_email_in_use">This email already has an account. Log in with your password.</string>
     <string name="account_register_title">Join us</string>
     <string name="account_register_subtitle">Create your account to discover delicious recipes</string>
     <string name="account_register_username_label">Username</string>

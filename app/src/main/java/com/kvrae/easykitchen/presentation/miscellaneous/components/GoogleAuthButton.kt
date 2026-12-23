@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -73,7 +74,7 @@ fun GoogleAuthButton(
                 shape = RoundedCornerShape(12.dp)
             )
             .background(MaterialTheme.colorScheme.surface)
-            .clickable {
+            .clickable(enabled = googleAuthState !is GoogleAuthState.Loading) {
                 activity?.let { viewModel.signIn(it, clientId) }
             },
         contentAlignment = Alignment.Center
@@ -85,6 +86,12 @@ fun GoogleAuthButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Waking the server can take a minute
+            if (googleAuthState is GoogleAuthState.Loading) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                return@Row
+            }
+
             // Google Icon
             Icon(
                 painter = painterResource(R.drawable.ic_google),

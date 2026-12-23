@@ -55,7 +55,6 @@ import com.kvrae.easykitchen.data.repository.UserPreferencesRepositoryImpl
 import com.kvrae.easykitchen.data.util.SystemDateProvider
 import com.kvrae.easykitchen.domain.repository.UserPreferencesRepository
 import com.kvrae.easykitchen.domain.usecases.AddMealToPlanUseCase
-import com.kvrae.easykitchen.domain.usecases.BuildGoogleCredentialRequestUseCase
 import com.kvrae.easykitchen.domain.usecases.BuildShoppingListUseCase
 import com.kvrae.easykitchen.domain.usecases.ClearShoppingChecksUseCase
 import com.kvrae.easykitchen.domain.usecases.ClearWeekPlanUseCase
@@ -94,7 +93,7 @@ import com.kvrae.easykitchen.domain.usecases.GetIngredientsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetUserLocationUseCase
-import com.kvrae.easykitchen.domain.usecases.HandleGoogleCredentialResultUseCase
+import com.kvrae.easykitchen.domain.usecases.GoogleSignInUseCase
 import com.kvrae.easykitchen.domain.usecases.LoginUseCase
 import com.kvrae.easykitchen.domain.usecases.PingServerUseCase
 import com.kvrae.easykitchen.domain.usecases.RegisterUseCase
@@ -196,7 +195,7 @@ val dataModule = module {
         com.kvrae.easykitchen.data.repository.CookLogRepositoryImpl(get())
     }
 
-    single<AuthRepository> { AuthRepositoryImpl(get()) }
+    single<AuthRepository> { AuthRepositoryImpl() }
 
     single<DeviceIdProvider> { DeviceIdProvider { get<UserPreferencesManager>().aiDeviceId() } }
     single<AiRemoteDataSource> { AiRemoteDataSourceImpl(get(), get()) }
@@ -254,8 +253,7 @@ val domainModule = module {
     factory { AddToShoppingListUseCase(get()) }
     factory { RemoveShoppingExtraUseCase(get()) }
     factory { MoveBoughtToPantryUseCase(get()) }
-    factory { BuildGoogleCredentialRequestUseCase() }
-    factory { HandleGoogleCredentialResultUseCase(get()) }
+    factory { GoogleSignInUseCase(get(), get()) }
     factory { AskChefUseCase(get()) }
     factory { ObserveChefLimitUseCase(get()) }
     factory { RefreshChefLimitUseCase(get()) }
@@ -308,10 +306,13 @@ val presentationModule = module {
     }
     viewModel {
         GoogleAuthViewModel(
-            get<BuildGoogleCredentialRequestUseCase>(),
-            get<HandleGoogleCredentialResultUseCase>(),
-            get<UserPreferencesManager>(),
-            get()
+            get<GoogleSignInUseCase>(),
+            { user ->
+                val preferences = get<UserPreferencesManager>()
+                preferences.saveUsername(user.username.orEmpty())
+                preferences.saveEmail(user.email.orEmpty())
+                preferences.saveLoginState(true)
+            },
         )
     }
     viewModel {
