@@ -27,4 +27,10 @@ data class FoodLog(
     val fibre: Double? = null,
     val sugar: Double? = null,
     val createdAt: Long = 0,
-)
+) {
+    /** The same food, [factor] times as much of it. */
+    fun times(factor: Double) = copy(
+        calories = calories * factor, protein = protein?.times(factor), carbs = carbs?.times(factor),
+        fat = fat?.times(factor), fibre = fibre?.times(factor), sugar = sugar?.times(factor),
+    )
+}

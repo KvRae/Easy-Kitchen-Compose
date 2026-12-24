@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.channels.Channel
 import com.kvrae.easykitchen.domain.usecases.DeleteFoodUseCase
 import com.kvrae.easykitchen.data.local.entity.FoodLog
 import kotlinx.coroutines.sync.withLock
@@ -49,9 +52,13 @@ sealed interface ScanState {
         val portion: Double = 1.0,
         val excluded: Set<Int> = emptySet(),
         val time: EatingTime = EatingTime.atHour(LocalTime.now().hour),
+        /** Being estimated again for the dish the user named. */
+        val isCorrecting: Boolean = false,
     ) : ScanState {
-        val total: Nutrition = meal.foods
-            .filterIndexed { index, _ -> index !in excluded }
+        private val included = meal.foods.filterIndexed { index, _ -> index !in excluded }
+        /** The weight of everything on the photo, before [portion]. */
+        val wholeGrams: Double = included.sumOf { it.grams }
+        val total: Nutrition = included
             .fold(Nutrition()) { sum, food -> sum + food.nutrition } * portion
         val isSaved: Boolean get() = total.calories > 0
     }
@@ -79,6 +86,10 @@ class FoodScanViewModel(
     private var lastSource: ScanSource = ScanSource.FRIDGE
     private var lastLanguage: String = "en"
     private var lastUnnamed: String = ""
+    private var lastDish: String = ""
+
+    private val _messages = Channel<UiText>(Channel.BUFFERED)
+    val messages: Flow<UiText> = _messages.receiveAsFlow()
 
     /** The row of the meal on screen. Only used inside [logLock], so that quick changes are saved in order. */
     private var logged: FoodLog? = null
@@ -86,15 +97,16 @@ class FoodScanViewModel(
 
     /**
      * [language] is for the names in a meal, which aren't matched with the app's ingredients.
-     * A meal goes in the food log at once, as [unnamed] when the AI gave no name.
+     * A meal goes in the food log at once, as [unnamed] when the AI gave no name. [dish] is what the user says it is.
      */
-    fun analyze(jpeg: ByteArray, source: ScanSource, knownIngredients: List<String>, language: String = "en", unnamed: String = "") {
+    fun analyze(jpeg: ByteArray, source: ScanSource, knownIngredients: List<String>, language: String = "en", unnamed: String = "", dish: String = "") {
         if (_state.value == ScanState.Analyzing) return
         lastImage = jpeg
         lastKnown = knownIngredients
         lastSource = source
         lastLanguage = language
         lastUnnamed = unnamed
+        lastDish = dish.trim()
         _state.value = ScanState.Analyzing
         viewModelScope.launch {
             _state.value = if (source == ScanSource.MEAL) analyzeMeal(jpeg, language) else scanFood(jpeg, source).fold(
@@ -113,7 +125,7 @@ class FoodScanViewModel(
         }
     }
 
-    private suspend fun analyzeMeal(jpeg: ByteArray, language: String): ScanState = scanMeal(jpeg, language).fold(
+    private suspend fun analyzeMeal(jpeg: ByteArray, language: String): ScanState = scanMeal(jpeg, language, lastDish).fold(
         onSuccess = { meal ->
             if (meal.foods.isEmpty()) ScanState.Error(UiText.Res(R.string.kitchen_scan_no_food), canRetry = false)
             else ScanState.Meal(meal, LocalDate.parse(dateProvider.todayKey()))
@@ -145,9 +157,38 @@ class FoodScanViewModel(
         changeMeal(meal.copy(excluded = if (index in meal.excluded) meal.excluded - index else meal.excluded + index))
     }
 
+    /** Only the name: the amounts stay. */
+    fun renameDish(name: String) {
+        val scanned = _state.value as? ScanState.Meal ?: return
+        if (name.isBlank() || scanned.isCorrecting) return
+        changeMeal(scanned.copy(meal = scanned.meal.copy(dish = name.trim())))
+    }
+
+    /** Estimates the same photo again as [name], which counts as a scan. The meal stays as it was if that fails. */
+    fun correctDish(name: String) {
+        val scanned = _state.value as? ScanState.Meal ?: return
+        val image = lastImage ?: return
+        if (name.isBlank() || scanned.isCorrecting) return
+        _state.value = scanned.copy(isCorrecting = true)
+        viewModelScope.launch {
+            val result = scanMeal(image, lastLanguage, name.trim())
+            // Undone, or another photo, while waiting
+            val current = (_state.value as? ScanState.Meal)?.takeIf { lastImage === image } ?: return@launch
+            val corrected = result.getOrNull()?.takeIf { it.foods.isNotEmpty() }
+            if (corrected != null) {
+                lastDish = name.trim()
+                changeMeal(ScanState.Meal(corrected.copy(dish = corrected.dish.ifBlank { lastDish }), current.date, current.portion, time = current.time))
+            } else {
+                _state.value = current.copy(isCorrecting = false)
+                val error = result.exceptionOrNull()
+                _messages.send(if (error == null) UiText.Res(R.string.kitchen_scan_no_food) else aiErrorText(error, limitReached = R.plurals.kitchen_scan_limit_reached))
+            }
+        }
+    }
+
     /** Retries the same photo (no new picture needed). */
     fun retry() {
-        lastImage?.let { analyze(it, lastSource, lastKnown, lastLanguage, lastUnnamed) }
+        lastImage?.let { analyze(it, lastSource, lastKnown, lastLanguage, lastUnnamed, lastDish) }
     }
 
     fun onImageError(message: UiText) {

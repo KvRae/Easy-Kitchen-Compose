@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCard
 import com.kvrae.easykitchen.utils.Screen
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeCard
@@ -102,6 +103,7 @@ fun NutritionScreen(navController: NavController) {
     val snackbar = LocalAppSnackbar.current
     val texts = LocalRecipeTexts.current
     var adding by rememberSaveable { mutableStateOf(false) }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LifecycleResumeEffect(Unit) {
         viewModel.onShown()
@@ -149,6 +151,7 @@ fun NutritionScreen(navController: NavController) {
                     item(key = "ideas") { SuggestionsRow(ideas, state.goal) { id -> navController.navigate("${Screen.MealDetailsScreen.route}/$id") } }
                 }
                 if (state.foods.isEmpty()) item(key = "empty") { Hint(stringResource(R.string.nutrition_empty_day)) }
+                else item(key = "edit_hint") { Hint(stringResource(R.string.nutrition_edit_hint)) }
                 EatingTime.entries.forEach { time ->
                     val foods = state.foods.filter { EatingTime.fromName(it.time) == time }
                     if (foods.isNotEmpty()) {
@@ -158,7 +161,7 @@ fun NutritionScreen(navController: NavController) {
                         items(foods, key = { it.id }) { food ->
                             // Recipe names are stored in English; scanned and typed ones as they are
                             val name = if (food.mealId != null) texts.meal(food.name) else food.name
-                            FoodRow(name, food, onRemove = {
+                            FoodRow(name, food, onEdit = { editingId = food.id }, onRemove = {
                                 viewModel.remove(food)
                                 snackbar.show(context.getString(R.string.recipes_removed, name), context.getString(R.string.recipes_undo)) {
                                     viewModel.undoRemove(food)
@@ -183,6 +186,17 @@ fun NutritionScreen(navController: NavController) {
         }
     }
 
+    state.foods.find { it.id == editingId }?.let { food ->
+        EditFoodSheet(
+            food = food,
+            shownName = if (food.mealId != null) texts.meal(food.name) else food.name,
+            onDismiss = { editingId = null },
+            onSave = {
+                viewModel.change(it)
+                editingId = null
+            }
+        )
+    }
     if (adding) {
         AddFoodSheet(
             date = state.range.date,
@@ -411,12 +425,12 @@ private fun NutrientBar(label: Int, grams: Double, target: Double?, color: Color
 }
 
 @Composable
-private fun FoodRow(name: String, food: FoodLog, onRemove: () -> Unit) {
+private fun FoodRow(name: String, food: FoodLog, onEdit: () -> Unit, onRemove: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            .kitchenCard()
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.nutrition_edit_food), onClick = onEdit)
             .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

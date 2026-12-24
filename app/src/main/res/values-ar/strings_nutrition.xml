@@ -113,4 +113,7 @@
     <string name="nutrition_scan_undone">أُزيلت من تغذيتي</string>
     <string name="nutrition_home_calories">%1$d kcal اليوم</string>
     <string name="nutrition_drinks_short">المشروبات</string>
+    <string name="nutrition_edit_food">عدّل هذا الطعام</string>
+    <string name="nutrition_edit_portion">كم أكلت من هذه الكمية (%1$d سعرة)؟</string>
+    <string name="nutrition_edit_hint">اضغط على طعام لتغيير الكمية التي أكلتها.</string>
 </resources>

@@ -181,6 +181,37 @@ class FoodScanViewModelTest {
     }
 
     @Test
+    fun `naming the dish estimates the same photo again and changes the saved row`() {
+        val paste = MealFood("Hummus", 200.0, Nutrition(400.0, 12.0, 30.0, 24.0), ScanConfidence.LOW)
+        val bsissa = MealFood("Bsissa", 150.0, Nutrition(600.0, 15.0, 70.0, 28.0), ScanConfidence.HIGH)
+        coEvery { scanRepo.scanMeal(any(), "en", "") } returns Result.success(ScannedMeal("Hummus", listOf(paste)))
+        coEvery { scanRepo.scanMeal(any(), "en", "bsissa") } returnsMany listOf(
+            Result.failure(AiException(AiProblem.OFFLINE)),
+            Result.success(ScannedMeal("Bsissa", listOf(bsissa))),
+        )
+        val vm = vm()
+        vm.analyze(byteArrayOf(3), ScanSource.MEAL, emptyList())
+        vm.setPortion(0.5)
+
+        // A failure keeps the meal as it was
+        vm.correctDish("bsissa")
+        assertEquals("Hummus", (vm.state.value as ScanState.Meal).meal.dish)
+        assertEquals(false, (vm.state.value as ScanState.Meal).isCorrecting)
+
+        vm.correctDish(" bsissa ")
+        val meal = vm.state.value as ScanState.Meal
+        assertEquals(0.5, meal.portion, 0.0)
+        assertEquals(300.0, meal.total.calories, 0.001)
+        val row = foodLog.food.value.single()
+        assertEquals("Bsissa", row.name)
+        assertEquals(300.0, row.calories, 0.001)
+
+        vm.renameDish("Bsissa with dates")
+        assertEquals("Bsissa with dates", foodLog.food.value.single().name)
+        assertEquals(300.0, foodLog.food.value.single().calories, 0.001)
+    }
+
+    @Test
     fun `undo removes only the meal just scanned`() {
         val rice = MealFood("Riz", 200.0, Nutrition(260.0, 5.0, 56.0, 1.0), ScanConfidence.HIGH)
         coEvery { scanRepo.scanMeal(any(), any()) } returns Result.success(ScannedMeal("Riz", listOf(rice)))
