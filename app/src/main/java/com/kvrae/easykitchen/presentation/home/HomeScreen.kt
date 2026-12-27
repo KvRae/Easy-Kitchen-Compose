@@ -68,6 +68,7 @@ import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.DietProfile
+import com.kvrae.easykitchen.domain.model.MealFilter
 import com.kvrae.easykitchen.domain.model.MealSlot
 import com.kvrae.easykitchen.presentation.diet.summaryText
 import com.kvrae.easykitchen.presentation.meals.MealsViewModel
@@ -90,7 +91,7 @@ private val SECTION_GAP = 12.dp
 
 /**
  * Home is ordered by what the user can act on right now: today's plan, what to cook from the
- * pantry (expiring items first), recipes they liked, saved ones, then ideas. Browsing and
+ * pantry (expiring items first), what other users shared, recipes they liked, saved ones, then ideas. Browsing and
  * search live in the Meals tab, so Home only links there.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,6 +133,10 @@ fun HomeScreen(
                     toggleSave = { meal -> mealsViewModel.toggleFavorite(meal) },
                     cook = { id -> navController.navigate("$COOK_MODE_ROUTE/$id") },
                     openMeals = { onOpenTab(MAIN_MEALS_ROUTE) },
+                    openCommunity = {
+                        mealsViewModel.applyFilter(MealFilter(communityOnly = true))
+                        onOpenTab(MAIN_MEALS_ROUTE)
+                    },
                     open = { route ->
                         // Plan and Pantry are tabs now: switch to them rather than stacking a copy.
                         when (route) {
@@ -158,6 +163,7 @@ private class HomeActions(
     val toggleSave: (MealResponse) -> Unit,
     val cook: (String) -> Unit,
     val openMeals: () -> Unit,
+    val openCommunity: () -> Unit,
     val open: (String) -> Unit,
 )
 
@@ -176,16 +182,19 @@ private fun HomeContent(
     val (timeTitle, allIdeas) = remember(meals) { timeMeals(meals) }
     val allLocal = remember(meals, area) { if (area == null) emptyList() else areaMeals(meals) }
     val allSaved = remember(meals, savedIds) { meals.filter { it.idResponse in savedIds } }
-    // Each recipe appears once on Home, in the most useful row it belongs to.
-    val (cookAgain, saved, ideas, local) = remember(dashboard, allSaved, allIdeas, allLocal) {
+    val community = remember(meals) { HomeDashboard.community(meals) }
+    // Each recipe appears once on Home, in the most useful row it belongs to. Only the community row is always
+    // complete, and what is in it can still be among the user's own (saved, cooked before).
+    val (cookAgain, saved, ideas, local) = remember(dashboard, allSaved, allIdeas, allLocal, community) {
         HomeDashboard.distinctRows(
-            listOf(dashboard.cookAgain, allSaved, allIdeas, allLocal),
+            listOf(dashboard.cookAgain, allSaved, allIdeas - community.toSet(), allLocal - community.toSet()),
             alreadyShown = dashboard.pantryPicks.map { it.match.meal.idResponse }.toSet()
         )
     }
     val pad = Modifier.padding(horizontal = 16.dp)
     // Row titles are resolved here: mealRow() runs outside composition.
     val timeTitleText = timeTitle.asString()
+    val communityTitle = stringResource(R.string.community_home_row)
     val cookAgainTitle = stringResource(R.string.shell_cook_again)
     val savedTitle = stringResource(R.string.shell_saved_for_later)
     val areaTitle = area?.let { stringResource(R.string.shell_taste_of, it) }
@@ -281,6 +290,17 @@ private fun HomeContent(
         }
 
         mealRow(
+            key = "community",
+            title = communityTitle,
+            seeAll = seeAll,
+            meals = community,
+            savedIds = savedIds,
+            actions = actions,
+            onSeeAll = actions.openCommunity,
+            showAuthor = true,
+        )
+
+        mealRow(
             key = "again",
             title = cookAgainTitle,
             seeAll = seeAll,
@@ -334,6 +354,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
     savedIds: Set<String>,
     actions: HomeActions,
     onSeeAll: () -> Unit,
+    /** Who shared it, instead of the cuisine. */
+    showAuthor: Boolean = false,
 ) {
     if (meals.isEmpty()) return
     item(key = key) {
@@ -350,7 +372,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.mealRow(
                     RecipeCard(
                         title = meal.strMeal,
                         image = meal.strMealThumb,
-                        meta = meal.strArea.cleanArea()?.let(LocalRecipeTexts.current::area),
+                        meta = if (showAuthor) stringResource(R.string.community_by, meal.credit?.author.orEmpty())
+                        else meal.strArea.cleanArea()?.let(LocalRecipeTexts.current::area),
                         isSaved = meal.idResponse in savedIds,
                         onToggleSave = { actions.toggleSave(meal) },
                         onClick = { actions.openMeal(meal.idResponse) }
