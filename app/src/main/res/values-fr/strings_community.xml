@@ -51,6 +51,7 @@
     <string name="community_report_picture">Mauvaise photo</string>
     <string name="community_report_offensive">Texte ou nom offensant</string>
     <string name="community_report_copied">Copiée de quelqu\'un d\'autre</string>
+    <string name="community_report_removal">Retirez ma photo ou ma recette, s\'il vous plaît</string>
     <string name="community_report_other">Autre chose</string>
     <string name="community_report_details">Dites-nous en plus (facultatif)</string>
     <string name="community_report_send">Envoyer le signalement</string>

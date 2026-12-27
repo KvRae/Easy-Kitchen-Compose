@@ -51,6 +51,7 @@
     <string name="community_report_picture">صورة خاطئة</string>
     <string name="community_report_offensive">نص أو اسم مسيء</string>
     <string name="community_report_copied">منسوخة من شخص آخر</string>
+    <string name="community_report_removal">أرجو إزالة صورتي أو وصفتي</string>
     <string name="community_report_other">شيء آخر</string>
     <string name="community_report_details">أخبرنا بالمزيد (اختياري)</string>
     <string name="community_report_send">أرسل البلاغ</string>
