@@ -123,7 +123,10 @@ class MealsViewModel(
     }
 
     /** Pull to refresh. Joins a load that is already running, e.g. while the server wakes up. */
-    fun refresh() = refresher.refresh {
+    fun refresh() = refresher.refresh { load() }
+
+    /** Asks the server for the recipes and returns when they are here. */
+    suspend fun load() {
         fetchMeals()
         loadJob?.join()
     }
@@ -179,6 +182,8 @@ class MealsViewModel(
                     texts.matchesMeal(filter.searchQuery, meal.strMeal, meal.strArea, meal.strCategory)
                 }
             }
+
+            if (filter.communityOnly) filtered = filtered.filter { it.credit?.author != null }
 
             // Apply category filter
             if (filter.categories.isNotEmpty()) {
@@ -245,7 +250,8 @@ class MealsViewModel(
         val areas = meals.mapNotNull { it.strArea }.distinct().sorted()
         _filterOptions.value = FilterOptions(
             availableCategories = categories,
-            availableAreas = areas
+            availableAreas = areas,
+            hasCommunityRecipes = meals.any { it.credit?.author != null }
         )
     }
 
@@ -264,6 +270,7 @@ class MealsViewModel(
         return filter.searchQuery.isNotBlank() ||
                 filter.categories.isNotEmpty() ||
                 filter.areas.isNotEmpty() ||
+                filter.communityOnly ||
                 filter.sortBy != SortOption.NAME_ASC
     }
 

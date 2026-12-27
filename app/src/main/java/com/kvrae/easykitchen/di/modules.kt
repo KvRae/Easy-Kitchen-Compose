@@ -1,5 +1,12 @@
 package com.kvrae.easykitchen.di
 
+import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSource
+import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.repository.CommunityRepository
+import com.kvrae.easykitchen.data.repository.CommunityRepositoryImpl
+import com.kvrae.easykitchen.presentation.community.ShareRecipeViewModel
+import com.kvrae.easykitchen.presentation.community.SharedRecipesViewModel
+import com.kvrae.easykitchen.presentation.community.ReportRecipeViewModel
 import com.kvrae.easykitchen.presentation.nutrition.MealSuggestionsViewModel
 import com.kvrae.easykitchen.domain.usecases.SuggestMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.SummarizeWaterUseCase
@@ -163,7 +170,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 /** Bump when the app reads more of each recipe, so that it downloads them once more. */
-private const val RECIPE_FIELDS_VERSION = 1
+private const val RECIPE_FIELDS_VERSION = 2
 
 val networkModule = module {
     single {
@@ -257,6 +264,9 @@ val dataModule = module {
     single<DeviceIdProvider> { DeviceIdProvider { get<UserPreferencesManager>().aiDeviceId() } }
     single<AiRemoteDataSource> { AiRemoteDataSourceImpl(get(), get(), get()) }
     single<ChefRepository> { ChefRepositoryImpl(get()) }
+
+    single<CommunityRemoteDataSource> { CommunityRemoteDataSourceImpl(get(), get(), get()) }
+    single<CommunityRepository> { CommunityRepositoryImpl(get(), File(androidContext().noBackupFilesDir, "recipe_draft.json")) }
 
     single<LocationRepository> { LocationRepositoryImpl(get()) }
 
@@ -399,6 +409,9 @@ val presentationModule = module {
             get(), get(), get(), get(), get(), get()
         )
     }
+    viewModel { ShareRecipeViewModel(get(), get<UserPreferencesManager>().username) }
+    viewModel { SharedRecipesViewModel(get()) }
+    viewModel { ReportRecipeViewModel(get()) }
     viewModel { DietProfileViewModel(get(), get()) }
     viewModel { NutritionViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { MealSuggestionsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }

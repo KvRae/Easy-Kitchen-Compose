@@ -209,6 +209,7 @@ private fun LazyGridScope.section(
             image = meal.strMealThumb,
             area = meal.strArea,
             category = meal.strCategory,
+            author = meal.credit?.author,
             isSaved = meal.idResponse in savedIds,
             onToggleSave = { onToggleSave(meal) },
             onClick = { onOpen(meal.idResponse) }
@@ -251,6 +252,7 @@ private fun LazyGridScope.pantrySections(
                     image = match.meal.strMealThumb,
                     area = match.meal.strArea,
                     category = match.meal.strCategory,
+                    author = match.meal.credit?.author,
                     badge = if (match.missing.isEmpty()) {
                         CardBadge(stringResource(R.string.recipes_badge_ready), Icons.Rounded.Check, strong = true)
                     } else {

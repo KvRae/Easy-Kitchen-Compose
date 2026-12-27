@@ -78,6 +78,10 @@ Everything eaten is one `FoodLog` row (`food_log`), kept on the phone: from a me
 
 `DietAnalyzer` finds allergens by words in English ingredient names. When recipes with new ingredients are added, check that it knows them: a missed allergen is worse than a false one.
 
+### Shared recipes
+
+Users share recipes from the form in `presentation/community`; `CommunityRepository` keeps the unsent `RecipeDraft` in a file. The backend has Gemini check, correct and translate each one, looks for a free photo, and then sends it with `/api/food` like any other recipe, with `credit.author` set. So a recipe can also disappear from the catalogue: screens must cope with a saved, planned or logged `mealId` that no longer exists. Only show the name in `credit.author`, never the account's email. Nothing is sent before the user agrees in `ShareConsentDialog`. "Report a problem" on every recipe page emails the owner; reports carry `X-Device-Id`, because several accounts on one phone count as one report.
+
 ### Accounts
 
 `SessionManager` (`data/session`) holds the tokens and renews them; use `sessionManager.authorized { token -> ... }` for requests that need the account. They are stored encrypted with a Keystore key and left out of backups. Signing up is two steps: details, then the emailed code (`EmailCodeFlow`), which creates the account. `ConfirmEmailScreen` does the same for accounts made before 1.2.

@@ -5,6 +5,8 @@ import kotlinx.serialization.Serializable
 /** Who made a recipe and its photo, and under which licences. Their licences require showing this. */
 @Serializable
 data class RecipeCredit(
+    /** The user who shared the recipe. Null for all the others. */
+    val author: String? = null,
     val source: String? = null,
     val license: String? = null,
     val licenseUrl: String? = null,

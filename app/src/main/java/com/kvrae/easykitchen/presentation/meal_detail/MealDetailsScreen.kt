@@ -1,5 +1,10 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Person
+import com.kvrae.easykitchen.presentation.community.ReportRecipeSheet
+import com.kvrae.easykitchen.presentation.community.ReportRecipeViewModel
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCardColor
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ActionTile
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardDivider
@@ -184,6 +189,8 @@ fun MealDetailsScreen(
 
     var showAddToPlan by remember { mutableStateOf(false) }
     var showLogCooked by remember { mutableStateOf(false) }
+    val reportViewModel = koinViewModel<ReportRecipeViewModel>()
+    var showReport by rememberSaveable(meal.id) { mutableStateOf(false) }
     var isSharing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -301,6 +308,14 @@ fun MealDetailsScreen(
                             Text(stringResource(R.string.recipes_view_original))
                         }
                     }
+                    TextButton(onClick = {
+                        reportViewModel.open()
+                        showReport = true
+                    }) {
+                        Icon(Icons.Rounded.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.community_report))
+                    }
                     meal.credit?.let { credit -> CreditSection(credit, isTranslated = !texts.isEnglish, onOpen = { openUrl(uri = it, context = context, snackbar = snackbar) }) }
                     Spacer(Modifier.height(8.dp))
                 }
@@ -320,6 +335,24 @@ fun MealDetailsScreen(
         }
     }
 
+    if (showReport) {
+        val reportState by reportViewModel.state.collectAsState()
+        ReportRecipeSheet(
+            recipeName = texts.meal(meal.name),
+            state = reportState,
+            onDismiss = { showReport = false },
+            onOpen = {
+                showReport = false
+                navController.navigate(it)
+            },
+            onSend = { reason, details ->
+                reportViewModel.send(meal.id.orEmpty(), reason, details) {
+                    showReport = false
+                    snackbar.show(context.getString(R.string.community_report_sent))
+                }
+            }
+        )
+    }
     if (showLogCooked) {
         val caloriesPerServing by remember(meal.id) { journalViewModel.caloriesPerServing(meal) }.collectAsState(initial = null)
         LogCookedDialog(
@@ -397,8 +430,14 @@ private fun Hero(meal: MealDetail, height: Dp, scrollPx: Int, collapse: Float) {
             )
             val area = meal.area?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
             val category = meal.category?.takeIf { it.isNotBlank() }
-            if (area != null || category != null) {
-                Row(modifier = Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val author = meal.credit?.author?.takeIf { it.isNotBlank() }
+            if (area != null || category != null || author != null) {
+                FlowRow(
+                    modifier = Modifier.padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    author?.let { HeroTag(Icons.Rounded.Person, stringResource(R.string.community_by, it)) }
                     area?.let { HeroTag(Icons.Rounded.Place, LocalRecipeTexts.current.area(it)) }
                     category?.let { HeroTag(Icons.Rounded.RestaurantMenu, LocalRecipeTexts.current.category(it)) }
                 }
@@ -709,7 +748,8 @@ private fun QuickActions(hasVideo: Boolean, onPlan: () -> Unit, onCooked: () -> 
 @Composable
 private fun CreditSection(credit: RecipeCredit, isTranslated: Boolean, onOpen: (String) -> Unit) {
     Column {
-        credit.recipeLine?.let { CreditLine(stringResource(R.string.recipes_credit_recipe, it), credit.licenseUrl, onOpen) }
+        if (credit.author != null) CreditLine(stringResource(R.string.community_credit, credit.author), null, onOpen)
+        else credit.recipeLine?.let { CreditLine(stringResource(R.string.recipes_credit_recipe, it), credit.licenseUrl, onOpen) }
         credit.photoLine?.let { CreditLine(stringResource(R.string.recipes_credit_photo, it), credit.photoPage, onOpen) }
         if (!credit.changes.isNullOrBlank()) CreditLine(stringResource(R.string.recipes_credit_changes), null, onOpen)
         if (isTranslated && credit.recipeLine != null) CreditLine(stringResource(R.string.recipes_credit_translated), null, onOpen)

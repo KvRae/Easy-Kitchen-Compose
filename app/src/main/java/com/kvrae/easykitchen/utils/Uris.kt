@@ -29,6 +29,10 @@ const val AI_CHAT_URL = "${BASE_URL}ai/chat"
 const val AI_SCAN_URL = "${BASE_URL}ai/scan"
 const val AI_LIMITS_URL = "${BASE_URL}ai/limits"
 
+// Recipes shared by users
+const val COMMUNITY_RECIPES_URL = "${BASE_URL}community/recipes"
+const val COMMUNITY_REPORTS_URL = "${BASE_URL}community/reports"
+
 // Server Health Check
 const val HEALTH_CHECK_URL = BASE_URL  // Ping base URL to wake up server
 
