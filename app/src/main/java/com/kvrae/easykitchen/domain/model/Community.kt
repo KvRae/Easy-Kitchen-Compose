@@ -24,5 +24,7 @@ enum class ReportReason(val code: String) {
     PICTURE("picture"),
     OFFENSIVE("offensive"),
     COPIED("copied"),
+    /** From someone who is in the photo or whose recipe it is. */
+    REMOVAL("removal"),
     OTHER("other"),
 }

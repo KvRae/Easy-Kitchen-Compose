@@ -51,6 +51,7 @@
     <string name="community_report_picture">Wrong picture</string>
     <string name="community_report_offensive">Offensive text or name</string>
     <string name="community_report_copied">Copied from someone else</string>
+    <string name="community_report_removal">Please remove my photo or recipe</string>
     <string name="community_report_other">Something else</string>
     <string name="community_report_details">Tell us more (optional)</string>
     <string name="community_report_send">Send report</string>

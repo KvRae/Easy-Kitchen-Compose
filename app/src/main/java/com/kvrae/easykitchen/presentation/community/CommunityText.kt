@@ -38,5 +38,6 @@ val ReportReason.labelRes: Int
         ReportReason.PICTURE -> R.string.community_report_picture
         ReportReason.OFFENSIVE -> R.string.community_report_offensive
         ReportReason.COPIED -> R.string.community_report_copied
+        ReportReason.REMOVAL -> R.string.community_report_removal
         ReportReason.OTHER -> R.string.community_report_other
     }
