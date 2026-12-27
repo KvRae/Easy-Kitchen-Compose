@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.data.remote.datasource
 
+import io.ktor.client.request.header
 import android.util.Log
 import com.kvrae.easykitchen.data.remote.dto.CommunityErrorResponse
 import com.kvrae.easykitchen.data.remote.dto.MySharedRecipes
@@ -35,6 +36,7 @@ interface CommunityRemoteDataSource {
 
 class CommunityRemoteDataSourceImpl(
     private val client: HttpClient,
+    private val device: DeviceIdProvider,
     private val session: SessionManager,
 ) : CommunityRemoteDataSource {
 
@@ -67,6 +69,8 @@ class CommunityRemoteDataSourceImpl(
     override suspend fun report(report: ReportRequest) {
         request(isAboutRecipe = true) { token ->
             client.post(COMMUNITY_REPORTS_URL) {
+                // Several accounts on one phone count as one report
+                header("X-Device-Id", device.deviceId())
                 bearerAuth(token)
                 contentType(ContentType.Application.Json)
                 setBody(report)

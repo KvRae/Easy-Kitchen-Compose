@@ -69,16 +69,32 @@ class CommunityViewModelsTest {
     fun `an incomplete recipe is not sent`() {
         val form = form()
         assertFalse(form.showMissing)
-        form.send("en")
+        form.ask()
         assertTrue(form.showMissing)
+        assertFalse(form.isAsking)
         assertTrue(server.shared.isEmpty())
+    }
+
+    @Test
+    fun `nothing is shared until the user agrees`() {
+        val form = form()
+        form.edit { brik }
+        form.confirm("en")
+        form.ask()
+        assertTrue(form.isAsking)
+        form.cancel()
+        form.confirm("en")
+        assertFalse(form.isSending)
+        assertTrue(server.shared.isEmpty())
+        assertEquals(brik, form.draft)
     }
 
     @Test
     fun `a sent recipe leaves an empty form, also next time`() {
         val form = form()
         form.edit { brik }
-        form.send("fr")
+        form.ask()
+        form.confirm("fr")
         waitFor { !form.isSending }
         assertEquals("fr", server.shared.single().language)
         assertTrue(form.draft!!.isBlank)
@@ -91,7 +107,8 @@ class CommunityViewModelsTest {
         server.problem = CommunityProblem.OFFLINE
         val form = form()
         form.edit { brik }
-        form.send("en")
+        form.ask()
+        form.confirm("en")
         waitFor { !form.isSending }
         assertEquals(CommunityProblem.OFFLINE, form.problem)
         assertEquals(brik, form.draft)

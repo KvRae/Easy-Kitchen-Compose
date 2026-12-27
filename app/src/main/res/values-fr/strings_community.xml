@@ -62,4 +62,9 @@
     <string name="community_error_not_found">Cette recette a déjà été retirée.</string>
     <string name="community_error_offline">Pas de connexion au serveur. Vérifiez votre connexion et réessayez.</string>
     <string name="community_error_unavailable">Le serveur ne peut pas répondre pour le moment. Réessayez bientôt.</string>
+    <string name="community_consent_title">Partager avec la communauté ?</string>
+    <string name="community_consent_body">Si elle est acceptée, tous les utilisateurs d\'Easy Kitchen verront cette recette avec votre nom, %1$s. Vous pouvez la retirer à tout moment.</string>
+    <string name="community_consent_body_no_name">Si elle est acceptée, tous les utilisateurs d\'Easy Kitchen verront cette recette avec votre nom d\'utilisateur. Vous pouvez la retirer à tout moment.</string>
+    <string name="community_consent_yes">Oui, partager</string>
+    <string name="community_consent_no">Pas maintenant</string>
 </resources>

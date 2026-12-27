@@ -62,4 +62,9 @@
     <string name="community_error_not_found">This recipe was already removed.</string>
     <string name="community_error_offline">No connection to the server. Check your internet and try again.</string>
     <string name="community_error_unavailable">The server can\'t answer right now. Try again in a moment.</string>
+    <string name="community_consent_title">Share with the community?</string>
+    <string name="community_consent_body">If it is accepted, everyone who uses Easy Kitchen will see this recipe with your name, %1$s. You can remove it at any time.</string>
+    <string name="community_consent_body_no_name">If it is accepted, everyone who uses Easy Kitchen will see this recipe with your username. You can remove it at any time.</string>
+    <string name="community_consent_yes">Yes, share it</string>
+    <string name="community_consent_no">Not now</string>
 </resources>

@@ -62,4 +62,9 @@
     <string name="community_error_not_found">سبق أن أُزيلت هذه الوصفة.</string>
     <string name="community_error_offline">لا يوجد اتصال بالخادم. تحقق من الإنترنت وحاول مجددًا.</string>
     <string name="community_error_unavailable">لا يستطيع الخادم الرد الآن. حاول مجددًا بعد قليل.</string>
+    <string name="community_consent_title">هل تريد المشاركة مع المجتمع؟</string>
+    <string name="community_consent_body">إذا قُبلت، فسيرى كل مستخدمي Easy Kitchen هذه الوصفة مع اسمك %1$s. يمكنك إزالتها في أي وقت.</string>
+    <string name="community_consent_body_no_name">إذا قُبلت، فسيرى كل مستخدمي Easy Kitchen هذه الوصفة مع اسم المستخدم الخاص بك. يمكنك إزالتها في أي وقت.</string>
+    <string name="community_consent_yes">نعم، شاركها</string>
+    <string name="community_consent_no">ليس الآن</string>
 </resources>

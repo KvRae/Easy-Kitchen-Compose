@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.community
 
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,9 +84,29 @@ fun ShareRecipeScreen(navController: NavController) {
         isSending = viewModel.isSending,
         problem = viewModel.problem,
         onEdit = viewModel::edit,
-        onSend = { viewModel.send(language) },
+        onSend = viewModel::ask,
         onBack = { navController.popBackStack() },
         onOpen = { navController.navigate(it) },
+    )
+    if (viewModel.isAsking) {
+        ShareConsentDialog(viewModel.publicName, onDismiss = viewModel::cancel, onConfirm = { viewModel.confirm(language) })
+    }
+}
+
+/** Making a recipe public is asked every time, because others may see it before it can be removed. */
+@Composable
+internal fun ShareConsentDialog(publicName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.community_consent_title)) },
+        text = {
+            Text(
+                if (publicName.isBlank()) stringResource(R.string.community_consent_body_no_name)
+                else stringResource(R.string.community_consent_body, publicName)
+            )
+        },
+        confirmButton = { Button(onClick = onConfirm) { Text(stringResource(R.string.community_consent_yes)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.community_consent_no)) } }
     )
 }
 

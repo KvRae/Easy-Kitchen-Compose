@@ -48,11 +48,13 @@ data class RecipeDraft(
     fun removeIngredient(id: Int) = copy(ingredients = ingredients.filterNot { it.id == id })
     fun removeStep(id: Int) = copy(steps = steps.filterNot { it.id == id })
 
+    /** Only for after the user has agreed to share it with everyone. */
     fun toRequest(language: String) = ShareRecipeRequest(
         name = name.trim(),
         ingredients = filledIngredients.map { SharedIngredient(it.name.trim(), it.measure.trim()) },
         steps = filledSteps.map { it.text.trim() },
         language = language,
+        consent = true,
         servings = servings.toIntOrNull()?.takeIf { it in 1..MAX_SERVINGS },
         minutes = minutes.toIntOrNull()?.takeIf { it in 1..MAX_MINUTES },
     )

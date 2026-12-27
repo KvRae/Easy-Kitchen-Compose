@@ -12,6 +12,8 @@ data class ShareRecipeRequest(
     val ingredients: List<SharedIngredient>,
     val steps: List<String>,
     val language: String,
+    /** The user agreed that everyone can see the recipe with their name. The server refuses it otherwise. */
+    val consent: Boolean,
     val servings: Int? = null,
     val minutes: Int? = null,
 )

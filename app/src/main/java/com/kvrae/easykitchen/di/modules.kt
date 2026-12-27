@@ -265,7 +265,7 @@ val dataModule = module {
     single<AiRemoteDataSource> { AiRemoteDataSourceImpl(get(), get(), get()) }
     single<ChefRepository> { ChefRepositoryImpl(get()) }
 
-    single<CommunityRemoteDataSource> { CommunityRemoteDataSourceImpl(get(), get()) }
+    single<CommunityRemoteDataSource> { CommunityRemoteDataSourceImpl(get(), get(), get()) }
     single<CommunityRepository> { CommunityRepositoryImpl(get(), File(androidContext().noBackupFilesDir, "recipe_draft.json")) }
 
     single<LocationRepository> { LocationRepositoryImpl(get()) }

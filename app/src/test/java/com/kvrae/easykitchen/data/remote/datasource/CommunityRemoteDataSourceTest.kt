@@ -34,7 +34,7 @@ import org.junit.Test
 
 class CommunityRemoteDataSourceTest {
     private val requests = mutableListOf<HttpRequestData>()
-    private val recipe = ShareRecipeRequest("Brik", listOf(SharedIngredient("Egg", "1")), listOf("Fry."), "fr")
+    private val recipe = ShareRecipeRequest("Brik", listOf(SharedIngredient("Egg", "1")), listOf("Fry."), "fr", consent = true)
 
     @Before
     fun setUp() {
@@ -57,6 +57,7 @@ class CommunityRemoteDataSourceTest {
             }
             surviveColdStart(retryDelayMillis = 1)
         },
+        device = { "device-1234567890" },
         session = signedIn(),
     )
 
@@ -74,7 +75,7 @@ class CommunityRemoteDataSourceTest {
         assertEquals("Bearer access-1", requests.single().headers["Authorization"])
         assertTrue(requests.single().url.toString().endsWith("community/recipes"))
         val sent = requests.single().body.toByteArray().decodeToString()
-        assertTrue(sent, sent.contains("\"ingredients\":[{\"name\":\"Egg\",\"measure\":\"1\"}]") && sent.contains("\"language\":\"fr\""))
+        assertTrue(sent, sent.contains("\"ingredients\":[{\"name\":\"Egg\",\"measure\":\"1\"}]") && sent.contains("\"language\":\"fr\"") && sent.contains("\"consent\":true"))
     }
 
     @Test
@@ -102,6 +103,12 @@ class CommunityRemoteDataSourceTest {
         assertEquals(CommunityProblem.NOT_FOUND, problem(source(404) { """{"error":"Recipe not found"}""" }) { remove("1") })
         // A server without this feature
         assertEquals(CommunityProblem.UNAVAILABLE, problem(source(404) { "{}" }) { share(recipe) })
+    }
+
+    @Test
+    fun `a report says which phone it comes from`() = runTest {
+        source(201) { "{}" }.report(ReportRequest("1", "wrong", ""))
+        assertEquals("device-1234567890", requests.single().headers["X-Device-Id"])
     }
 
     @Test

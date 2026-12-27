@@ -31,6 +31,9 @@ class ShareRecipeViewModel(
     /** Turns on after the first try to send, so that an empty form doesn't start with errors. */
     var showMissing by mutableStateOf(false)
         private set
+    /** Whether the user is being asked if everyone may see the recipe. */
+    var isAsking by mutableStateOf(false)
+        private set
     /** The name that others will see, like the server makes it. */
     var publicName by mutableStateOf("")
         private set
@@ -66,13 +69,21 @@ class ShareRecipeViewModel(
         keeping = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { community.keepDraft(current) }
     }
 
-    fun send(language: String) {
+    /** Nothing is sent until the user has also answered [confirm]. */
+    fun ask() {
         val current = draft ?: return
         if (isSending) return
-        if (current.missing.isNotEmpty()) {
-            showMissing = true
-            return
-        }
+        if (current.missing.isEmpty()) isAsking = true else showMissing = true
+    }
+
+    fun cancel() {
+        isAsking = false
+    }
+
+    fun confirm(language: String) {
+        val current = draft ?: return
+        if (!isAsking || isSending) return
+        isAsking = false
         isSending = true
         problem = null
         keeping?.cancel()
