@@ -365,7 +365,10 @@ fun IngredientCard(
             ) {
                 ShimmerImage(
                     model = ingredient.image,
-                    fallback = ingredientPlaceholder(ingredient.name),
+                    fallback = ingredientPlaceholder(
+                        ingredient.name,
+                        tint = with(MaterialTheme.colorScheme) { if (isChecked) onPrimary else primary }
+                    ),
                     contentDescription = stringResource(R.string.meal_image),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
