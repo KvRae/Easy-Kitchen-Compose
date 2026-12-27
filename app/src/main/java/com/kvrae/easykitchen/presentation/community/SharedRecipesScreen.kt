@@ -75,7 +75,7 @@ fun SharedRecipesScreen(navController: NavController) {
         onRetry = viewModel::retry,
         onShare = { navController.navigate(SHARE_RECIPE_ROUTE) },
         onOpen = { navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/${it.id}") },
-        onCorrect = { openForm(RecipeDraft.from(it)) },
+        onCorrect = { openForm(RecipeDraft.from(it), null) },
         // Asked first, because it can't be undone: sharing again needs a new review
         onRemove = { recipe ->
             snackbar.show(context.getString(R.string.community_remove_question, recipe.name), context.getString(R.string.community_remove)) {
@@ -195,6 +195,9 @@ private fun SharedRecipeRow(recipe: SharedRecipe, onClick: (() -> Unit)?, onRemo
                 else -> R.string.community_status_hidden to MaterialTheme.colorScheme.error
             }
             Text(stringResource(status), style = MaterialTheme.typography.bodyMedium, color = color)
+            if (recipe.isPublished && recipe.photoRefused) {
+                Text(stringResource(R.string.community_photo_refused), style = MaterialTheme.typography.bodySmall)
+            }
             if (recipe.isRejected) {
                 if (recipe.note.isNotBlank()) Text(recipe.note, style = MaterialTheme.typography.bodySmall)
                 Text(

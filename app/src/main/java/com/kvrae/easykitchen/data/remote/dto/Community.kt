@@ -26,6 +26,8 @@ data class SharedRecipe(
     val status: String = "",
     val note: String = "",
     val image: String = "",
+    /** The user's own photo didn't show the dish well enough. */
+    val photoRefused: Boolean = false,
     val ingredients: List<SharedIngredient> = emptyList(),
     val steps: List<String> = emptyList(),
     val servings: Int? = null,

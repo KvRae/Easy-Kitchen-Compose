@@ -52,13 +52,14 @@ class CommunityViewModelsTest {
     private class FakeServer : CommunityRemoteDataSource {
         var problem: CommunityProblem? = null
         val shared = mutableListOf<ShareRecipeRequest>()
+        val photos = mutableListOf<ByteArray?>()
         val removed = mutableListOf<String>()
         val reports = mutableListOf<ReportRequest>()
         var answers = listOf(emptyList<SharedRecipe>())
         var asked = 0
 
         private fun check() = problem?.let { throw CommunityException(it) }
-        override suspend fun share(recipe: ShareRecipeRequest) { check(); shared += recipe }
+        override suspend fun share(recipe: ShareRecipeRequest, photo: ByteArray?) { check(); shared += recipe; photos += photo }
         override suspend fun mine(): MySharedRecipes { check(); return MySharedRecipes("sami", answers[minOf(asked++, answers.lastIndex)]) }
         override suspend fun remove(id: String) { check(); removed += id }
         override suspend fun report(report: ReportRequest) { check(); reports += report }
@@ -168,6 +169,41 @@ class CommunityViewModelsTest {
     }
 
     @Test
+    fun `the user's photo is sent with the recipe and then deleted from the phone`() {
+        val kept = folder.root.resolve("recipe_photos")
+        val form = form()
+        form.edit { brik }
+        form.addPhoto(byteArrayOf(1))
+        waitFor { form.draft?.photo != null }
+        form.addPhoto(byteArrayOf(2))
+        waitFor { form.draft?.photo?.let { java.io.File(it).readBytes().single() } == 2.toByte() }
+        // Undoing the AI's text keeps the photo
+        form.keepNow()
+        waitFor { kept.listFiles()!!.size == 1 }
+        runBlocking { form.undoFill(brik) }
+        assertEquals(brik.copy(photo = form.draft!!.photo), form.draft)
+        assertTrue(form.draft!!.photo != null)
+        form.ask()
+        form.confirm("en")
+        waitFor { !form.isSending }
+        assertEquals(listOf<Byte>(2), server.photos.single()!!.toList())
+        assertEquals(0, kept.listFiles()!!.size)
+    }
+
+    @Test
+    fun `a removed photo is not sent`() {
+        val form = form()
+        form.edit { brik }
+        form.addPhoto(byteArrayOf(1))
+        waitFor { form.draft?.photo != null }
+        form.removePhoto()
+        form.ask()
+        form.confirm("en")
+        waitFor { !form.isSending }
+        assertEquals(listOf(null), server.photos)
+    }
+
+    @Test
     fun `when the AI can't help, what was typed stays`() {
         chef.answer = Result.failure(AiException(AiProblem.SHARED_LIMIT))
         chef.wait.complete(Unit)
@@ -208,8 +244,10 @@ class CommunityViewModelsTest {
         val scanned = RecipeDraft.from("Lablabi", listOf(MealFood("Chickpeas", 149.6, Nutrition(), ScanConfidence.HIGH)))
         assertFalse(start(scanned))
         assertEquals("Better brik", repository.draft().name)
-        assertTrue(start(scanned, replace = true))
-        assertEquals(scanned, repository.draft())
+        assertTrue(start(scanned, byteArrayOf(7), replace = true))
+        val photo = repository.draft().photo!!
+        assertEquals(scanned.copy(photo = photo), repository.draft())
+        assertEquals(listOf<Byte>(7), java.io.File(photo).readBytes().toList())
         assertEquals(IngredientLine(0, "Chickpeas", "150 g"), scanned.ingredients.single())
         assertEquals(setOf(RecipeDraft.Missing.STEPS), scanned.missing)
     }

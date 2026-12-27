@@ -3,7 +3,7 @@
     <!-- Recipes shared by users, and reports -->
     <string name="community_share_title">Share a recipe</string>
     <string name="community_share_subtitle">Write it in your own words, in any language</string>
-    <string name="community_about_review">Google\'s AI checks your recipe, corrects it and looks for a photo. Then everyone can see it.</string>
+    <string name="community_about_review">Google\'s AI checks your recipe, corrects it and chooses the photo. Then everyone can see it.</string>
     <string name="community_about_name">Shared by: %1$s</string>
     <string name="community_about_rules">Only share your own recipes, and leave out personal details.</string>
     <string name="community_name">Recipe name</string>
@@ -68,7 +68,7 @@
     <string name="community_consent_yes">Yes, share it</string>
     <string name="community_consent_no">Not now</string>
     <string name="community_share_meal">Share as a recipe</string>
-    <string name="community_share_meal_hint">The dish and its foods are filled in for you</string>
+    <string name="community_share_meal_hint">The dish, its foods and your photo are filled in for you</string>
     <string name="community_fill_title">Quick fill</string>
     <string name="community_fill_hint">Name the dish, and Google\'s AI writes what is missing. You can change everything. Uses one of today\'s questions to the chef.</string>
     <string name="community_fill">Fill in with AI</string>
@@ -76,4 +76,11 @@
     <string name="community_filled">Filled in. Please check it before you send it.</string>
     <string name="community_fill_not_a_dish">The AI doesn\'t know this dish. Check the name, or write the recipe yourself.</string>
     <string name="community_home_row">From the community</string>
+    <string name="community_photo_title">Photo of your dish</string>
+    <string name="community_photo_hint">Optional. Without one, we look for a free photo.</string>
+    <string name="community_photo_public">Everyone will see this photo if the recipe is accepted.</string>
+    <string name="community_photo_remove">Remove the photo</string>
+    <string name="community_photo_refused">Your photo didn\'t show the dish well enough, so it isn\'t used.</string>
+    <string name="community_consent_photo">Your photo of the dish will be visible too.</string>
+    <string name="community_error_photo">The photo can\'t be sent right now. Try again later, or remove it and send the recipe without it.</string>
 </resources>

@@ -3,7 +3,7 @@
     <!-- Recipes shared by users, and reports -->
     <string name="community_share_title">Partager une recette</string>
     <string name="community_share_subtitle">Écrivez-la avec vos mots, dans votre langue</string>
-    <string name="community_about_review">L\'IA de Google vérifie votre recette, la corrige et cherche une photo. Ensuite, tout le monde peut la voir.</string>
+    <string name="community_about_review">L\'IA de Google vérifie votre recette, la corrige et choisit la photo. Ensuite, tout le monde peut la voir.</string>
     <string name="community_about_name">Partagée par : %1$s</string>
     <string name="community_about_rules">Partagez seulement vos propres recettes, sans informations personnelles.</string>
     <string name="community_name">Nom de la recette</string>
@@ -68,7 +68,7 @@
     <string name="community_consent_yes">Oui, partager</string>
     <string name="community_consent_no">Pas maintenant</string>
     <string name="community_share_meal">Partager comme recette</string>
-    <string name="community_share_meal_hint">Le plat et ses aliments sont déjà remplis</string>
+    <string name="community_share_meal_hint">Le plat, ses aliments et votre photo sont déjà ajoutés</string>
     <string name="community_fill_title">Remplissage rapide</string>
     <string name="community_fill_hint">Donnez le nom du plat, et l\'IA de Google écrit ce qui manque. Vous pouvez tout modifier. Utilise une de vos questions au chef du jour.</string>
     <string name="community_fill">Compléter avec l\'IA</string>
@@ -76,4 +76,11 @@
     <string name="community_filled">Recette complétée. Vérifiez-la avant de l\'envoyer.</string>
     <string name="community_fill_not_a_dish">L\'IA ne connaît pas ce plat. Vérifiez le nom, ou écrivez la recette vous-même.</string>
     <string name="community_home_row">De la communauté</string>
+    <string name="community_photo_title">Photo de votre plat</string>
+    <string name="community_photo_hint">Facultatif. Sans photo, nous en cherchons une libre de droits.</string>
+    <string name="community_photo_public">Tout le monde verra cette photo si la recette est acceptée.</string>
+    <string name="community_photo_remove">Retirer la photo</string>
+    <string name="community_photo_refused">Votre photo ne montrait pas assez bien le plat, elle n\'est donc pas utilisée.</string>
+    <string name="community_consent_photo">Votre photo du plat sera visible aussi.</string>
+    <string name="community_error_photo">La photo ne peut pas être envoyée pour le moment. Réessayez plus tard, ou retirez-la et envoyez la recette sans elle.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.data.repository
 
+import java.util.UUID
 import kotlinx.coroutines.NonCancellable
 import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSource
 import com.kvrae.easykitchen.data.remote.dto.MySharedRecipes
@@ -29,6 +30,9 @@ interface CommunityRepository {
     /** The recipe being written is kept on the phone until it is sent. */
     suspend fun draft(): RecipeDraft
     suspend fun keepDraft(draft: RecipeDraft)
+
+    /** Saves a photo for the recipe being written and gives its path, or null when the phone is full. */
+    suspend fun keepPhoto(jpeg: ByteArray): String?
 }
 
 class CommunityRepositoryImpl(
@@ -37,9 +41,10 @@ class CommunityRepositoryImpl(
 ) : CommunityRepository {
     private val json = Json { ignoreUnknownKeys = true }
     private val fileLock = Mutex()
+    private val photos = File(draftFile.parentFile, "recipe_photos")
 
     override suspend fun share(draft: RecipeDraft, language: String): Result<Unit> = result {
-        remote.share(draft.toRequest(language))
+        remote.share(draft.toRequest(language), draft.photo?.let { readPhoto(it) })
         draft.replaces?.let { old ->
             try {
                 remote.remove(old)
@@ -76,9 +81,29 @@ class CommunityRepositoryImpl(
     override suspend fun keepDraft(draft: RecipeDraft): Unit = file {
         try {
             if (draft.isBlank) draftFile.delete() else draftFile.writeText(json.encodeToString(draft))
+            // Only the photo of this draft is still needed
+            photos.listFiles()?.filter { it.path != draft.photo }?.forEach { it.delete() }
             Unit
         } catch (_: IOException) {
             // The phone is full: the text stays on the screen
+        }
+    }
+
+    override suspend fun keepPhoto(jpeg: ByteArray): String? = file {
+        try {
+            photos.mkdirs()
+            // Another name each time, because the screen keeps pictures by their path
+            File(photos, "${UUID.randomUUID()}.jpg").apply { writeBytes(jpeg) }.path
+        } catch (_: IOException) {
+            null
+        }
+    }
+
+    private suspend fun readPhoto(path: String): ByteArray? = file {
+        try {
+            File(path).readBytes()
+        } catch (_: IOException) {
+            null
         }
     }
 

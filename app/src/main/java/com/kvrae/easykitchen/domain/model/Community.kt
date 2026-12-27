@@ -7,6 +7,8 @@ enum class CommunityProblem {
     LIMIT,
     /** The server refused a field of the recipe. */
     INVALID,
+    /** The server can't store photos right now. */
+    PHOTO,
     /** The recipe was removed in the meantime. */
     NOT_FOUND,
     OFFLINE,
