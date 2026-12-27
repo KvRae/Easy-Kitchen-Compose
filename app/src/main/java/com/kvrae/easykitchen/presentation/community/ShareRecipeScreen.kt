@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.community
 
+import com.kvrae.easykitchen.domain.model.AiProblem
+import com.kvrae.easykitchen.utils.UiText
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +79,11 @@ fun ShareRecipeScreen(navController: NavController) {
             }
         }
     }
+    LaunchedEffect(Unit) {
+        viewModel.filled.collect { before ->
+            snackbar.show(context.getString(R.string.community_filled), context.getString(R.string.recipes_undo)) { viewModel.undoFill(before) }
+        }
+    }
     DisposableEffect(Unit) { onDispose(viewModel::keepNow) }
 
     ShareRecipeContent(
@@ -83,6 +92,8 @@ fun ShareRecipeScreen(navController: NavController) {
         showMissing = viewModel.showMissing,
         isSending = viewModel.isSending,
         problem = viewModel.problem,
+        fill = FillState(viewModel.isFilling, viewModel.fillError, viewModel.fillProblem),
+        onFill = { viewModel.fill(language) },
         onEdit = viewModel::edit,
         onSend = viewModel::ask,
         onBack = { navController.popBackStack() },
@@ -110,6 +121,9 @@ internal fun ShareConsentDialog(publicName: String, onDismiss: () -> Unit, onCon
     )
 }
 
+/** The AI completing the recipe: running, or why it couldn't. */
+internal data class FillState(val isFilling: Boolean = false, val error: UiText? = null, val problem: AiProblem? = null)
+
 @Composable
 internal fun ShareRecipeContent(
     draft: RecipeDraft?,
@@ -117,6 +131,8 @@ internal fun ShareRecipeContent(
     showMissing: Boolean,
     isSending: Boolean,
     problem: CommunityProblem?,
+    fill: FillState,
+    onFill: () -> Unit,
     onEdit: ((RecipeDraft) -> RecipeDraft) -> Unit,
     onSend: () -> Unit,
     onBack: () -> Unit,
@@ -131,11 +147,12 @@ internal fun ShareRecipeContent(
             )
         },
         bottomBar = {
-            if (draft != null) SendBar(draft, showMissing, isSending, problem, onSend, onOpen)
+            if (draft != null) SendBar(draft, showMissing, isSending, fill.isFilling, problem, onSend, onOpen)
         }
     ) { padding ->
         // Read from the phone in a moment
         if (draft == null) return@Scaffold
+        val canEdit = !isSending && !fill.isFilling
         val missing = if (showMissing) draft.missing else emptySet()
         LazyColumn(
             modifier = Modifier
@@ -151,17 +168,19 @@ internal fun ShareRecipeContent(
                     onValueChange = { text -> onEdit { it.copy(name = text.take(RecipeDraft.MAX_NAME)) } },
                     label = { Text(stringResource(R.string.community_name)) },
                     singleLine = true,
+                    enabled = canEdit,
                     isError = RecipeDraft.Missing.NAME in missing,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+            item(key = "fill") { FillCard(draft.canFill && !isSending, fill, onFill, onOpen) }
             item(key = "numbers") {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    NumberField(draft.servings, stringResource(R.string.community_servings), RecipeDraft.MAX_SERVINGS, Modifier.weight(1f)) { text ->
+                    NumberField(draft.servings, stringResource(R.string.community_servings), RecipeDraft.MAX_SERVINGS, canEdit, Modifier.weight(1f)) { text ->
                         onEdit { it.copy(servings = text) }
                     }
-                    NumberField(draft.minutes, stringResource(R.string.community_minutes), RecipeDraft.MAX_MINUTES, Modifier.weight(1f)) { text ->
+                    NumberField(draft.minutes, stringResource(R.string.community_minutes), RecipeDraft.MAX_MINUTES, canEdit, Modifier.weight(1f)) { text ->
                         onEdit { it.copy(minutes = text) }
                     }
                 }
@@ -171,6 +190,7 @@ internal fun ShareRecipeContent(
             items(draft.ingredients, key = { "ingredient_${it.id}" }) { line ->
                 IngredientFields(
                     line = line,
+                    enabled = canEdit,
                     isError = RecipeDraft.Missing.INGREDIENTS in missing && line.name.isBlank(),
                     onChange = { changed -> onEdit { it.withIngredient(changed) } },
                     onRemove = { onEdit { it.removeIngredient(line.id) } }.takeIf { draft.ingredients.size > 1 }
@@ -185,6 +205,7 @@ internal fun ShareRecipeContent(
                 StepField(
                     number = index + 1,
                     step = step,
+                    enabled = canEdit,
                     isError = RecipeDraft.Missing.STEPS in missing,
                     onChange = { changed -> onEdit { it.withStep(changed) } },
                     onRemove = { onEdit { it.removeStep(step.id) } }.takeIf { draft.steps.size > 1 }
@@ -219,6 +240,32 @@ private fun AboutSharing(publicName: String) {
     }
 }
 
+/** For quick sharing: the user gives the dish and the AI writes the rest, which the user can still change. */
+@Composable
+private fun FillCard(canFill: Boolean, state: FillState, onFill: () -> Unit, onOpen: (route: String) -> Unit) {
+    KitchenCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FoodIcon(R.drawable.food_icon_chef, size = 24.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.community_fill_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.community_fill_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (state.isFilling) LinearProgressIndicator(Modifier.fillMaxWidth())
+            state.error?.let { Text(it.asString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+            AccountFixButton(state.problem, onOpen, Modifier.fillMaxWidth())
+            FilledTonalButton(onClick = onFill, enabled = canFill && !state.isFilling, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(if (state.isFilling) R.string.community_filling else R.string.community_fill))
+            }
+        }
+    }
+}
+
 @Composable
 private fun FormTitle(icon: Int, title: String) {
     Row(
@@ -232,24 +279,26 @@ private fun FormTitle(icon: Int, title: String) {
 }
 
 @Composable
-private fun NumberField(value: String, label: String, max: Int, modifier: Modifier, onChange: (String) -> Unit) {
+private fun NumberField(value: String, label: String, max: Int, enabled: Boolean, modifier: Modifier, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = { onChange(RecipeDraft.number(it, max)) },
         label = { Text(label, maxLines = 1) },
         singleLine = true,
+        enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
         modifier = modifier
     )
 }
 
 @Composable
-private fun IngredientFields(line: IngredientLine, isError: Boolean, onChange: (IngredientLine) -> Unit, onRemove: (() -> Unit)?) {
+private fun IngredientFields(line: IngredientLine, enabled: Boolean, isError: Boolean, onChange: (IngredientLine) -> Unit, onRemove: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = line.name,
             onValueChange = { onChange(line.copy(name = it.take(RecipeDraft.MAX_INGREDIENT))) },
             label = { Text(stringResource(R.string.community_ingredient), maxLines = 1) },
+            enabled = enabled,
             singleLine = true,
             isError = isError,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
@@ -259,6 +308,7 @@ private fun IngredientFields(line: IngredientLine, isError: Boolean, onChange: (
             value = line.measure,
             onValueChange = { onChange(line.copy(measure = it.take(RecipeDraft.MAX_MEASURE))) },
             label = { Text(stringResource(R.string.community_measure), maxLines = 1) },
+            enabled = enabled,
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             modifier = Modifier.weight(1f)
@@ -268,12 +318,13 @@ private fun IngredientFields(line: IngredientLine, isError: Boolean, onChange: (
 }
 
 @Composable
-private fun StepField(number: Int, step: StepLine, isError: Boolean, onChange: (StepLine) -> Unit, onRemove: (() -> Unit)?) {
+private fun StepField(number: Int, step: StepLine, enabled: Boolean, isError: Boolean, onChange: (StepLine) -> Unit, onRemove: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = step.text,
             onValueChange = { onChange(step.copy(text = it.take(RecipeDraft.MAX_STEP))) },
             label = { Text(stringResource(R.string.community_step, number)) },
+            enabled = enabled,
             isError = isError,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.weight(1f)
@@ -303,6 +354,7 @@ private fun SendBar(
     draft: RecipeDraft,
     showMissing: Boolean,
     isSending: Boolean,
+    isFilling: Boolean,
     problem: CommunityProblem?,
     onSend: () -> Unit,
     onOpen: (route: String) -> Unit,
@@ -328,7 +380,7 @@ private fun SendBar(
                 Text(stringResource(message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
             AccountFixButton(problem?.accountProblem, onOpen, Modifier.fillMaxWidth())
-            Button(onClick = onSend, enabled = !isSending, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Button(onClick = onSend, enabled = !isSending && !isFilling, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 if (isSending) {
                     Box(Modifier.padding(end = 12.dp)) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) }
                 }

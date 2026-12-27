@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.community
 
+import com.kvrae.easykitchen.domain.model.RecipeDraft
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +55,6 @@ import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCardRow
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
 import com.kvrae.easykitchen.utils.SHARE_RECIPE_ROUTE
-import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -65,22 +64,9 @@ fun SharedRecipesScreen(navController: NavController) {
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val context = LocalContext.current
     val snackbar = LocalAppSnackbar.current
-    val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { viewModel.follow() }
 
-    fun correct(recipe: SharedRecipe) {
-        scope.launch {
-            if (viewModel.hasOtherDraft(recipe)) {
-                snackbar.show(context.getString(R.string.community_replace_draft), context.getString(R.string.community_replace)) {
-                    viewModel.correct(recipe)
-                    navController.navigate(SHARE_RECIPE_ROUTE)
-                }
-            } else {
-                viewModel.correct(recipe)
-                navController.navigate(SHARE_RECIPE_ROUTE)
-            }
-        }
-    }
+    val openForm = openRecipeForm(navController)
 
     SharedRecipesContent(
         state = state,
@@ -89,7 +75,7 @@ fun SharedRecipesScreen(navController: NavController) {
         onRetry = viewModel::retry,
         onShare = { navController.navigate(SHARE_RECIPE_ROUTE) },
         onOpen = { navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/${it.id}") },
-        onCorrect = ::correct,
+        onCorrect = { openForm(RecipeDraft.from(it)) },
         // Asked first, because it can't be undone: sharing again needs a new review
         onRemove = { recipe ->
             snackbar.show(context.getString(R.string.community_remove_question, recipe.name), context.getString(R.string.community_remove)) {

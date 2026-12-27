@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.di
 
+import com.kvrae.easykitchen.domain.usecases.FillRecipeUseCase
+import com.kvrae.easykitchen.domain.usecases.StartRecipeDraftUseCase
 import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.repository.CommunityRepository
@@ -326,6 +328,8 @@ val domainModule = module {
     factory { MoveBoughtToPantryUseCase(get()) }
     factory { GoogleSignInUseCase(get(), get()) }
     factory { AskChefUseCase(get()) }
+    factory { FillRecipeUseCase(get()) }
+    factory { StartRecipeDraftUseCase(get()) }
     factory { ObserveChefLimitUseCase(get()) }
     factory { RefreshChefLimitUseCase(get()) }
     factory { SaveMealUseCase(get()) }
@@ -409,7 +413,7 @@ val presentationModule = module {
             get(), get(), get(), get(), get(), get()
         )
     }
-    viewModel { ShareRecipeViewModel(get(), get<UserPreferencesManager>().username) }
+    viewModel { ShareRecipeViewModel(get(), get(), get<UserPreferencesManager>().username) }
     viewModel { SharedRecipesViewModel(get()) }
     viewModel { ReportRecipeViewModel(get()) }
     viewModel { DietProfileViewModel(get(), get()) }

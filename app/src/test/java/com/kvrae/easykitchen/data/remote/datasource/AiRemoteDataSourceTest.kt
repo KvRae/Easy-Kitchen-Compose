@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.data.remote.datasource
 
+import com.kvrae.easykitchen.data.remote.dto.AiRecipeRequest
 import android.util.Log
 import com.kvrae.easykitchen.data.remote.utils.surviveColdStart
 import com.kvrae.easykitchen.domain.model.AiException
@@ -121,6 +122,16 @@ class AiRemoteDataSourceTest {
     fun `quota is read from the limits`() = runTest {
         val quota = source { """{"chat":{"remaining":2,"limit":5},"scan":{"remaining":5,"limit":5}}""" }.chatQuota()
         assertEquals(AiQuota(2, 5), quota)
+    }
+
+    @Test
+    fun `asks to complete a recipe`() = runTest {
+        val answer = source { """{"recipe":{"name":"Brik","ingredients":[{"name":"Egg","measure":"1"}],"steps":["Fry."],"servings":2},"remaining":3,"limit":5}""" }
+            .fillRecipe(AiRecipeRequest("Brik", emptyList(), emptyList(), "fr"))
+        assertEquals("Egg", answer.recipe.ingredients.single().name)
+        assertEquals(3, answer.remaining)
+        assertEquals("device-1234567890", requests.single().headers["X-Device-Id"])
+        assertTrue(requests.single().body.toByteArray().decodeToString().contains("\"language\":\"fr\""))
     }
 
     @Test

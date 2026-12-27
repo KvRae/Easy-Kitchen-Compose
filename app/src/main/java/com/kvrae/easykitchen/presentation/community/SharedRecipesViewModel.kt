@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.data.remote.dto.SharedRecipe
 import com.kvrae.easykitchen.data.repository.CommunityRepository
 import com.kvrae.easykitchen.domain.model.CommunityProblem
-import com.kvrae.easykitchen.domain.model.RecipeDraft
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.Refresher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,13 +58,6 @@ class SharedRecipesViewModel(private val community: CommunityRepository) : ViewM
             }
         }
         return problem
-    }
-
-    suspend fun hasOtherDraft(recipe: SharedRecipe): Boolean = community.draft().let { !it.isBlank && it.replaces != recipe.id }
-
-    /** Puts a refused recipe in the form. Keeps corrections that were already started. */
-    suspend fun correct(recipe: SharedRecipe) {
-        if (community.draft().replaces != recipe.id) community.keepDraft(RecipeDraft.from(recipe))
     }
 
     private companion object {

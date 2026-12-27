@@ -1,5 +1,18 @@
 package com.kvrae.easykitchen.presentation.community
 
+import com.kvrae.easykitchen.data.remote.dto.AiRecipe
+import com.kvrae.easykitchen.data.remote.dto.SharedIngredient
+import com.kvrae.easykitchen.data.repository.ChefRepository
+import com.kvrae.easykitchen.domain.model.AiException
+import com.kvrae.easykitchen.domain.model.AiProblem
+import com.kvrae.easykitchen.domain.model.MealFood
+import com.kvrae.easykitchen.domain.model.MessageLimitStatus
+import com.kvrae.easykitchen.domain.model.Nutrition
+import com.kvrae.easykitchen.domain.model.ScanConfidence
+import com.kvrae.easykitchen.domain.usecases.FillRecipeUseCase
+import com.kvrae.easykitchen.domain.usecases.StartRecipeDraftUseCase
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSource
 import com.kvrae.easykitchen.data.remote.dto.MySharedRecipes
 import com.kvrae.easykitchen.data.remote.dto.ReportRequest
@@ -53,13 +66,26 @@ class CommunityViewModelsTest {
 
     private val server = FakeServer()
     private val repository by lazy { CommunityRepositoryImpl(server, folder.root.resolve("draft.json")) }
+    private class FakeChef : ChefRepository {
+        var answer: Result<AiRecipe> = Result.success(AiRecipe("Other name", listOf(SharedIngredient("Egg", "4"), SharedIngredient("Malsouka", "٤")), listOf("Fold.", "Fry."), 4, 20))
+        val wait = CompletableDeferred<Unit>()
+        override val limit = MutableStateFlow<MessageLimitStatus>(MessageLimitStatus.Allowed(5, 5))
+        override suspend fun refreshLimit() {}
+        override suspend fun ask(prompt: String) = error("Not used")
+        override suspend fun fillRecipe(draft: RecipeDraft, language: String): Result<RecipeDraft> {
+            wait.await()
+            return answer.map(draft::filledWith)
+        }
+    }
+
+    private val chef = FakeChef()
     private val brik = RecipeDraft("Brik", listOf(IngredientLine(0, "Egg", "1")), listOf(StepLine(0, "Fry.")))
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @After fun tearDown() = Dispatchers.resetMain()
 
     /** The kept draft is read on another thread. */
-    private fun form(name: String = "sami"): ShareRecipeViewModel = ShareRecipeViewModel(repository, flowOf(name)).also { waitFor { it.draft != null } }
+    private fun form(name: String = "sami"): ShareRecipeViewModel = ShareRecipeViewModel(repository, FillRecipeUseCase(chef), flowOf(name)).also { waitFor { it.draft != null } }
 
     private fun waitFor(condition: () -> Boolean) = runBlocking {
         kotlinx.coroutines.withTimeout(5_000) { while (!condition()) kotlinx.coroutines.delay(5) }
@@ -118,6 +144,42 @@ class CommunityViewModelsTest {
     }
 
     @Test
+    fun `the AI completes the recipe, and that can be undone`() {
+        val form = form()
+        form.fill("en")
+        assertFalse(form.isFilling)
+        form.edit { it.copy(name = "Brik", servings = "2") }
+        val before = form.draft!!
+        form.fill("en")
+        waitFor { form.isFilling }
+        // Typing meanwhile would be lost
+        form.edit { it.copy(name = "x") }
+        chef.wait.complete(Unit)
+        waitFor { !form.isFilling }
+        val filled = form.draft!!
+        assertEquals(listOf("Brik", "2", "20"), listOf(filled.name, filled.servings, filled.minutes))
+        assertEquals(listOf("4", "4"), filled.ingredients.map { it.measure })
+        assertTrue(filled.missing.isEmpty())
+        // Filled in, but not shared
+        assertTrue(server.shared.isEmpty())
+        runBlocking { form.undoFill(form.filled.first()) }
+        assertEquals(before, form.draft)
+        assertEquals(before, form().draft)
+    }
+
+    @Test
+    fun `when the AI can't help, what was typed stays`() {
+        chef.answer = Result.failure(AiException(AiProblem.SHARED_LIMIT))
+        chef.wait.complete(Unit)
+        val form = form()
+        form.edit { brik }
+        form.fill("en")
+        waitFor { !form.isFilling && form.fillError != null }
+        assertEquals(brik, form.draft)
+        assertEquals(AiProblem.SHARED_LIMIT, form.fillProblem)
+    }
+
+    @Test
     fun `leaving the form keeps the last words`() {
         val form = form()
         form.edit { brik }
@@ -135,16 +197,21 @@ class CommunityViewModelsTest {
     }
 
     @Test
-    fun `starting to correct doesn't throw away corrections or another recipe`() = runTest {
-        val refused = SharedRecipe("old", "Brik", "rejected")
-        val list = SharedRecipesViewModel(repository)
-        assertFalse(list.hasOtherDraft(refused))
-        list.correct(refused)
+    fun `opening the form doesn't throw away changes or another recipe`() = runTest {
+        val start = StartRecipeDraftUseCase(repository)
+        val refused = RecipeDraft.from(SharedRecipe("old", "Brik", "rejected"))
+        assertTrue(start(refused))
         repository.keepDraft(repository.draft().copy(name = "Better brik"))
-        assertFalse(list.hasOtherDraft(refused))
-        list.correct(refused)
+        assertTrue(start(refused))
         assertEquals("Better brik", repository.draft().name)
-        assertTrue(list.hasOtherDraft(SharedRecipe("other", "Soup", "rejected")))
+
+        val scanned = RecipeDraft.from("Lablabi", listOf(MealFood("Chickpeas", 149.6, Nutrition(), ScanConfidence.HIGH)))
+        assertFalse(start(scanned))
+        assertEquals("Better brik", repository.draft().name)
+        assertTrue(start(scanned, replace = true))
+        assertEquals(scanned, repository.draft())
+        assertEquals(IngredientLine(0, "Chickpeas", "150 g"), scanned.ingredients.single())
+        assertEquals(setOf(RecipeDraft.Missing.STEPS), scanned.missing)
     }
 
     @Test

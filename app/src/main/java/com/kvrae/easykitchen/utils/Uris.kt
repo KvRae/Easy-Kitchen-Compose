@@ -27,6 +27,7 @@ const val RESET_PASSWORD_URL = "${BASE_URL}reset"
 // AI chef and photo scans
 const val AI_CHAT_URL = "${BASE_URL}ai/chat"
 const val AI_SCAN_URL = "${BASE_URL}ai/scan"
+const val AI_RECIPE_URL = "${BASE_URL}ai/recipe"
 const val AI_LIMITS_URL = "${BASE_URL}ai/limits"
 
 // Recipes shared by users

@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.domain.model
 
+import com.kvrae.easykitchen.data.remote.dto.AiRecipe
+import com.kvrae.easykitchen.data.remote.dto.AiRecipeRequest
+import com.kvrae.easykitchen.utils.withLatinDigits
+import kotlin.math.roundToInt
 import com.kvrae.easykitchen.data.remote.dto.ShareRecipeRequest
 import com.kvrae.easykitchen.data.remote.dto.SharedIngredient
 import com.kvrae.easykitchen.data.remote.dto.SharedRecipe
@@ -59,6 +63,30 @@ data class RecipeDraft(
         minutes = minutes.toIntOrNull()?.takeIf { it in 1..MAX_MINUTES },
     )
 
+    val canFill get() = name.trim().length >= MIN_NAME
+
+    fun toAiRequest(language: String) = AiRecipeRequest(
+        name = name.trim(),
+        ingredients = filledIngredients.map { SharedIngredient(it.name.trim(), it.measure.trim()) },
+        steps = filledSteps.map { it.text.trim() },
+        language = language,
+        servings = servings.toIntOrNull(),
+        minutes = minutes.toIntOrNull(),
+    )
+
+    /** The AI's version, except for what only the cook knows. */
+    fun filledWith(recipe: AiRecipe) = copy(
+        ingredients = recipe.ingredients.take(MAX_INGREDIENTS).mapIndexed { index, it ->
+            IngredientLine(index, it.name.withLatinDigits().take(MAX_INGREDIENT), it.measure.withLatinDigits().take(MAX_MEASURE))
+        }.ifEmpty { ingredients },
+        steps = recipe.steps.take(MAX_STEPS).mapIndexed { index, it -> StepLine(index, it.withLatinDigits().take(MAX_STEP)) }.ifEmpty { steps },
+        servings = servings.ifBlank { recipe.servings?.toString().orEmpty() },
+        minutes = minutes.ifBlank { recipe.minutes?.toString().orEmpty() },
+    )
+
+    /** Whether opening the form with this one would lose nothing: it is about the same recipe as [other]. */
+    fun isSameAs(other: RecipeDraft) = if (replaces != null || other.replaces != null) replaces == other.replaces else name == other.name
+
     companion object {
         const val MIN_NAME = 3
         const val MAX_NAME = 80
@@ -77,6 +105,15 @@ data class RecipeDraft(
             val digits = typed.filter(Char::isDigit).map { Character.getNumericValue(it) }.joinToString("").trimStart('0').take(6)
             return digits.toIntOrNull()?.coerceAtMost(max)?.toString().orEmpty()
         }
+
+        /** From a scanned meal: the weights are of one plate. */
+        fun from(dish: String, foods: List<MealFood>) = RecipeDraft(
+            name = dish.trim().take(MAX_NAME),
+            ingredients = foods.take(MAX_INGREDIENTS).mapIndexed { index, food ->
+                IngredientLine(index, food.name.take(MAX_INGREDIENT), "${food.grams.roundToInt()} g")
+            }.ifEmpty { RecipeDraft().ingredients },
+            servings = "1",
+        )
 
         /** To correct a refused recipe. */
         fun from(recipe: SharedRecipe) = RecipeDraft(

@@ -1,5 +1,11 @@
 package com.kvrae.easykitchen.presentation.community
 
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.domain.model.AiException
+import com.kvrae.easykitchen.domain.model.AiProblem
+import com.kvrae.easykitchen.domain.usecases.FillRecipeUseCase
+import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.utils.aiErrorText
 import kotlinx.coroutines.CoroutineStart
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +25,7 @@ import kotlinx.coroutines.launch
 /** The form for sharing a recipe. What is typed is kept on the phone until it has been sent. */
 class ShareRecipeViewModel(
     private val community: CommunityRepository,
+    private val fillRecipe: FillRecipeUseCase,
     username: Flow<String>,
 ) : ViewModel() {
     /** Null until the kept draft has been read. Compose state, because text fields need their text back at once. */
@@ -31,6 +38,14 @@ class ShareRecipeViewModel(
     /** Turns on after the first try to send, so that an empty form doesn't start with errors. */
     var showMissing by mutableStateOf(false)
         private set
+    /** The AI is completing the recipe, and the fields wait for it. */
+    var isFilling by mutableStateOf(false)
+        private set
+    var fillError by mutableStateOf<UiText?>(null)
+        private set
+    /** For the button that solves a problem with the account. */
+    var fillProblem by mutableStateOf<AiProblem?>(null)
+        private set
     /** Whether the user is being asked if everyone may see the recipe. */
     var isAsking by mutableStateOf(false)
         private set
@@ -41,6 +56,10 @@ class ShareRecipeViewModel(
     private val _sent = Channel<Unit>(Channel.CONFLATED)
     val sent: Flow<Unit> = _sent.receiveAsFlow()
 
+    private val _filled = Channel<RecipeDraft>(Channel.CONFLATED)
+    /** The recipe as it was before the AI completed it, for [undoFill]. */
+    val filled: Flow<RecipeDraft> = _filled.receiveAsFlow()
+
     private var keeping: Job? = null
 
     init {
@@ -50,7 +69,7 @@ class ShareRecipeViewModel(
 
     fun edit(change: (RecipeDraft) -> RecipeDraft) {
         val current = draft ?: return
-        if (isSending) return
+        if (isSending || isFilling) return
         val changed = change(current)
         draft = changed
         problem = null
@@ -59,6 +78,41 @@ class ShareRecipeViewModel(
             delay(KEEP_AFTER_MILLIS)
             community.keepDraft(changed)
         }
+    }
+
+    /** Lets the AI add what is missing. */
+    fun fill(language: String) {
+        val current = draft ?: return
+        if (isSending || isFilling || !current.canFill) return
+        isFilling = true
+        fillError = null
+        fillProblem = null
+        keeping?.cancel()
+        viewModelScope.launch {
+            // In case the app is closed meanwhile
+            community.keepDraft(current)
+            fillRecipe(current, language)
+                .onSuccess {
+                    draft = it
+                    problem = null
+                    community.keepDraft(it)
+                    _filled.send(current)
+                }
+                .onFailure {
+                    fillProblem = (it as? AiException)?.problem
+                    fillError = if (fillProblem == AiProblem.BLOCKED) UiText.Res(R.string.community_fill_not_a_dish)
+                    else aiErrorText(it, limitReached = R.plurals.account_chat_limit_reached)
+                }
+            isFilling = false
+        }
+    }
+
+    /** Also works after the screen is gone, unless the recipe has been sent. */
+    suspend fun undoFill(before: RecipeDraft) {
+        val kept = community.draft()
+        if (kept.isBlank || !kept.isSameAs(before)) return
+        edit { before }
+        community.keepDraft(before)
     }
 
     /** Called when the screen goes away, because the last letters may not be kept yet. */
@@ -72,7 +126,7 @@ class ShareRecipeViewModel(
     /** Nothing is sent until the user has also answered [confirm]. */
     fun ask() {
         val current = draft ?: return
-        if (isSending) return
+        if (isSending || isFilling) return
         if (current.missing.isEmpty()) isAsking = true else showMissing = true
     }
 

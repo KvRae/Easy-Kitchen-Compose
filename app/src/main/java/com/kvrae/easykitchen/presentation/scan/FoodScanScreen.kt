@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.domain.model.RecipeDraft
+import com.kvrae.easykitchen.presentation.community.openRecipeForm
 import androidx.activity.compose.BackHandler
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
@@ -105,6 +107,7 @@ fun FoodScanScreen(
     val scope = rememberCoroutineScope()
     val short = isShortWindow()
     val snackbar = LocalAppSnackbar.current
+    val openForm = openRecipeForm(navController)
     val unnamed = stringResource(R.string.nutrition_scanned_meal)
     var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var dish by rememberSaveable { mutableStateOf("") }
@@ -253,7 +256,8 @@ fun FoodScanScreen(
                     onTime = viewModel::setTime,
                     onToggleFood = viewModel::toggleFood,
                     onRename = viewModel::renameDish,
-                    onCorrect = viewModel::correctDish
+                    onCorrect = viewModel::correctDish,
+                    onShare = { if (!s.isCorrecting) openForm(RecipeDraft.from(s.meal.dish, s.eatenFoods)) }
                 )
                 is ScanState.Review -> ReviewList(candidates = s.candidates, onToggle = viewModel::toggle)
             }

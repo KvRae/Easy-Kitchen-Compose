@@ -67,4 +67,12 @@
     <string name="community_consent_body_no_name">If it is accepted, everyone who uses Easy Kitchen will see this recipe with your username. You can remove it at any time.</string>
     <string name="community_consent_yes">Yes, share it</string>
     <string name="community_consent_no">Not now</string>
+    <string name="community_share_meal">Share as a recipe</string>
+    <string name="community_share_meal_hint">The dish and its foods are filled in for you</string>
+    <string name="community_fill_title">Quick fill</string>
+    <string name="community_fill_hint">Name the dish, and Google\'s AI writes what is missing. You can change everything. Uses one of today\'s questions to the chef.</string>
+    <string name="community_fill">Fill in with AI</string>
+    <string name="community_filling">Writing the recipe…</string>
+    <string name="community_filled">Filled in. Please check it before you send it.</string>
+    <string name="community_fill_not_a_dish">The AI doesn\'t know this dish. Check the name, or write the recipe yourself.</string>
 </resources>
