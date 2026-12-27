@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.chat
 
+import com.kvrae.easykitchen.domain.usecases.ObserveEmailConfirmedUseCase
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ class ChatViewModel(
     observePantry: ObservePantryUseCase,
     private val buildChefContext: BuildChefContextUseCase,
     private val dateProvider: DateProvider,
+    observeEmailConfirmed: ObserveEmailConfirmedUseCase,
 ) : ViewModel() {
 
     /** Diet + pantry preamble for the AI chef, or null when there's nothing to tell it. */
@@ -59,6 +61,10 @@ class ChatViewModel(
 
     val chatMessages = mutableStateListOf<Message>()
 
+    init {
+        viewModelScope.launch { observeEmailConfirmed().collect { retryAfterConfirming() } }
+    }
+
 
     /** Asks the server how many questions are left, e.g. when the tab opens on a new day. */
     fun refreshLimit() {
@@ -66,40 +72,40 @@ class ChatViewModel(
     }
 
     fun sendMessage() {
+        if (userMessage.isBlank()) {
+            _chatState.value = ChatState.Error(UiText.Res(R.string.account_chat_error_empty_message))
+            return
+        }
+        val question = userMessage
+        userMessage = ""
+        chatMessages.add(Message(Role.USER, question))
+        ask(question)
+    }
+
+    /** Asks the last question again, when it was refused because the email wasn't confirmed. */
+    private fun retryAfterConfirming() {
+        if ((_chatState.value as? ChatState.Error)?.problem != AiProblem.EMAIL_UNCONFIRMED) return
+        chatMessages.lastOrNull()?.takeIf { it.role == Role.USER }?.let { ask(it.content) }
+    }
+
+    private fun ask(question: String) {
+        _chatState.value = ChatState.Loading
         viewModelScope.launch {
             try {
-                _chatState.value = ChatState.Idle
-                if (userMessage.isBlank()) {
-                    _chatState.value = ChatState.Error(UiText.Res(R.string.account_chat_error_empty_message))
-                    return@launch
-                }
-
-                val currentMessage = userMessage
-                userMessage = ""
-
-                _chatState.value = ChatState.Loading
-                chatMessages.add(Message(Role.USER, currentMessage))
-
                 val context = if (_personalize.value) chefContext.value else null
-                val response = askChef(buildChefContext.wrap(context, currentMessage))
-
-                response.fold(
+                askChef(buildChefContext.wrap(context, question)).fold(
                     onSuccess = { result ->
                         _chatState.value = ChatState.Success(result)
                         chatMessages.add(Message(Role.ASSISTANT, result))
                     },
-                    onFailure = { error ->
-                        _chatState.value = errorState(error)
-                        // Don't add error messages to chat history to keep it clean
-                    }
+                    // Errors stay out of the chat history to keep it clean
+                    onFailure = { error -> _chatState.value = errorState(error) }
                 )
-
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _chatState.value = errorState(e)
             }
-
         }
     }
 

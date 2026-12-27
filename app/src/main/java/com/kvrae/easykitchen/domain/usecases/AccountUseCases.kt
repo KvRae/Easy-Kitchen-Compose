@@ -18,3 +18,7 @@ class SendEmailCodeUseCase(private val repository: AccountRepository) {
 class ConfirmEmailUseCase(private val repository: AccountRepository) {
     suspend operator fun invoke(token: String, code: String) = repository.confirmEmail(token, code)
 }
+
+class ObserveEmailConfirmedUseCase(private val repository: AccountRepository) {
+    operator fun invoke() = repository.emailConfirmed
+}

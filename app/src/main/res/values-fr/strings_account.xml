@@ -159,7 +159,7 @@
     <string name="account_code_change_email">Modifier mes informations</string>
     <string name="account_code_done">E-mail confirmé</string>
     <string name="account_error_exists">Ce nom d\'utilisateur ou cet e-mail a déjà un compte. Connectez-vous ou réinitialisez votre mot de passe.</string>
-    <string name="account_error_invalid_details">Vérifiez votre adresse e-mail et choisissez un mot de passe d\'au moins 6 caractères.</string>
+    <string name="account_error_invalid_details">Vérifiez votre adresse e-mail et choisissez un mot de passe d\'au moins 8 caractères.</string>
     <string name="account_error_wrong_code">Ce code est incorrect. Vérifiez le dernier e-mail reçu.</string>
     <string name="account_error_expired_code">Ce code n\'est plus valable. Demandez-en un nouveau.</string>
     <string name="account_error_too_many_codes">Trop de codes demandés. Réessayez plus tard.</string>

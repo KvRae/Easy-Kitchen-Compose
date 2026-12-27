@@ -7,13 +7,24 @@ package com.kvrae.easykitchen.domain.util
 object IngredientMatcher {
 
     /** Things almost every kitchen has; never reported as missing. */
-    private val STAPLES = setOf("salt", "water", "pepper", "black pepper", "ice", "sea salt", "salt and pepper")
+    private val STAPLES = setOf("salt", "pepper", "black pepper", "ice", "sea salt", "salt and pepper")
+
+    /** Words that leave water plain water: "Warm Water", "ice-cold water", but not "Rose Water". */
+    private val PLAIN_WATER = setOf(
+        "water", "warm", "lukewarm", "hot", "boiling", "just", "boiled", "cold", "cool", "ice", "iced",
+        "tap", "pure", "filtered", "chlorine", "free", "metric", "us", "cup", "gallon", "of", "as", "needed",
+    )
 
     private val WHITESPACE = Regex("\\s+")
 
     fun normalize(name: String): String = name.trim().lowercase().replace(WHITESPACE, " ")
 
-    fun isStaple(name: String): Boolean = normalize(name) in STAPLES
+    fun isStaple(name: String): Boolean = normalize(name) in STAPLES || isPlainWater(name)
+
+    fun isPlainWater(name: String): Boolean {
+        val words = words(name)
+        return "water" in words && PLAIN_WATER.containsAll(words)
+    }
 
     fun matches(have: String, need: String): Boolean {
         val a = words(have)

@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meal_detail
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ActionTiles
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Person
@@ -730,12 +731,7 @@ private fun CookedBadge(history: RecipeCookHistory) {
 
 @Composable
 private fun QuickActions(hasVideo: Boolean, onPlan: () -> Unit, onCooked: () -> Unit, onVideo: () -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-    ) {
+    ActionTiles {
         ActionTile(icon = R.drawable.food_icon_calendar, label = stringResource(R.string.recipes_plan_it), onClick = onPlan)
         ActionTile(icon = R.drawable.food_icon_cooked, label = stringResource(R.string.recipes_cooked_short), onClick = onCooked)
         if (hasVideo) ActionTile(icon = R.drawable.food_icon_video, label = stringResource(R.string.recipes_video), onClick = onVideo)

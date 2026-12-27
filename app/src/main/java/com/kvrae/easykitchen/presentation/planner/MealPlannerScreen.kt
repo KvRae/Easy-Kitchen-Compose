@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.semantics.Role
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
@@ -114,6 +117,15 @@ fun MealPlannerScreen(
     val pickerState by viewModel.pickerState.collectAsState()
 
     var selectedTab by rememberSaveable { mutableStateOf(0) }
+    val planList = rememberLazyListState()
+    var shownWeek by rememberSaveable { mutableStateOf<String?>(null) }
+    // Each week opens at today, or at its first day. Only once, to keep the place when coming back.
+    LaunchedEffect(week) {
+        val start = week.firstOrNull()?.date?.toString() ?: return@LaunchedEffect
+        if (shownWeek == start) return@LaunchedEffect
+        shownWeek = start
+        planList.scrollToItem(week.indexOfFirst { it.date == viewModel.today }.coerceAtLeast(0))
+    }
     var pickerTarget by remember { mutableStateOf<SlotTarget?>(null) }
     val snackbar = LocalAppSnackbar.current
     val texts = LocalRecipeTexts.current
@@ -227,6 +239,7 @@ fun MealPlannerScreen(
             }
             if (selectedTab == 0) {
                 WeekPlan(
+                    listState = planList,
                     week = week,
                     today = viewModel.today,
                     eaten = eaten,
@@ -275,7 +288,7 @@ private fun WeekSelector(
     onToday: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val formatter = Locale.getDefault().let { remember(it) { DateTimeFormatter.ofPattern("MMM d", it) } }
+    val formatter = Locale.getDefault().let { remember(it) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(it, "MMMd"), it) } }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -303,6 +316,7 @@ private fun WeekSelector(
 
 @Composable
 private fun WeekPlan(
+    listState: LazyListState,
     week: List<DayPlan>,
     today: LocalDate,
     eaten: Map<LocalDate, List<FoodLog>>,
@@ -314,6 +328,7 @@ private fun WeekPlan(
     onRemoveEaten: (FoodLog) -> Unit,
 ) {
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {

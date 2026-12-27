@@ -35,6 +35,14 @@ val surfaceLight = Color(0xFFFFFBF5)
 val onSurfaceLight = Color(0xFF231A15)
 
 val surfaceVariantLight = Color(0xFFF5E0D3)
+// Dialogs, sheets, menus and switches take these
+val surfaceDimLight = Color(0xFFEADFD5)
+val surfaceBrightLight = Color(0xFFFFFBF5)
+val surfaceContainerLowestLight = Color(0xFFFFFFFF)
+val surfaceContainerLowLight = Color(0xFFFFF8EE)
+val surfaceContainerLight = Color(0xFFFFF4E8)
+val surfaceContainerHighLight = Color(0xFFFFF8EE)
+val surfaceContainerHighestLight = Color(0xFFF3E5DA)
 val onSurfaceVariantLight = Color(0xFF53433D)
 
 val outlineLight = Color(0xFF85736C)
@@ -73,6 +81,14 @@ val surfaceDark = Color(0xFF1C1512)
 val onSurfaceDark = Color(0xFFEDE0DA)
 
 val surfaceVariantDark = Color(0xFF2C221E)
+// Dialogs, sheets, menus and switches take these
+val surfaceDimDark = Color(0xFF17110E)
+val surfaceBrightDark = Color(0xFF433833)
+val surfaceContainerLowestDark = Color(0xFF120D0A)
+val surfaceContainerLowDark = Color(0xFF211915)
+val surfaceContainerDark = Color(0xFF261D19)
+val surfaceContainerHighDark = Color(0xFF2A211C)
+val surfaceContainerHighestDark = Color(0xFF392F2A)
 val onSurfaceVariantDark = Color(0xFFD8C2B9)
 
 val outlineDark = Color(0xFFA08D85)
