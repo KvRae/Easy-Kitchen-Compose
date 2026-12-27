@@ -33,6 +33,7 @@ data class HomeDashboard(
         const val USE_SOON_DAYS = 2L
         const val MAX_PANTRY_PICKS = 10
         const val MAX_COOK_AGAIN = 10
+        const val MAX_COMMUNITY = 10
 
         /**
          * Recipes to cook from the pantry. Ones that use up expiring items come first, even if
@@ -59,6 +60,10 @@ data class HomeDashboard(
             val seen = alreadyShown.toMutableSet()
             return rows.map { row -> row.filter { seen.add(it.idResponse) } }
         }
+
+        /** Recipes shared by users, newest first: their ids start with the time they were shared. */
+        fun community(meals: List<MealResponse>): List<MealResponse> =
+            meals.filter { !it.credit?.author.isNullOrBlank() }.sortedByDescending { it.idResponse }.take(MAX_COMMUNITY)
 
         /** Liked recipes from the journal, best first, limited to recipes currently shown. */
         fun cookAgain(logs: List<CookLog>, meals: List<MealResponse>): List<MealResponse> {

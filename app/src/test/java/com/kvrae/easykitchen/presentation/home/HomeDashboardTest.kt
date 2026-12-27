@@ -125,6 +125,14 @@ class HomeDashboardDistinctRowsTest {
     )
 
     @Test
+    fun `the community row has the newest shared recipes`() {
+        fun shared(id: String) = m(id).copy(credit = com.kvrae.easykitchen.data.remote.dto.RecipeCredit(author = "sami"))
+        assertEquals(listOf("6b31", "6a10"), HomeDashboard.community(listOf(shared("6a10"), m("6c00"), shared("6b31"))).map { it.idResponse })
+        assertEquals(HomeDashboard.MAX_COMMUNITY, HomeDashboard.community(List(15) { shared("id$it") }).size)
+        assertEquals(emptyList<Any>(), HomeDashboard.community(listOf(m("a"))))
+    }
+
+    @Test
     fun `each recipe is kept only in the first row it appears in`() {
         val rows = HomeDashboard.distinctRows(
             listOf(listOf(m("a"), m("b")), listOf(m("b"), m("c")), listOf(m("a"), m("c"), m("d"))),

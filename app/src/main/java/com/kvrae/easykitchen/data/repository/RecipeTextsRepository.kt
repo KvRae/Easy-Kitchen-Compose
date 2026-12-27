@@ -20,6 +20,9 @@ interface RecipeTextsRepository {
 
     /** Switches to [language]: the copy on the phone first, then the server's if it is newer. */
     suspend fun use(language: String)
+
+    /** Like [use], but asks the server again: there are new recipes. */
+    suspend fun refresh(language: String)
 }
 
 class RecipeTextsRepositoryImpl(
@@ -62,6 +65,11 @@ class RecipeTextsRepositoryImpl(
             // Offline or a sleeping server: keep what is on the phone, or English
             Log.w("RecipeTextsRepository", "Couldn't update the $language recipe texts: ${e.javaClass.simpleName}")
         }
+    }
+
+    override suspend fun refresh(language: String) {
+        checked -= language
+        use(language)
     }
 
     private fun readSaved(language: String): RecipeTexts? = try {

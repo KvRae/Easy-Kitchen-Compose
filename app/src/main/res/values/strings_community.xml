@@ -75,4 +75,5 @@
     <string name="community_filling">Writing the recipe…</string>
     <string name="community_filled">Filled in. Please check it before you send it.</string>
     <string name="community_fill_not_a_dish">The AI doesn\'t know this dish. Check the name, or write the recipe yourself.</string>
+    <string name="community_home_row">From the community</string>
 </resources>
