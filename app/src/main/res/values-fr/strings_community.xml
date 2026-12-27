@@ -67,4 +67,12 @@
     <string name="community_consent_body_no_name">Si elle est acceptée, tous les utilisateurs d\'Easy Kitchen verront cette recette avec votre nom d\'utilisateur. Vous pouvez la retirer à tout moment.</string>
     <string name="community_consent_yes">Oui, partager</string>
     <string name="community_consent_no">Pas maintenant</string>
+    <string name="community_share_meal">Partager comme recette</string>
+    <string name="community_share_meal_hint">Le plat et ses aliments sont déjà remplis</string>
+    <string name="community_fill_title">Remplissage rapide</string>
+    <string name="community_fill_hint">Donnez le nom du plat, et l\'IA de Google écrit ce qui manque. Vous pouvez tout modifier. Utilise une de vos questions au chef du jour.</string>
+    <string name="community_fill">Compléter avec l\'IA</string>
+    <string name="community_filling">Écriture de la recette…</string>
+    <string name="community_filled">Recette complétée. Vérifiez-la avant de l\'envoyer.</string>
+    <string name="community_fill_not_a_dish">L\'IA ne connaît pas ce plat. Vérifiez le nom, ou écrivez la recette vous-même.</string>
 </resources>

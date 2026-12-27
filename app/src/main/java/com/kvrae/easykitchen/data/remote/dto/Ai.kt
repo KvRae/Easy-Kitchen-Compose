@@ -38,3 +38,26 @@ data class AiQuotaDto(val remaining: Int, val limit: Int)
 
 @Serializable
 data class AiErrorResponse(val code: String? = null, val remaining: Int? = null, val limit: Int? = null)
+
+/** What the user has written of a recipe so far. The answer has the same fields, complete. */
+@Serializable
+data class AiRecipeRequest(
+    val name: String,
+    val ingredients: List<SharedIngredient>,
+    val steps: List<String>,
+    val language: String,
+    val servings: Int? = null,
+    val minutes: Int? = null,
+)
+
+@Serializable
+data class AiRecipe(
+    val name: String = "",
+    val ingredients: List<SharedIngredient> = emptyList(),
+    val steps: List<String> = emptyList(),
+    val servings: Int? = null,
+    val minutes: Int? = null,
+)
+
+@Serializable
+data class AiRecipeResponse(val recipe: AiRecipe, val remaining: Int, val limit: Int)

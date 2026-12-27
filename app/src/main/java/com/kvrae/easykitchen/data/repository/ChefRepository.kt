@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.data.repository
 
+import com.kvrae.easykitchen.domain.model.RecipeDraft
 import com.kvrae.easykitchen.data.remote.datasource.AiRemoteDataSource
 import com.kvrae.easykitchen.domain.model.AiException
 import com.kvrae.easykitchen.domain.model.AiQuota
@@ -20,6 +21,9 @@ interface ChefRepository {
 
     /** Failures are [AiException]s. */
     suspend fun ask(prompt: String): Result<String>
+
+    /** The [draft] with what was missing, in [language]. Counts as a question. Failures are [AiException]s. */
+    suspend fun fillRecipe(draft: RecipeDraft, language: String): Result<RecipeDraft>
 }
 
 class ChefRepositoryImpl(private val remote: AiRemoteDataSource) : ChefRepository {
@@ -38,10 +42,20 @@ class ChefRepositoryImpl(private val remote: AiRemoteDataSource) : ChefRepositor
         }
     }
 
-    override suspend fun ask(prompt: String): Result<String> = try {
+    override suspend fun ask(prompt: String): Result<String> = counted {
         val answer = remote.chat(prompt)
         update(AiQuota(answer.remaining, answer.limit))
-        Result.success(answer.reply)
+        answer.reply
+    }
+
+    override suspend fun fillRecipe(draft: RecipeDraft, language: String): Result<RecipeDraft> = counted {
+        val answer = remote.fillRecipe(draft.toAiRequest(language))
+        update(AiQuota(answer.remaining, answer.limit))
+        draft.filledWith(answer.recipe)
+    }
+
+    private suspend fun <T> counted(request: suspend () -> T): Result<T> = try {
+        Result.success(request())
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

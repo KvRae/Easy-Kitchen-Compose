@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.scan
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardRow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -77,6 +78,7 @@ fun MealNutritionContent(
     onToggleFood: (Int) -> Unit,
     onRename: (String) -> Unit,
     onCorrect: (String) -> Unit,
+    onShare: () -> Unit,
 ) {
     var correcting by rememberSaveable { mutableStateOf(false) }
     var weighing by rememberSaveable { mutableStateOf(false) }
@@ -114,6 +116,16 @@ fun MealNutritionContent(
         }
         itemsIndexed(state.meal.foods) { index, food ->
             FoodRow(food, state.portion, included = index !in state.excluded, onToggle = { onToggleFood(index) })
+        }
+        item(key = "share") {
+            KitchenCard {
+                CardRow(
+                    icon = R.drawable.food_icon_share_recipe,
+                    title = stringResource(R.string.community_share_meal),
+                    subtitle = stringResource(R.string.community_share_meal_hint),
+                    onClick = onShare
+                )
+            }
         }
         item(key = "note") {
             Text(

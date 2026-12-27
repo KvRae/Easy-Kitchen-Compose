@@ -55,10 +55,11 @@ sealed interface ScanState {
         /** Being estimated again for the dish the user named. */
         val isCorrecting: Boolean = false,
     ) : ScanState {
-        private val included = meal.foods.filterIndexed { index, _ -> index !in excluded }
+        /** Without the foods that the user unticked. */
+        val eatenFoods = meal.foods.filterIndexed { index, _ -> index !in excluded }
         /** The weight of everything on the photo, before [portion]. */
-        val wholeGrams: Double = included.sumOf { it.grams }
-        val total: Nutrition = included
+        val wholeGrams: Double = eatenFoods.sumOf { it.grams }
+        val total: Nutrition = eatenFoods
             .fold(Nutrition()) { sum, food -> sum + food.nutrition } * portion
         val isSaved: Boolean get() = total.calories > 0
     }

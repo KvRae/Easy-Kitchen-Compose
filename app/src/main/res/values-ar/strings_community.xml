@@ -67,4 +67,12 @@
     <string name="community_consent_body_no_name">إذا قُبلت، فسيرى كل مستخدمي Easy Kitchen هذه الوصفة مع اسم المستخدم الخاص بك. يمكنك إزالتها في أي وقت.</string>
     <string name="community_consent_yes">نعم، شاركها</string>
     <string name="community_consent_no">ليس الآن</string>
+    <string name="community_share_meal">شاركها كوصفة</string>
+    <string name="community_share_meal_hint">سنملأ لك اسم الطبق ومكوناته</string>
+    <string name="community_fill_title">تعبئة سريعة</string>
+    <string name="community_fill_hint">اكتب اسم الطبق، وسيكمل ذكاء Google الاصطناعي ما ينقص. يمكنك تغيير كل شيء. يُحسب ذلك سؤالًا من أسئلتك للشيف اليوم.</string>
+    <string name="community_fill">أكمل بالذكاء الاصطناعي</string>
+    <string name="community_filling">جارٍ كتابة الوصفة…</string>
+    <string name="community_filled">اكتملت الوصفة. تحقق منها قبل إرسالها.</string>
+    <string name="community_fill_not_a_dish">لا يعرف الذكاء الاصطناعي هذا الطبق. تحقق من الاسم أو اكتب الوصفة بنفسك.</string>
 </resources>

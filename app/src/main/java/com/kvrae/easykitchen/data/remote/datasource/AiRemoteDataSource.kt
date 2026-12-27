@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.data.remote.datasource
 
+import com.kvrae.easykitchen.data.remote.dto.AiRecipeRequest
+import com.kvrae.easykitchen.data.remote.dto.AiRecipeResponse
+import com.kvrae.easykitchen.utils.AI_RECIPE_URL
 import android.util.Log
 import com.kvrae.easykitchen.data.remote.dto.AiChatRequest
 import com.kvrae.easykitchen.data.remote.dto.AiChatResponse
@@ -47,6 +50,9 @@ fun interface DeviceIdProvider {
 interface AiRemoteDataSource {
     suspend fun chat(message: String): AiChatResponse
 
+    /** Completes a recipe that the user is writing. Counts as a question. */
+    suspend fun fillRecipe(recipe: AiRecipeRequest): AiRecipeResponse
+
     /** Questions this device has left today. */
     suspend fun chatQuota(): AiQuota
 
@@ -70,6 +76,14 @@ class AiRemoteDataSourceImpl(
             setBody(AiChatRequest(message))
         }
     }.read<AiChatResponse>().let { it.copy(reply = it.reply.withLatinDigits()) }
+
+    override suspend fun fillRecipe(recipe: AiRecipeRequest): AiRecipeResponse = request {
+        client.post(AI_RECIPE_URL) {
+            identify(it)
+            contentType(ContentType.Application.Json)
+            setBody(recipe)
+        }
+    }.read()
 
     override suspend fun chatQuota(): AiQuota = request {
         client.get(AI_LIMITS_URL) { identify(it) }

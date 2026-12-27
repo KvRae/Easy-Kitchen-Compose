@@ -12,6 +12,7 @@ import org.junit.Test
 class FoodScanRepositoryTest {
 
     private class FakeRemote(var fail: Boolean = false) : AiRemoteDataSource {
+        override suspend fun fillRecipe(recipe: com.kvrae.easykitchen.data.remote.dto.AiRecipeRequest) = error("Not used")
         override suspend fun scanMeal(jpeg: ByteArray, language: String, dish: String): com.kvrae.easykitchen.domain.model.ScannedMeal {
             mealCalls++
             return com.kvrae.easykitchen.domain.model.ScannedMeal(language, emptyList())
