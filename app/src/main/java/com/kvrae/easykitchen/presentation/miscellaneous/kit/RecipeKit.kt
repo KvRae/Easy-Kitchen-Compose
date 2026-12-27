@@ -260,6 +260,8 @@ fun RecipeTile(
     category: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The user who shared it, if one did. */
+    author: String? = null,
     badge: CardBadge? = null,
     isSaved: Boolean = false,
     onToggleSave: () -> Unit,
@@ -274,5 +276,14 @@ fun RecipeTile(
         RecipePicture(title, image, name, badge, isSaved, onToggleSave)
         Spacer(Modifier.height(8.dp))
         RecipeCaption(name, meta)
+        if (!author.isNullOrBlank()) {
+            Text(
+                stringResource(R.string.community_by, author),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

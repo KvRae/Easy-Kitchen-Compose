@@ -127,6 +127,7 @@ fun MainScreen(
                     onScanReceiptClick = { closeDrawerThen { navController.navigate("$FOOD_SCAN_ROUTE?source=RECEIPT") } },
                     onJournalClick = { closeDrawerThen { navController.navigate(Screen.CookJournalScreen.route) } },
                     onNutritionClick = { closeDrawerThen { navController.navigate(Screen.NutritionScreen.route) } },
+                    onSharedRecipesClick = { closeDrawerThen { navController.navigate(Screen.SharedRecipesScreen.route) } },
                     onDietProfileClick = { closeDrawerThen { navController.navigate(Screen.DietProfileScreen.route) } },
                     onSettingsClick = { closeDrawerThen { navController.navigate(Screen.SettingsScreen.route) } },
                 )

@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.data.remote.dto.RecipeCredit
+import com.kvrae.easykitchen.domain.model.MealFilter
 import com.kvrae.easykitchen.data.repository.FakeRecipeTexts
 import com.kvrae.easykitchen.domain.model.RecipeTexts
 import kotlinx.coroutines.flow.first
@@ -77,6 +79,16 @@ class MealsViewModelColdStartTest {
 
         updates.send(Result.success(listOf(testMeal("Tomato soup"), testMeal("Pie"))))
         assertEquals(listOf("Tomato soup"), viewModel.names())
+    }
+
+    @Test
+    fun `shows only shared recipes when asked`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        updates.send(Result.success(listOf(testMeal("Pie"), testMeal("Brik").copy(credit = RecipeCredit(author = "sami")))))
+        assertEquals(true, viewModel.filterOptions.value.hasCommunityRecipes)
+        viewModel.applyFilter(MealFilter(communityOnly = true))
+        assertEquals(listOf("Brik"), viewModel.names())
+        assertEquals(true, viewModel.hasActiveFilters())
     }
 
     @Test

@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardRow
+import com.kvrae.easykitchen.utils.SHARE_RECIPE_ROUTE
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeGridSkeleton
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
@@ -101,8 +104,15 @@ fun MealsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item(key = "all") {
-                        CategoryChip(stringResource(R.string.recipes_all), selected = currentFilter.categories.isEmpty()) {
-                            viewModel.applyFilter(currentFilter.copy(categories = emptySet()))
+                        CategoryChip(stringResource(R.string.recipes_all), selected = currentFilter.categories.isEmpty() && !currentFilter.communityOnly) {
+                            viewModel.applyFilter(currentFilter.copy(categories = emptySet(), communityOnly = false))
+                        }
+                    }
+                    if (filterOptions.hasCommunityRecipes) {
+                        item(key = "community") {
+                            CategoryChip(stringResource(R.string.community_chip), currentFilter.communityOnly) {
+                                viewModel.applyFilter(currentFilter.copy(communityOnly = !currentFilter.communityOnly))
+                            }
                         }
                     }
                     items(filterOptions.availableCategories, key = { it }) { category ->
@@ -164,12 +174,25 @@ fun MealsScreen(
                             if (hasFilters) TextButton(onClick = viewModel::clearFilters) { Text(stringResource(R.string.recipes_clear)) }
                         }
                     }
+                    if (currentFilter.communityOnly) {
+                        item(key = "share", span = { GridItemSpan(maxLineSpan) }) {
+                            KitchenCard {
+                                CardRow(
+                                    icon = R.drawable.food_icon_share_recipe,
+                                    title = stringResource(R.string.community_share_title),
+                                    subtitle = stringResource(R.string.community_empty_body),
+                                    onClick = { navController.navigate(SHARE_RECIPE_ROUTE) }
+                                )
+                            }
+                        }
+                    }
                     items(state.data, key = { it.idResponse ?: it.hashCode() }) { meal ->
                         RecipeTile(
                             title = meal.strMeal,
                             image = meal.strMealThumb,
                             area = meal.strArea,
                             category = meal.strCategory,
+                            author = meal.credit?.author,
                             isSaved = meal.idResponse in savedIds,
                             onToggleSave = { viewModel.toggleFavorite(meal) },
                             onClick = { meal.idResponse?.let { navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/$it") } }

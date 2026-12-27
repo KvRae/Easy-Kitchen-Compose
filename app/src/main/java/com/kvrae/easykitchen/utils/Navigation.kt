@@ -1,5 +1,14 @@
 package com.kvrae.easykitchen.utils
 
+import com.kvrae.easykitchen.presentation.community.ShareRecipeScreen
+import com.kvrae.easykitchen.presentation.community.SharedRecipesScreen
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
 import com.kvrae.easykitchen.presentation.nutrition.NutritionNeedsScreen
 import com.kvrae.easykitchen.presentation.nutrition.NutritionScreen
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.AppSnackbarHost
@@ -80,6 +89,8 @@ const val COOK_MODE_ROUTE = "cook"
 const val NUTRITION_ROUTE = "nutrition"
 const val NUTRITION_NEEDS_ROUTE = "nutrition_needs"
 const val COOK_JOURNAL_ROUTE = "journal"
+const val SHARED_RECIPES_ROUTE = "shared_recipes"
+const val SHARE_RECIPE_ROUTE = "share_recipe"
 const val ADD_INGREDIENTS_ROUTE = "add_ingredients"
 // Main screen routes
 const val MAIN_HOME_ROUTE = "Home"
@@ -138,6 +149,10 @@ sealed class Screen(
     data object CookModeScreen : Screen(COOK_MODE_ROUTE)
 
     data object CookJournalScreen : Screen(COOK_JOURNAL_ROUTE)
+
+    data object SharedRecipesScreen : Screen(SHARED_RECIPES_ROUTE)
+
+    data object ShareRecipeScreen : Screen(SHARE_RECIPE_ROUTE)
 
     data object AddIngredientsScreen : Screen(ADD_INGREDIENTS_ROUTE)
 }
@@ -218,19 +233,22 @@ fun Navigation(isNetworkOn: Boolean) {
             val mealId = backStackEntry.arguments?.getString("mealId")
             val meals by mealsViewModel.meals.collectAsState()
 
-            // Ensure data is present when navigating directly
-            LaunchedEffect(mealId, meals) {
-                if (mealId != null && meals.isEmpty()) {
-                    mealsViewModel.fetchMeals()
+            val meal = remember(meals, mealId) { meals.firstOrNull { it.idResponse == mealId } }
+
+            // The recipe may be new, or removed by the user who shared it
+            var isGone by remember(mealId) { mutableStateOf(false) }
+            LaunchedEffect(mealId, meal == null) {
+                if (mealId != null && meal == null) {
+                    mealsViewModel.load()
+                    isGone = mealsViewModel.meals.value.isNotEmpty()
                 }
             }
-
-            val meal = remember(meals, mealId) { meals.firstOrNull { it.idResponse == mealId } }
 
             when (meal) {
                 null if mealId == null -> {
                     Text(stringResource(R.string.shell_meal_not_found))
                 }
+                null if isGone -> RecipeGone(onBack = { navController.popBackStack() })
                 null -> {
                     RecipePageSkeleton(photoHeight = if (isShortWindow()) ShortHeroHeight else HeroHeight)
                 }
@@ -260,6 +278,12 @@ fun Navigation(isNetworkOn: Boolean) {
         }
         composable(Screen.CookJournalScreen.route) {
             com.kvrae.easykitchen.presentation.journal.CookJournalScreen(navController = navController)
+        }
+        composable(Screen.SharedRecipesScreen.route) {
+            SharedRecipesScreen(navController = navController)
+        }
+        composable(Screen.ShareRecipeScreen.route) {
+            ShareRecipeScreen(navController = navController)
         }
         composable(Screen.SearchLayout.route) {
             SearchScreen(
@@ -322,6 +346,19 @@ fun Navigation(isNetworkOn: Boolean) {
     }
 }
 
+
+/** For recipes that are saved, planned or in the journal, but not in the catalogue any more. */
+@Composable
+private fun RecipeGone(onBack: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+    ) {
+        Text(stringResource(R.string.community_recipe_gone), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Button(onClick = onBack) { Text(stringResource(R.string.recipes_back)) }
+    }
+}
 
 fun NavController.popThenNavigateTo(
     navigateRoute: String,
