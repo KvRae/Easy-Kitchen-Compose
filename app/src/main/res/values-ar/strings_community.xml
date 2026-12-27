@@ -3,7 +3,7 @@
     <!-- Recipes shared by users, and reports -->
     <string name="community_share_title">شارك وصفة</string>
     <string name="community_share_subtitle">اكتبها بكلماتك وبأي لغة</string>
-    <string name="community_about_review">يراجع ذكاء Google الاصطناعي وصفتك ويصححها ويبحث لها عن صورة، ثم يمكن للجميع رؤيتها.</string>
+    <string name="community_about_review">يراجع ذكاء Google الاصطناعي وصفتك ويصححها ويختار صورتها، ثم يمكن للجميع رؤيتها.</string>
     <string name="community_about_name">شاركها: %1$s</string>
     <string name="community_about_rules">شارك وصفاتك أنت فقط، من دون معلومات شخصية.</string>
     <string name="community_name">اسم الوصفة</string>
@@ -68,7 +68,7 @@
     <string name="community_consent_yes">نعم، شاركها</string>
     <string name="community_consent_no">ليس الآن</string>
     <string name="community_share_meal">شاركها كوصفة</string>
-    <string name="community_share_meal_hint">سنملأ لك اسم الطبق ومكوناته</string>
+    <string name="community_share_meal_hint">سنملأ لك اسم الطبق ومكوناته وصورتك</string>
     <string name="community_fill_title">تعبئة سريعة</string>
     <string name="community_fill_hint">اكتب اسم الطبق، وسيكمل ذكاء Google الاصطناعي ما ينقص. يمكنك تغيير كل شيء. يُحسب ذلك سؤالًا من أسئلتك للشيف اليوم.</string>
     <string name="community_fill">أكمل بالذكاء الاصطناعي</string>
@@ -76,4 +76,11 @@
     <string name="community_filled">اكتملت الوصفة. تحقق منها قبل إرسالها.</string>
     <string name="community_fill_not_a_dish">لا يعرف الذكاء الاصطناعي هذا الطبق. تحقق من الاسم أو اكتب الوصفة بنفسك.</string>
     <string name="community_home_row">من المجتمع</string>
+    <string name="community_photo_title">صورة طبقك</string>
+    <string name="community_photo_hint">اختياري. من دونها نبحث عن صورة مجانية.</string>
+    <string name="community_photo_public">سيرى الجميع هذه الصورة إذا قُبلت الوصفة.</string>
+    <string name="community_photo_remove">إزالة الصورة</string>
+    <string name="community_photo_refused">لم تُظهر صورتك الطبق بوضوح كافٍ، لذلك لم نستخدمها.</string>
+    <string name="community_consent_photo">ستكون صورة طبقك مرئية أيضًا.</string>
+    <string name="community_error_photo">لا يمكن إرسال الصورة الآن. حاول لاحقًا، أو أزلها وأرسل الوصفة من دونها.</string>
 </resources>

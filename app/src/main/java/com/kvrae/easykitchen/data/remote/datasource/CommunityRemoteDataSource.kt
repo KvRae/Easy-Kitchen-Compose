@@ -1,5 +1,11 @@
 package com.kvrae.easykitchen.data.remote.datasource
 
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import io.ktor.client.request.header
 import android.util.Log
 import com.kvrae.easykitchen.data.remote.dto.CommunityErrorResponse
@@ -28,7 +34,8 @@ import kotlinx.coroutines.CancellationException
 
 /** Recipes shared by users, and reports. Failures are [CommunityException]s. */
 interface CommunityRemoteDataSource {
-    suspend fun share(recipe: ShareRecipeRequest)
+    /** [photo] is a JPEG of the dish. */
+    suspend fun share(recipe: ShareRecipeRequest, photo: ByteArray? = null)
     suspend fun mine(): MySharedRecipes
     suspend fun remove(id: String)
     suspend fun report(report: ReportRequest)
@@ -40,12 +47,22 @@ class CommunityRemoteDataSourceImpl(
     private val session: SessionManager,
 ) : CommunityRemoteDataSource {
 
-    override suspend fun share(recipe: ShareRecipeRequest) {
+    override suspend fun share(recipe: ShareRecipeRequest, photo: ByteArray?) {
         request { token ->
             client.post(COMMUNITY_RECIPES_URL) {
                 bearerAuth(token)
-                contentType(ContentType.Application.Json)
-                setBody(recipe)
+                if (photo == null) {
+                    contentType(ContentType.Application.Json)
+                    setBody(recipe)
+                } else {
+                    setBody(MultiPartFormDataContent(formData {
+                        append("recipe", Json.encodeToString(recipe))
+                        append("photo", photo, Headers.build {
+                            append(HttpHeaders.ContentType, ContentType.Image.JPEG.toString())
+                            append(HttpHeaders.ContentDisposition, "filename=\"photo.jpg\"")
+                        })
+                    }))
+                }
             }
         }
     }
@@ -104,6 +121,7 @@ class CommunityRemoteDataSourceImpl(
                 code == "email_unverified" -> CommunityProblem.EMAIL_UNCONFIRMED
                 code == "sign_in" || response.status.value == 401 -> CommunityProblem.SIGNED_OUT
                 code == "share_limit" || code == "report_limit" -> CommunityProblem.LIMIT
+                code == "photo_unavailable" -> CommunityProblem.PHOTO
                 code == "invalid" -> CommunityProblem.INVALID
                 response.status.value == 404 && isAboutRecipe -> CommunityProblem.NOT_FOUND
                 else -> CommunityProblem.UNAVAILABLE

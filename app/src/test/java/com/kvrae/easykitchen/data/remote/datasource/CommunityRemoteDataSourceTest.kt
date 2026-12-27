@@ -70,6 +70,17 @@ class CommunityRemoteDataSourceTest {
         }
 
     @Test
+    fun `a photo goes in the same request as the recipe`() = runTest {
+        source(202) { """{"recipe":{"id":"1","name":"Brik"}}""" }.share(recipe, byteArrayOf(-1, -40, 5))
+        val sent = requests.single()
+        assertTrue(sent.body.contentType.toString().startsWith("multipart/form-data; boundary="))
+        val form = sent.body.toByteArray().toString(Charsets.ISO_8859_1)
+        assertTrue(form.contains("name=recipe") && form.contains("\"consent\":true"))
+        assertTrue(form.contains("name=photo; filename=\"photo.jpg\"") && form.contains("Content-Type: image/jpeg"))
+        assertEquals(CommunityProblem.PHOTO, problem(source(503) { """{"code":"photo_unavailable"}""" }) { share(recipe, byteArrayOf(1)) })
+    }
+
+    @Test
     fun `sends the recipe with the account's token`() = runTest {
         source(202) { """{"recipe":{"id":"1","name":"Brik"}}""" }.share(recipe)
         assertEquals("Bearer access-1", requests.single().headers["Authorization"])

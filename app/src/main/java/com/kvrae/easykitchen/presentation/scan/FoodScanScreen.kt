@@ -257,7 +257,7 @@ fun FoodScanScreen(
                     onToggleFood = viewModel::toggleFood,
                     onRename = viewModel::renameDish,
                     onCorrect = viewModel::correctDish,
-                    onShare = { if (!s.isCorrecting) openForm(RecipeDraft.from(s.meal.dish, s.eatenFoods)) }
+                    onShare = { if (!s.isCorrecting) openForm(RecipeDraft.from(s.meal.dish, s.eatenFoods), viewModel.photo) }
                 )
                 is ScanState.Review -> ReviewList(candidates = s.candidates, onToggle = viewModel::toggle)
             }

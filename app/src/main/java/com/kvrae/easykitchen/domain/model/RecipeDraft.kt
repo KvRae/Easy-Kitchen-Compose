@@ -26,13 +26,15 @@ data class RecipeDraft(
     val minutes: String = "",
     /** A refused recipe that this one takes the place of. */
     val replaces: String? = null,
+    /** The path of the user's own photo of the dish, kept on the phone by CommunityRepository. */
+    val photo: String? = null,
 ) {
     enum class Missing { NAME, INGREDIENTS, STEPS }
 
     private val filledIngredients get() = ingredients.filter { it.name.isNotBlank() }
     private val filledSteps get() = steps.filter { it.text.isNotBlank() }
 
-    val isBlank get() = name.isBlank() && ingredients.all { it.name.isBlank() && it.measure.isBlank() } && filledSteps.isEmpty()
+    val isBlank get() = name.isBlank() && ingredients.all { it.name.isBlank() && it.measure.isBlank() } && filledSteps.isEmpty() && photo == null
 
     val missing: Set<Missing>
         get() = buildSet {

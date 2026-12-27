@@ -83,6 +83,8 @@ class FoodScanViewModel(
     val state: StateFlow<ScanState> = _state.asStateFlow()
 
     private var lastImage: ByteArray? = null
+    /** The scanned photo as a JPEG. */
+    val photo: ByteArray? get() = lastImage
     private var lastKnown: List<String> = emptyList()
     private var lastSource: ScanSource = ScanSource.FRIDGE
     private var lastLanguage: String = "en"

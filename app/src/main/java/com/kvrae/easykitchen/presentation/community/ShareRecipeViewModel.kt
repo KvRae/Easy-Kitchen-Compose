@@ -60,6 +60,9 @@ class ShareRecipeViewModel(
     /** The recipe as it was before the AI completed it, for [undoFill]. */
     val filled: Flow<RecipeDraft> = _filled.receiveAsFlow()
 
+    private val _photoErrors = Channel<Unit>(Channel.CONFLATED)
+    val photoErrors: Flow<Unit> = _photoErrors.receiveAsFlow()
+
     private var keeping: Job? = null
 
     init {
@@ -78,6 +81,20 @@ class ShareRecipeViewModel(
             delay(KEEP_AFTER_MILLIS)
             community.keepDraft(changed)
         }
+    }
+
+    /** Adds the user's own photo, a JPEG. Everyone will see it once the recipe is accepted. */
+    fun addPhoto(jpeg: ByteArray) {
+        viewModelScope.launch {
+            val path = community.keepPhoto(jpeg)
+            if (path == null) photoFailed() else edit { it.copy(photo = path) }
+        }
+    }
+
+    fun removePhoto() = edit { it.copy(photo = null) }
+
+    fun photoFailed() {
+        _photoErrors.trySend(Unit)
     }
 
     /** Lets the AI add what is missing. */
@@ -111,8 +128,10 @@ class ShareRecipeViewModel(
     suspend fun undoFill(before: RecipeDraft) {
         val kept = community.draft()
         if (kept.isBlank || !kept.isSameAs(before)) return
-        edit { before }
-        community.keepDraft(before)
+        // Another photo may have been chosen since then
+        val restored = before.copy(photo = kept.photo)
+        edit { restored }
+        community.keepDraft(restored)
     }
 
     /** Called when the screen goes away, because the last letters may not be kept yet. */

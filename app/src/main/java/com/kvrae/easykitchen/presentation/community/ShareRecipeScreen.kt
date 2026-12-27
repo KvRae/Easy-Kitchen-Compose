@@ -1,5 +1,22 @@
 package com.kvrae.easykitchen.presentation.community
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.ContentScale
+import androidx.core.content.FileProvider
+import coil.compose.AsyncImage
+import com.kvrae.easykitchen.presentation.scan.ScanImageLoader
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.kvrae.easykitchen.domain.model.AiProblem
 import com.kvrae.easykitchen.utils.UiText
 import androidx.compose.material3.FilledTonalButton
@@ -84,6 +101,15 @@ fun ShareRecipeScreen(navController: NavController) {
             snackbar.show(context.getString(R.string.community_filled), context.getString(R.string.recipes_undo)) { viewModel.undoFill(before) }
         }
     }
+    LaunchedEffect(Unit) { viewModel.photoErrors.collect { snackbar.show(context.getString(R.string.kitchen_scan_image_error)) } }
+    val scope = rememberCoroutineScope()
+    val pickPhoto = rememberPhotoPicker { uri, done ->
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { ScanImageLoader.loadJpeg(context, uri) } }
+                .fold(viewModel::addPhoto) { viewModel.photoFailed() }
+            done()
+        }
+    }
     DisposableEffect(Unit) { onDispose(viewModel::keepNow) }
 
     ShareRecipeContent(
@@ -94,27 +120,31 @@ fun ShareRecipeScreen(navController: NavController) {
         problem = viewModel.problem,
         fill = FillState(viewModel.isFilling, viewModel.fillError, viewModel.fillProblem),
         onFill = { viewModel.fill(language) },
+        photo = PhotoActions(pickPhoto.camera, pickPhoto.gallery, viewModel::removePhoto),
         onEdit = viewModel::edit,
         onSend = viewModel::ask,
         onBack = { navController.popBackStack() },
         onOpen = { navController.navigate(it) },
     )
     if (viewModel.isAsking) {
-        ShareConsentDialog(viewModel.publicName, onDismiss = viewModel::cancel, onConfirm = { viewModel.confirm(language) })
+        ShareConsentDialog(viewModel.publicName, viewModel.draft?.photo != null, onDismiss = viewModel::cancel, onConfirm = { viewModel.confirm(language) })
     }
 }
 
 /** Making a recipe public is asked every time, because others may see it before it can be removed. */
 @Composable
-internal fun ShareConsentDialog(publicName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+internal fun ShareConsentDialog(publicName: String, hasPhoto: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.community_consent_title)) },
         text = {
-            Text(
-                if (publicName.isBlank()) stringResource(R.string.community_consent_body_no_name)
-                else stringResource(R.string.community_consent_body, publicName)
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    if (publicName.isBlank()) stringResource(R.string.community_consent_body_no_name)
+                    else stringResource(R.string.community_consent_body, publicName)
+                )
+                if (hasPhoto) Text(stringResource(R.string.community_consent_photo))
+            }
         },
         confirmButton = { Button(onClick = onConfirm) { Text(stringResource(R.string.community_consent_yes)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.community_consent_no)) } }
@@ -133,6 +163,7 @@ internal fun ShareRecipeContent(
     problem: CommunityProblem?,
     fill: FillState,
     onFill: () -> Unit,
+    photo: PhotoActions,
     onEdit: ((RecipeDraft) -> RecipeDraft) -> Unit,
     onSend: () -> Unit,
     onBack: () -> Unit,
@@ -174,6 +205,7 @@ internal fun ShareRecipeContent(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+            item(key = "photo") { PhotoCard(draft.photo, canEdit, photo) }
             item(key = "fill") { FillCard(draft.canFill && !isSending, fill, onFill, onOpen) }
             item(key = "numbers") {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -238,6 +270,71 @@ private fun AboutSharing(publicName: String) {
             )
         }
     }
+}
+
+internal class PhotoActions(val onCamera: () -> Unit, val onGallery: () -> Unit, val onRemove: () -> Unit)
+
+/** The user's own photo, which others will see. Without one a free photo is searched. */
+@Composable
+private fun PhotoCard(photo: String?, enabled: Boolean, actions: PhotoActions) {
+    KitchenCard {
+        if (photo != null) {
+            AsyncImage(
+                model = File(photo),
+                contentDescription = stringResource(R.string.community_photo_title),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+            )
+        }
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FoodIcon(R.drawable.food_icon_scan_meal, size = 24.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.community_photo_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(if (photo == null) R.string.community_photo_hint else R.string.community_photo_public),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (photo != null) {
+                    IconButton(onClick = actions.onRemove, enabled = enabled) {
+                        Icon(Icons.Rounded.Close, stringResource(R.string.community_photo_remove), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = actions.onCamera, enabled = enabled) { Text(stringResource(R.string.kitchen_scan_take_photo)) }
+                OutlinedButton(onClick = actions.onGallery, enabled = enabled) { Text(stringResource(R.string.kitchen_scan_choose_gallery)) }
+            }
+        }
+    }
+}
+
+private class PhotoPicker(val camera: () -> Unit, val gallery: () -> Unit)
+
+/** [onPhoto] calls `done` when it has read the photo, because the camera's copy is deleted then. */
+@Composable
+private fun rememberPhotoPicker(onPhoto: (uri: Uri, done: () -> Unit) -> Unit): PhotoPicker {
+    val context = LocalContext.current
+    val file = remember { File(context.cacheDir, "scans/recipe.jpg") }
+    val uri = remember { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        if (saved) onPhoto(uri) { file.delete() }
+    }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
+        if (picked != null) onPhoto(picked) {}
+    }
+    return PhotoPicker(
+        camera = {
+            file.parentFile?.mkdirs()
+            camera.launch(uri)
+        },
+        gallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    )
 }
 
 /** For quick sharing: the user gives the dish and the AI writes the rest, which the user can still change. */

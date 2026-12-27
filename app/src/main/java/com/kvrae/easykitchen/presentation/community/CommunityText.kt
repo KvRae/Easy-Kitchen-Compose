@@ -16,6 +16,7 @@ val CommunityProblem.textRes: Int
         CommunityProblem.EMAIL_UNCONFIRMED -> R.string.community_error_email
         CommunityProblem.LIMIT -> R.string.community_error_limit
         CommunityProblem.INVALID -> R.string.community_error_invalid
+        CommunityProblem.PHOTO -> R.string.community_error_photo
         CommunityProblem.NOT_FOUND -> R.string.community_error_not_found
         CommunityProblem.OFFLINE -> R.string.community_error_offline
         CommunityProblem.UNAVAILABLE -> R.string.community_error_unavailable
