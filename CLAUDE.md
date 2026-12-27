@@ -28,7 +28,7 @@ Clean-architecture layering inside one module under `app/src/main/java/com/kvrae
 - `data/remote/datasource` — interface + `*Impl` per feature, each taking the shared Ktor `HttpClient`. Data sources throw exceptions; list endpoints parse defensively: non-2xx → error DTO message; else wrapper DTO (`{message, data, error}`) → bare array. `AiRemoteDataSource` calls the backend's `/api/ai` endpoints (chef and photo scans); the Gemini key, prompts and daily limits are on the backend. Its failures are `AiException`s, which `aiErrorText` turns into translated messages.
 - `data/repository` — interface + `*Impl`, return Kotlin `Result<T>`. Meal/Ingredient/Category repos are **cache-then-network** (`CacheThenNetwork.kt`), because the backend sleeps when idle and takes about a minute to wake: `observeX()` emits the Room rows at once, then the server's (saved atomically via the DAO's `@Transaction replaceAll()`), and only emits a failure when nothing is cached; `getX()` returns the first of these. Recipes go further (`MealRepository`): the server is asked with the saved ETag (`CatalogueVersion`) and answers 304 when nothing changed, screens asking at the same time share one download, and a phone without recipes first shows a page of 40, which is never saved. HTTP timeouts and retries are in `data/remote/utils/HttpClientConfig.kt`. DTO ↔ entity conversion is in `data/mapper`. Note: some domain-facing interfaces (`MessageLimitRepository`, `UserPreferencesRepository`) live in `domain/repository`, while most repository interfaces are declared in the same file as their impl in `data/repository`.
 - `data/local` — Room `EasyKitchenDb` (version 12, `exportSchema = false`, manual `MIGRATION_x_y` objects plus `fallbackToDestructiveMigration()`). Adding an entity/column requires bumping the version and adding a migration in that file.
-- `domain/usecases` — thin use cases (mostly one repository call or pure filtering logic). `domain/exceptions` holds sealed auth exceptions mapped to UI text by `presentation/login/LoginErrorMessageMapper` / `utils/ErrorMessageMapper`.
+- `domain/usecases` — thin use cases (mostly one repository call or pure filtering logic). `domain/exceptions` holds what the server refused (`AuthException`) or answered (`ServerException`).
 - `presentation/<feature>` — Compose screens + ViewModels exposing `StateFlow`. Screens obtain ViewModels via Koin `koinViewModel()` and receive the `NavController` directly.
 - `utils/` — cross-cutting app glue: navigation graph, URL constants, `UserPreferencesManager` (DataStore: login/session/onboarding flags), network connectivity observer, permissions/location helpers.
 
@@ -55,6 +55,10 @@ Cards are `KitchenCard` (`presentation/miscellaneous/kit/KitchenCard.kt`): one p
 ### Messages
 
 Use `LocalAppSnackbar.current.show(...)` for messages, not `Toast` or `AlertDialog`: one snackbar above all screens, which stays while the screen changes. Do what can be undone at once and offer "Undo" (`undo...` functions in the ViewModels are `suspend`, so they work after the screen is gone); ask first only for what can't, such as logging out. Dialogs are for forms (`AddToPlanDialog`, `LogCookedDialog`).
+
+### Error texts
+
+Never show an exception's or the server's message: they are technical, in English and can be long. Pick a translated text by the kind of error, with `requestErrorText(error, fallback)`, `authErrorText`, `aiErrorText` or `accountErrorText`. `UiText` has no plain text kind for this reason. Throw `ServerException(status)` for error answers, and don't recognise errors by words in their message.
 
 ### Recipe texts in French and Arabic
 

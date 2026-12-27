@@ -70,12 +70,7 @@
     <string name="shell_based_on_location">حسب موقعك</string>
     <string name="shell_popular_picks">اختيارات شائعة لك</string>
     <string name="shell_error_no_recipes">لا توجد وصفات حاليًا. تحقق من اتصالك بالإنترنت وحاول مجددًا.</string>
-    <string name="shell_error_timeout">انتهت مهلة الاتصال. تحقق من الإنترنت وحاول مجددًا.</string>
-    <string name="shell_error_no_internet">لا يوجد اتصال بالإنترنت. تحقق من إعدادات الشبكة.</string>
-    <string name="shell_error_server">الخادم غير متاح مؤقتًا. حاول لاحقًا.</string>
-    <string name="shell_error_load_recipes_connection">تعذّر تحميل الوصفات. تحقق من اتصالك وحاول مجددًا.</string>
     <string name="shell_error_load_recipes">تعذّر تحميل الوصفات. حاول مجددًا.</string>
-    <string name="shell_error_load_content">تعذّر تحميل المحتوى. حاول مجددًا.</string>
     <string name="shell_error_unexpected">حدث خطأ ما. حاول مجددًا.</string>
     <string name="shell_no_content">لا يوجد ما يُعرض هنا</string>
     <string name="shell_no_content_hint">جرّب تعديل عوامل التصفية أو كلمات البحث</string>

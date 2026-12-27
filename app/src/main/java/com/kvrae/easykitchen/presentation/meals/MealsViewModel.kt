@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.utils.requestErrorText
 import java.util.Locale
 import java.text.Collator
 import com.kvrae.easykitchen.domain.model.RecipeTexts
@@ -146,9 +147,7 @@ class MealsViewModel(
                     },
                     onFailure = { error ->
                         if (_meals.value.isEmpty()) {
-                            _mealState.value = MealState.Error(
-                                error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
-                            )
+                            _mealState.value = MealState.Error(requestErrorText(error, R.string.recipes_error_load))
                         }
                     }
                 )

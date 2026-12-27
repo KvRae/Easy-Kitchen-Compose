@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.ingrendient
 
+import com.kvrae.easykitchen.utils.requestErrorText
 import com.kvrae.easykitchen.data.repository.RecipeTextsRepository
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
@@ -93,7 +94,7 @@ class IngredientViewModel(
                     result.fold(
                         onSuccess = { ingredients ->
                             if (ingredients.isEmpty()) {
-                                showError(R.string.kitchen_ingredients_none_available)
+                                showError(UiText.Res(R.string.kitchen_ingredients_none_available))
                             } else {
                                 isDataLoaded = true
                                 _ingredientsState.value = IngredientState.Success(ingredients)
@@ -103,7 +104,7 @@ class IngredientViewModel(
                         },
                         onFailure = { error ->
                             android.util.Log.e("IngredientViewModel", "Error loading ingredients", error)
-                            showError(errorMessage(error))
+                            showError(requestErrorText(error, R.string.kitchen_ingredients_load_error))
                         }
                     )
                 }
@@ -111,22 +112,11 @@ class IngredientViewModel(
     }
 
     /** Never replaces ingredients with an error. */
-    private fun showError(message: Int) {
+    private fun showError(message: UiText) {
         if (isDataLoaded) return
-        val error = IngredientState.Error(UiText.Res(message))
+        val error = IngredientState.Error(message)
         _filteredIngredientsState.value = error
         _ingredientsState.value = error
-    }
-
-    private fun errorMessage(error: Throwable): Int {
-        val message = error.message.orEmpty()
-        return when {
-            message.contains("timeout", ignoreCase = true) -> R.string.kitchen_error_timeout
-            message.contains("Unable to resolve host", ignoreCase = true) -> R.string.kitchen_error_no_internet
-            message.contains("500") -> R.string.kitchen_error_server
-            message.contains("unexpected format", ignoreCase = true) -> R.string.kitchen_ingredients_load_error
-            else -> R.string.kitchen_ingredients_load_error_connection
-        }
     }
 
     fun updateSearchQuery(query: String) {

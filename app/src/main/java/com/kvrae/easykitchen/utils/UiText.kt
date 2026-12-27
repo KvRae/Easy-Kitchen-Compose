@@ -13,11 +13,9 @@ import androidx.compose.ui.res.stringResource
  * Text produced outside the UI (ViewModels, mappers) that must follow the app language.
  * ViewModels emit a [UiText]; the screen turns it into a string with [asString], so a language
  * switch is picked up and unit tests can compare values without Android resources.
+ * There is no kind for plain text on purpose: messages of errors and of the server must not be shown.
  */
 sealed interface UiText {
-    /** Text that is not translated, e.g. a server message. */
-    data class Raw(val value: String) : UiText
-
     /** English recipe texts, shown in the app's language when there is a translation. */
     data class Ingredient(val english: String) : UiText
     data class Area(val english: String) : UiText
@@ -31,7 +29,6 @@ sealed interface UiText {
 
     @Composable
     fun asString(): String = when (this) {
-        is Raw -> value
         is Ingredient -> LocalRecipeTexts.current.ingredient(english)
         is Area -> LocalRecipeTexts.current.area(english)
         is Category -> LocalRecipeTexts.current.category(english)
@@ -40,7 +37,6 @@ sealed interface UiText {
     }
 
     fun asString(context: Context, texts: RecipeTexts = RecipeTexts.English): String = when (this) {
-        is Raw -> value
         is Ingredient -> texts.ingredient(english)
         is Area -> texts.area(english)
         is Category -> texts.category(english)

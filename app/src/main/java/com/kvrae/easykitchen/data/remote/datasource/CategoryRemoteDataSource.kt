@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.data.remote.datasource
 
+import com.kvrae.easykitchen.domain.exceptions.ServerException
 import android.util.Log
 import com.kvrae.easykitchen.data.remote.dto.CategoryApiResponse
 import com.kvrae.easykitchen.data.remote.dto.CategoryErrorResponse
@@ -34,7 +35,7 @@ class CategoryRemoteDataSourceImpl(
                     runCatching { json.decodeFromString<CategoryErrorResponse>(bodyText) }
                         .getOrNull()
                         ?.let { it.message ?: it.error }
-                throw Exception(serverMessage ?: "Server returned error: ${response.status.value}")
+                throw ServerException(response.status.value, serverMessage)
             }
 
             // 1. Wrapped response: { message, count, data }

@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.forget_password
 
+import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.R
 import android.util.Log
 import com.kvrae.easykitchen.data.remote.datasource.ForgetPasswordRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.ResetPasswordRemoteDataSourceImpl
@@ -150,7 +152,7 @@ class ForgetPasswordFlowTest {
     @Test
     fun `other reset errors keep the user on the password step`() = runTest(dispatcher) {
         resetResponse = HttpStatusCode.BadRequest to """{"error":"Too short"}"""
-        assertTrue(viewModel().verified().reset() is PasswordResetState.Error)
+        assertEquals(PasswordResetState.Error(UiText.Res(R.string.account_password_too_short)), viewModel().verified().reset())
     }
 
     @Test

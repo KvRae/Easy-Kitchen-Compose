@@ -42,8 +42,3 @@ data class ResetPasswordResponse(
 )
 
 // Unified error payload returned by the auth/forgot-password endpoints
-@Serializable
-data class ApiErrorResponse(
-    val message: String? = null,
-    val error: String? = null,
-)

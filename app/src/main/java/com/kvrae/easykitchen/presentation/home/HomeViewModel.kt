@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.home
 
+import com.kvrae.easykitchen.utils.requestErrorText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.R
@@ -160,7 +161,7 @@ class HomeViewModel(
                 showError(UiText.Res(R.string.shell_error_no_recipes))
 
             mealResult.isFailure && categoryResult.isFailure ->
-                showError(connectionError(categoryResult.exceptionOrNull()))
+                showError(requestErrorText(categoryResult.exceptionOrNull(), R.string.shell_error_load_recipes))
 
             else -> showError(UiText.Res(R.string.shell_error_load_recipes))
         }
@@ -169,18 +170,6 @@ class HomeViewModel(
     /** Never replaces content with an error. */
     private fun showError(message: UiText) {
         if (_homeState.value !is HomeState.Success) _homeState.value = HomeState.Error(message)
-    }
-
-    private fun connectionError(error: Throwable?): UiText {
-        val message = error?.message.orEmpty()
-        return UiText.Res(
-            when {
-                message.contains("timeout", ignoreCase = true) -> R.string.shell_error_timeout
-                message.contains("Unable to resolve host", ignoreCase = true) -> R.string.shell_error_no_internet
-                message.contains("500") -> R.string.shell_error_server
-                else -> R.string.shell_error_load_recipes_connection
-            }
-        )
     }
 
     fun getMealsByLocation(meals: List<MealResponse>): List<MealResponse> {

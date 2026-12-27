@@ -61,12 +61,7 @@
     <string name="kitchen_pantry_empty_body">أضف المكونات الموجودة في بيتك. ستُحفظ، فتنتقل في المرة القادمة إلى الوصفات مباشرة.</string>
     <string name="kitchen_pantry_pick_from_list">اختر المكونات من قائمة</string>
     <string name="kitchen_ingredients_none_available">لا توجد مكونات متاحة حاليًا. حاول لاحقًا.</string>
-    <string name="kitchen_error_timeout">انتهت مهلة الاتصال. تحقّق من الإنترنت وحاول مجددًا.</string>
-    <string name="kitchen_error_no_internet">لا يوجد اتصال بالإنترنت. تحقّق من إعدادات الشبكة.</string>
-    <string name="kitchen_error_server">الخادم غير متاح مؤقتًا. حاول لاحقًا.</string>
     <string name="kitchen_ingredients_load_error">تعذّر تحميل المكونات. حاول لاحقًا.</string>
-    <string name="kitchen_ingredients_load_error_connection">تعذّر تحميل المكونات. تحقّق من اتصالك وحاول مجددًا.</string>
-    <string name="kitchen_error_unexpected">حدث خطأ غير متوقع. حاول مجددًا.</string>
     <string name="kitchen_ingredients_no_match">لا توجد مكونات تطابق «%1$s»</string>
     <string name="kitchen_ingredients_find_recipes">ابحث عن وصفات</string>
     <string name="kitchen_ingredients_find_recipes_count">ابحث عن وصفات (%1$d)</string>
