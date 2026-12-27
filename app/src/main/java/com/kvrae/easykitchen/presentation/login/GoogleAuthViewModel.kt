@@ -7,17 +7,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.User
+import com.kvrae.easykitchen.data.repository.SignedInUserStore
 import com.kvrae.easykitchen.domain.exceptions.AuthException
 import com.kvrae.easykitchen.domain.usecases.GoogleSignInUseCase
 import com.kvrae.easykitchen.utils.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
-/** Keeps the user signed in on this phone. */
-fun interface SignedInUserStore {
-    suspend fun save(user: User)
-}
 
 class GoogleAuthViewModel(
     private val googleSignIn: GoogleSignInUseCase,
@@ -33,7 +29,7 @@ class GoogleAuthViewModel(
         viewModelScope.launch {
             _googleAuthState.value = googleSignIn(activity, serverClientId).fold(
                 onSuccess = { response ->
-                    signedInUser.save(response.user)
+                    signedInUser.save(response, remember = true)
                     GoogleAuthState.Success(response.user)
                 },
                 onFailure = ::failureState

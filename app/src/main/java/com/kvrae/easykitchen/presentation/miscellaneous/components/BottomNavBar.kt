@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -21,7 +22,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kvrae.easykitchen.utils.NavItem
-import com.kvrae.easykitchen.utils.painter
 
 /**
  * Bottom tabs: every tab is labelled, the selected one sits in a soft pill and its icon pops.
@@ -56,7 +56,7 @@ fun BottomNavBar(
                 icon = {
                     BadgedBox(badge = { if (badge > 0) Badge { Text(badge.toString()) } }) {
                         Icon(
-                            painter = (if (selected) item.selectedIcon else item.icon).painter(),
+                            painter = painterResource(if (selected) item.selectedIcon else item.icon),
                             contentDescription = null,
                             modifier = Modifier
                                 .size(24.dp)

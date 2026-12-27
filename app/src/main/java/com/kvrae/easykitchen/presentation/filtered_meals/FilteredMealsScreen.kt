@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.filtered_meals
 
+import androidx.annotation.DrawableRes
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeGridSkeleton
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,25 +14,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddShoppingCart
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.RestaurantMenu
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -39,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,13 +55,13 @@ import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeTile
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.SectionHeader
-import com.kvrae.easykitchen.presentation.miscellaneous.screens.CircularLoadingScreen
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
 import com.kvrae.easykitchen.utils.UiText
 import org.koin.androidx.compose.koinViewModel
 
 /** Recipes for a category, or what you can cook from chosen/pantry ingredients. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilteredMealsScreen(
     navController: NavController,
@@ -79,6 +78,7 @@ fun FilteredMealsScreen(
         viewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(context)) }
     }
     val state by viewModel.filteredMealsState.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
     val exactMatches by viewModel.exactMatches.collectAsState()
     val partialMatches by viewModel.partialMatches.collectAsState()
 
@@ -90,13 +90,14 @@ fun FilteredMealsScreen(
         }
     }
 
+    val texts = LocalRecipeTexts.current
     val byCategory = !categoryName.isNullOrBlank()
-    val title = if (byCategory) categoryName!! else stringResource(R.string.recipes_what_you_can_cook)
+    val title = if (byCategory) texts.category(categoryName) else stringResource(R.string.recipes_what_you_can_cook)
     val subtitle = when {
         byCategory -> stringResource(R.string.recipes_in_category)
         selectedIngredientNames.size <= 3 -> stringResource(
             R.string.recipes_with_ingredients,
-            selectedIngredientNames.joinToString(", ") { it.lowercase() }
+            selectedIngredientNames.joinToString(", ") { texts.ingredient(it).lowercase() }
         )
         else -> pluralStringResource(
             R.plurals.recipes_with_n_ingredients,
@@ -118,45 +119,50 @@ fun FilteredMealsScreen(
         val body = Modifier
             .padding(padding)
             .fillMaxSize()
-        when (val s = state) {
-            is FilteredMealsState.Loading -> CircularLoadingScreen(modifier = body)
-            is FilteredMealsState.Error -> NoDataScreen(
-                modifier = body,
-                message = stringResource(R.string.recipes_no_recipes_found),
-                subtitle = s.message.asString(),
-                icon = Icons.Rounded.RestaurantMenu
-            )
-            is FilteredMealsState.PantryMatches -> RecipeGrid(body) {
-                pantrySections(
-                    result = s.result,
-                    savedIds = savedIds,
-                    onOpen = open,
-                    onToggleSave = mealsViewModel::toggleFavorite,
-                    onAddMissing = viewModel::addMissingToShoppingList
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = viewModel::refresh,
+            modifier = body
+        ) {
+            when (val s = state) {
+                is FilteredMealsState.Loading -> RecipeGridSkeleton()
+                is FilteredMealsState.Error -> NoDataScreen(
+                    message = stringResource(R.string.recipes_no_recipes_found),
+                    subtitle = s.message.asString(),
+                    icon = Icons.Rounded.RestaurantMenu
                 )
-            }
-            is FilteredMealsState.Success -> RecipeGrid(body) {
-                section(
-                    key = "exact",
-                    icon = if (byCategory) Icons.Rounded.Category else Icons.Rounded.Verified,
-                    title = if (byCategory) UiText.Plural(R.plurals.recipes_count, exactMatches.size)
-                    else UiText.Res(R.string.recipes_uses_all),
-                    subtitle = null,
-                    meals = exactMatches,
-                    savedIds = savedIds,
-                    onOpen = open,
-                    onToggleSave = mealsViewModel::toggleFavorite,
-                )
-                section(
-                    key = "partial",
-                    icon = Icons.Rounded.Lightbulb,
-                    title = UiText.Res(R.string.recipes_uses_some),
-                    subtitle = null,
-                    meals = partialMatches,
-                    savedIds = savedIds,
-                    onOpen = open,
-                    onToggleSave = mealsViewModel::toggleFavorite,
-                )
+                is FilteredMealsState.PantryMatches -> RecipeGrid(Modifier.fillMaxSize()) {
+                    pantrySections(
+                        result = s.result,
+                        savedIds = savedIds,
+                        onOpen = open,
+                        onToggleSave = mealsViewModel::toggleFavorite,
+                        onAddMissing = viewModel::addMissingToShoppingList
+                    )
+                }
+                is FilteredMealsState.Success -> RecipeGrid(Modifier.fillMaxSize()) {
+                    section(
+                        key = "exact",
+                        icon = if (byCategory) R.drawable.food_icon_dinner else R.drawable.food_icon_pot,
+                        title = if (byCategory) UiText.Plural(R.plurals.recipes_count, exactMatches.size)
+                        else UiText.Res(R.string.recipes_uses_all),
+                        subtitle = null,
+                        meals = exactMatches,
+                        savedIds = savedIds,
+                        onOpen = open,
+                        onToggleSave = mealsViewModel::toggleFavorite,
+                    )
+                    section(
+                        key = "partial",
+                        icon = R.drawable.food_icon_basket,
+                        title = UiText.Res(R.string.recipes_uses_some),
+                        subtitle = null,
+                        meals = partialMatches,
+                        savedIds = savedIds,
+                        onOpen = open,
+                        onToggleSave = mealsViewModel::toggleFavorite,
+                    )
+                }
             }
         }
     }
@@ -165,7 +171,7 @@ fun FilteredMealsScreen(
 @Composable
 private fun RecipeGrid(modifier: Modifier, content: LazyGridScope.() -> Unit) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = recipeColumns(),
         modifier = modifier.background(MaterialTheme.colorScheme.surface),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -174,7 +180,7 @@ private fun RecipeGrid(modifier: Modifier, content: LazyGridScope.() -> Unit) {
     )
 }
 
-private fun LazyGridScope.header(key: String, icon: ImageVector, title: UiText, subtitle: UiText?) {
+private fun LazyGridScope.header(key: String, @DrawableRes icon: Int, title: UiText, subtitle: UiText?) {
     item(key = "h_$key", span = { GridItemSpan(maxLineSpan) }) {
         SectionHeader(
             icon = icon,
@@ -187,7 +193,7 @@ private fun LazyGridScope.header(key: String, icon: ImageVector, title: UiText, 
 
 private fun LazyGridScope.section(
     key: String,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: UiText,
     subtitle: UiText?,
     meals: List<MealResponse>,
@@ -203,6 +209,7 @@ private fun LazyGridScope.section(
             image = meal.strMealThumb,
             area = meal.strArea,
             category = meal.strCategory,
+            author = meal.credit?.author,
             isSaved = meal.idResponse in savedIds,
             onToggleSave = { onToggleSave(meal) },
             onClick = { onOpen(meal.idResponse) }
@@ -220,17 +227,17 @@ private fun LazyGridScope.pantrySections(
     listOf(
         Triple(
             "ready",
-            Icons.Rounded.Check to UiText.Res(R.string.recipes_ready_to_cook),
+            R.drawable.food_icon_pot to UiText.Res(R.string.recipes_ready_to_cook),
             UiText.Res(R.string.recipes_have_everything) to result.readyToCook
         ),
         Triple(
             "almost",
-            Icons.Rounded.ShoppingCart to UiText.Res(R.string.recipes_almost_there),
+            R.drawable.food_icon_basket to UiText.Res(R.string.recipes_almost_there),
             UiText.Res(R.string.recipes_almost_there_sub, MatchMealsToPantryUseCase.ALMOST_THERE_MAX) to result.almostThere
         ),
         Triple(
             "more",
-            Icons.Rounded.AutoAwesome to UiText.Res(R.string.recipes_more_ideas),
+            R.drawable.food_icon_chef to UiText.Res(R.string.recipes_more_ideas),
             UiText.Res(R.string.recipes_more_ideas_sub) to result.moreIdeas
         ),
     ).forEach { (key, head, body) ->
@@ -245,6 +252,7 @@ private fun LazyGridScope.pantrySections(
                     image = match.meal.strMealThumb,
                     area = match.meal.strArea,
                     category = match.meal.strCategory,
+                    author = match.meal.credit?.author,
                     badge = if (match.missing.isEmpty()) {
                         CardBadge(stringResource(R.string.recipes_badge_ready), Icons.Rounded.Check, strong = true)
                     } else {
@@ -263,9 +271,10 @@ private fun LazyGridScope.pantrySections(
 /** What the recipe still needs, with a one-tap "add to shopping list". */
 @Composable
 private fun MissingRow(match: MealMatch, onAdd: () -> Unit) {
+    val texts = LocalRecipeTexts.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(R.string.recipes_needs, match.missing.joinToString(", ") { it.lowercase() }),
+            stringResource(R.string.recipes_needs, match.missing.joinToString(", ") { texts.ingredient(it).lowercase() }),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,

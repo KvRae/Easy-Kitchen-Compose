@@ -1,6 +1,15 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardRow
+import com.kvrae.easykitchen.utils.SHARE_RECIPE_ROUTE
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeGridSkeleton
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.recipeColumns
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -51,7 +59,6 @@ import com.kvrae.easykitchen.presentation.diet.summaryText
 import com.kvrae.easykitchen.presentation.meals.components.FilterBottomSheet
 import com.kvrae.easykitchen.presentation.meals.components.MealSearchBar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeTile
-import com.kvrae.easykitchen.presentation.miscellaneous.screens.MealsImageCoveredListLoad
 import com.kvrae.easykitchen.presentation.miscellaneous.screens.NoDataScreen
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
 import org.koin.androidx.compose.koinViewModel
@@ -65,6 +72,7 @@ fun MealsScreen(
 ) {
     val viewModel = koinViewModel<MealsViewModel>()
     val mealState by viewModel.mealState.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
     val currentFilter by viewModel.currentFilter.collectAsState()
     val filterOptions by viewModel.filterOptions.collectAsState()
     val savedIds by viewModel.savedMealIds.collectAsState()
@@ -79,33 +87,50 @@ fun MealsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-        MealSearchBar(
-            searchQuery = currentFilter.searchQuery,
-            onSearchQueryChange = viewModel::updateSearchQuery,
-            onFilterClick = { showFilterSheet = true },
-            hasActiveFilters = currentFilter.areas.isNotEmpty() || currentFilter.categories.size > 1
-        )
+        val searchAndCategories: @Composable (Modifier, Modifier) -> Unit = { searchModifier, chipsModifier ->
+            MealSearchBar(
+                modifier = searchModifier,
+                searchQuery = currentFilter.searchQuery,
+                onSearchQueryChange = viewModel::updateSearchQuery,
+                onFilterClick = { showFilterSheet = true },
+                hasActiveFilters = currentFilter.areas.isNotEmpty() || currentFilter.categories.size > 1
+            )
 
-        // One-tap categories; the sheet still handles several categories, cuisines and sorting.
-        if (filterOptions.availableCategories.isNotEmpty()) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item(key = "all") {
-                    CategoryChip(stringResource(R.string.recipes_all), selected = currentFilter.categories.isEmpty()) {
-                        viewModel.applyFilter(currentFilter.copy(categories = emptySet()))
+            // One-tap categories; the sheet still handles several categories, cuisines and sorting.
+            if (filterOptions.availableCategories.isNotEmpty()) {
+                LazyRow(
+                    modifier = chipsModifier,
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item(key = "all") {
+                        CategoryChip(stringResource(R.string.recipes_all), selected = currentFilter.categories.isEmpty() && !currentFilter.communityOnly) {
+                            viewModel.applyFilter(currentFilter.copy(categories = emptySet(), communityOnly = false))
+                        }
                     }
-                }
-                items(filterOptions.availableCategories, key = { it }) { category ->
-                    val selected = category in currentFilter.categories
-                    CategoryChip(category, selected) {
-                        viewModel.applyFilter(
-                            currentFilter.copy(categories = if (selected) emptySet() else setOf(category))
-                        )
+                    if (filterOptions.hasCommunityRecipes) {
+                        item(key = "community") {
+                            CategoryChip(stringResource(R.string.community_chip), currentFilter.communityOnly) {
+                                viewModel.applyFilter(currentFilter.copy(communityOnly = !currentFilter.communityOnly))
+                            }
+                        }
+                    }
+                    items(filterOptions.availableCategories, key = { it }) { category ->
+                        val selected = category in currentFilter.categories
+                        CategoryChip(LocalRecipeTexts.current.category(category), selected) {
+                            viewModel.applyFilter(
+                                currentFilter.copy(categories = if (selected) emptySet() else setOf(category))
+                            )
+                        }
                     }
                 }
             }
+        }
+        // Side by side when the screen is short, so the recipes start higher up.
+        if (isShortWindow()) {
+            Row(verticalAlignment = Alignment.CenterVertically) { searchAndCategories(Modifier.weight(1f), Modifier.weight(1f)) }
+        } else {
+            searchAndCategories(Modifier, Modifier)
         }
 
         if (dietProfile.isActive) {
@@ -118,13 +143,13 @@ fun MealsScreen(
         }
 
         PullToRefreshBox(
-            isRefreshing = false,
+            isRefreshing = isRefreshing,
             state = rememberPullToRefreshState(),
-            onRefresh = viewModel::fetchMeals,
+            onRefresh = viewModel::refresh,
             modifier = Modifier.weight(1f)
         ) {
             when (val state = mealState) {
-                is MealState.Loading -> MealsImageCoveredListLoad()
+                is MealState.Loading -> RecipeGridSkeleton()
                 // Filtering down to nothing is reported as an error; show a friendly empty state instead.
                 is MealState.Error -> if (hasFilters) {
                     NoMatches(onClear = viewModel::clearFilters)
@@ -132,7 +157,7 @@ fun MealsScreen(
                     NoDataScreen(message = state.message.asString())
                 }
                 is MealState.Success -> LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = recipeColumns(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -149,12 +174,25 @@ fun MealsScreen(
                             if (hasFilters) TextButton(onClick = viewModel::clearFilters) { Text(stringResource(R.string.recipes_clear)) }
                         }
                     }
+                    if (currentFilter.communityOnly) {
+                        item(key = "share", span = { GridItemSpan(maxLineSpan) }) {
+                            KitchenCard {
+                                CardRow(
+                                    icon = R.drawable.food_icon_share_recipe,
+                                    title = stringResource(R.string.community_share_title),
+                                    subtitle = stringResource(R.string.community_empty_body),
+                                    onClick = { navController.navigate(SHARE_RECIPE_ROUTE) }
+                                )
+                            }
+                        }
+                    }
                     items(state.data, key = { it.idResponse ?: it.hashCode() }) { meal ->
                         RecipeTile(
                             title = meal.strMeal,
                             image = meal.strMealThumb,
                             area = meal.strArea,
                             category = meal.strCategory,
+                            author = meal.credit?.author,
                             isSaved = meal.idResponse in savedIds,
                             onToggleSave = { viewModel.toggleFavorite(meal) },
                             onClick = { meal.idResponse?.let { navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/$it") } }
@@ -200,6 +238,8 @@ private fun NoMatches(onClear: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
+            // Pull to refresh only works on content that scrolls
+            .verticalScroll(rememberScrollState())
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

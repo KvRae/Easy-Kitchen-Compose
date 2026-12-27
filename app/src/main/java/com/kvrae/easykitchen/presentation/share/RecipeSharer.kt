@@ -39,8 +39,11 @@ object RecipeSharer {
         tagline = context.getString(R.string.recipes_share_tagline),
     )
 
-    suspend fun share(context: Context, meal: MealDetail, facts: List<String>) {
-        val labels = labels(context)
+    suspend fun share(context: Context, meal: MealDetail, facts: List<String>, isTranslated: Boolean = false) {
+        val labels = labels(context).let {
+            // Open licences ask to say when the text was changed
+            if (isTranslated) it.copy(translated = context.getString(R.string.recipes_credit_translated)) else it
+        }
         val text = RecipeShareText.message(meal, facts, labels)
         val uri = runCatching {
             val photo = loadPhoto(context, meal.image)

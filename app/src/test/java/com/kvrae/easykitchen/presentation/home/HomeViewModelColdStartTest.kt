@@ -113,4 +113,22 @@ class HomeViewModelColdStartTest {
         assertEquals(2, attempts)
         assertTrue(vm.stateWhen { it !is HomeState.Loading } is HomeState.Success)
     }
+
+    @Test
+    fun `the first recipes stay when the connection drops before the others arrive`() {
+        val dropped = CompletableDeferred<Unit>()
+        val meals = flow {
+            emit(Result.success(listOf(testMeal("Pie"))))
+            dropped.await()
+            emit(failure)
+        }
+        val category = CategoryResponse("1", "Dessert", null, null)
+        val vm = viewModel(meals, flowOf(Result.success(listOf(category))))
+        vm.stateWhen { it is HomeState.Success && it.categories.isNotEmpty() }
+
+        dropped.complete(Unit)
+        Thread.sleep(200)
+        val state = vm.homeState.value as HomeState.Success
+        assertEquals(listOf("Pie"), state.meals.map { it.strMeal })
+    }
 }

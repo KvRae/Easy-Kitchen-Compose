@@ -37,6 +37,8 @@ class RemovePlannedMealUseCase(private val repository: MealPlanRepository) {
 
 class ClearWeekPlanUseCase(private val repository: MealPlanRepository) {
     suspend operator fun invoke(from: LocalDate, to: LocalDate) = repository.clearRange(from, to)
+
+    suspend fun undo(meals: List<PlannedMeal>) = meals.forEach { repository.addMeal(it) }
 }
 
 class ObserveShoppingCheckedUseCase(private val repository: MealPlanRepository) {

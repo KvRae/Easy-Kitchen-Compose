@@ -108,6 +108,7 @@
     <string name="recipes_credit_recipe">الوصفة: %1$s</string>
     <string name="recipes_credit_photo">الصورة: %1$s</string>
     <string name="recipes_credit_changes">مقتبسة من الأصل. الوقت والمستوى والسعرات تقديرية.</string>
+    <string name="recipes_credit_translated">النص مترجم من الإنجليزية</string>
     <string name="recipes_share_recipe">مشاركة الوصفة</string>
     <string name="recipes_remove_saved">إزالة من المحفوظات</string>
     <string name="recipes_save_recipe">حفظ الوصفة</string>
@@ -116,7 +117,7 @@
     <string name="recipes_stat_serves">حصص</string>
     <string name="recipes_stat_kcal">سعرة</string>
     <string name="recipes_stat_kcal_value">~%1$d</string>
-    <string name="recipes_ai_estimates">تقديرات بالذكاء الاصطناعي</string>
+    <string name="recipes_estimates">القيم تقديرية</string>
     <string name="recipes_time_min">%1$d د</string>
     <string name="recipes_time_h">%1$d س</string>
     <string name="recipes_time_h_min_short">%1$d س %2$d د</string>
@@ -210,4 +211,7 @@
         <item quantity="many">%1$d مكوّنًا · لا شيء منها في مخزنك بعد</item>
         <item quantity="other">%1$d مكوّن · لا شيء منها في مخزنك بعد</item>
     </plurals>
+    <string name="recipes_level_easy">سهل</string>
+    <string name="recipes_level_medium">متوسط</string>
+    <string name="recipes_level_hard">صعب</string>
 </resources>

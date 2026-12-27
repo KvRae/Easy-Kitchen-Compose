@@ -118,7 +118,19 @@ class MealPlannerViewModelTest {
             mockk { every { profile } returns flowOf(com.kvrae.easykitchen.domain.model.DietProfile()) }
         ),
         com.kvrae.easykitchen.domain.usecases.CheckMealDietUseCase(),
+        com.kvrae.easykitchen.domain.usecases.ObserveFoodLogUseCase(foodLog),
+        com.kvrae.easykitchen.domain.usecases.LogFoodUseCase(foodLog),
+        com.kvrae.easykitchen.domain.usecases.DeleteFoodUseCase(foodLog),
+        com.kvrae.easykitchen.domain.usecases.ObserveRecipeInfoUseCase(
+            mockk { every { observeInfo(any()) } answers { flowOf(recipeInfo) } }
+        ),
+        com.kvrae.easykitchen.domain.usecases.ObserveBodyProfileUseCase(foodLog),
+        com.kvrae.easykitchen.domain.usecases.CalculateDailyNeedsUseCase(),
     )
+
+    private val foodLog = com.kvrae.easykitchen.presentation.nutrition.FakeNutritionRepository()
+    private var recipeInfo: com.kvrae.easykitchen.data.local.entity.RecipeInfo? =
+        com.kvrae.easykitchen.data.local.entity.RecipeInfo("a", 40, 10, 30, "Easy", 4, 450, 1, 0)
 
     private fun planned(date: String, slot: MealSlot, id: String, ingredients: List<String> = emptyList()) =
         PlannedMeal(date = date, slot = slot.name, mealId = id, name = id, ingredients = ingredients)
@@ -210,5 +222,46 @@ class MealPlannerViewModelTest {
         advanceUntilIdle()
 
         io.mockk.coVerify { pantryRepo.moveBoughtToPantry(match { items -> items.map { it.key } == listOf("lettuce") }) }
+    }
+
+    @Test
+    fun `a cleared week can be put back`() = runTest(dispatcher) {
+        val week = listOf(planned("2026-12-15", MealSlot.LUNCH, "salad"), planned("2026-12-20", MealSlot.DINNER, "soup"))
+        val nextWeek = planned("2026-12-21", MealSlot.DINNER, "next-week")
+        repo.meals.value = week + nextWeek
+        val vm = viewModel()
+        backgroundScope.launch { vm.week.collect {} }
+
+        val removed = vm.clearWeek()
+        assertEquals(listOf("next-week"), repo.meals.value.map { it.mealId })
+
+        vm.undoClearWeek(removed)
+        assertEquals(setOf("salad", "soup", "next-week"), repo.meals.value.map { it.mealId }.toSet())
+    }
+
+    @Test
+    fun `a planned meal marked as eaten is logged once, at its meal time`() = runTest(dispatcher) {
+        val vm = viewModel()
+        backgroundScope.launch { vm.eaten.collect {} }
+        val lunch = planned("2026-12-16", MealSlot.LUNCH, "a").copy(id = 1)
+        vm.markEaten(lunch)
+        vm.markEaten(lunch)
+
+        val eaten = vm.eaten.value.getValue(LocalDate.parse("2026-12-16")).single()
+        assertEquals(450.0, eaten.calories, 0.0)
+        assertEquals("LUNCH", eaten.time)
+        assertTrue(eaten.isServingOf(lunch))
+
+        vm.removeEaten(eaten)
+        assertTrue(vm.eaten.value.isEmpty())
+        vm.undoRemoveEaten(eaten)
+        assertEquals(1, vm.eaten.value.size)
+    }
+
+    @Test
+    fun `a recipe without calories isn't logged as zero`() = runTest(dispatcher) {
+        recipeInfo = null
+        viewModel().markEaten(planned("2026-12-16", MealSlot.LUNCH, "a").copy(id = 1))
+        assertTrue(foodLog.food.value.isEmpty())
     }
 }

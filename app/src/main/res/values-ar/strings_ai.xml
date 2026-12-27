@@ -13,4 +13,6 @@
         <item quantity="many">لقد استخدمت كل عمليات مسح الصور المتاحة اليوم (%1$d). حاول مجددًا غدًا.</item>
         <item quantity="other">لقد استخدمت كل عمليات مسح الصور المتاحة اليوم (%1$d). حاول مجددًا غدًا.</item>
     </plurals>
+    <string name="ai_error_signed_out">سجّل الدخول لاستخدام الطاهي الذكي والمسح.</string>
+    <string name="ai_error_email_unconfirmed">أكّد بريدك الإلكتروني لاستخدام الطاهي الذكي والمسح.</string>
 </resources>

@@ -1,8 +1,13 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import kotlinx.coroutines.Job
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.ui.res.stringResource
 import com.kvrae.easykitchen.R
@@ -39,19 +44,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -105,14 +107,22 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     val pagerState = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
     var showIngredients by rememberSaveable { mutableStateOf(false) }
-    var confirmExit by remember { mutableStateOf(false) }
+    val snackbar = LocalAppSnackbar.current
+    var leaveQuestion by remember { mutableStateOf<Job?>(null) }
     var showLogCooked by remember { mutableStateOf(false) }
     var showChef by rememberSaveable { mutableStateOf(false) }
     val chefViewModel = koinViewModel<CookChefViewModel>()
     val chefExchanges by chefViewModel.exchanges.collectAsState()
     val chefLimit by chefViewModel.limit.collectAsState()
     val journalViewModel = koinViewModel<com.kvrae.easykitchen.presentation.journal.CookJournalViewModel>()
+    val caloriesPerServing by remember(meal.id) { journalViewModel.caloriesPerServing(meal) }.collectAsState(initial = null)
     val context = LocalContext.current
+
+    val short = isShortWindow()
+    val texts = LocalRecipeTexts.current
+    // Timers are found in the English steps; only the text on screen is translated.
+    val shownSteps = remember(texts, steps) { texts.steps(meal.id, steps.map { it.text }) }
+    val stepsAreTranslated = texts.hasSteps(meal.id)
 
     KeepScreenOn()
 
@@ -121,14 +131,21 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
     }
 
     val hasActiveTimers = timers.any { it.isRunning }
-    fun exit() {
-        if (hasActiveTimers) confirmExit = true else navController.popBackStack()
+    fun askToLeave() {
+        val question = "${context.getString(R.string.kitchen_cook_leave_title)} ${context.getString(R.string.kitchen_cook_leave_body)}"
+        leaveQuestion = snackbar.show(question, context.getString(R.string.kitchen_cook_leave)) { navController.popBackStack() }
     }
-    BackHandler(enabled = hasActiveTimers) { confirmExit = true }
+    // Left on another screen, its button would close that one
+    DisposableEffect(Unit) { onDispose { leaveQuestion?.cancel() } }
+    fun exit() {
+        if (hasActiveTimers) askToLeave() else navController.popBackStack()
+    }
+    BackHandler(enabled = hasActiveTimers) { askToLeave() }
 
     Scaffold(
         topBar = {
             TopAppBar(
+                expandedHeight = if (short) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 navigationIcon = {
                     IconButton(onClick = ::exit) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.kitchen_cook_exit)) }
@@ -136,7 +153,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 title = {
                     Column {
                         Text(
-                            meal.name.orEmpty(),
+                            texts.meal(meal.name),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -153,7 +170,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 },
                 actions = {
                     TextButton(onClick = { showIngredients = true }) {
-                        Icon(Icons.AutoMirrored.Rounded.List, contentDescription = null, modifier = Modifier.size(18.dp))
+                        FoodIcon(R.drawable.food_icon_basket, size = 20.dp, tint = LocalContentColor.current)
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.kitchen_cook_ingredients))
                     }
@@ -167,7 +184,8 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = if (short) 4.dp else 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlinedButton(
@@ -175,7 +193,7 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                         enabled = !isFirst,
                         modifier = Modifier
                             .weight(1f)
-                            .height(56.dp),
+                            .height(if (short) 44.dp else 56.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
@@ -185,13 +203,13 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                     Button(
                         onClick = {
                             if (isLast) {
-                                if (hasActiveTimers) confirmExit = true else showLogCooked = true
+                                if (hasActiveTimers) askToLeave() else showLogCooked = true
                             }
                             else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .height(56.dp),
+                            .height(if (short) 44.dp else 56.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(stringResource(if (isLast) R.string.kitchen_cook_finish else R.string.kitchen_cook_next))
@@ -248,13 +266,13 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
             ) { page ->
                 StepPage(
                     index = page,
-                    step = steps[page],
+                    step = steps[page].copy(text = shownSteps[page]),
                     onAskChef = {
                         chefViewModel.refreshLimit()
                         showChef = true
                     },
                     onStartTimer = { detected ->
-                        viewModel.startTimer(context.getString(R.string.kitchen_cook_timer_label, page + 1, detected.text), detected.seconds)
+                        viewModel.startTimer(context.getString(R.string.kitchen_cook_timer_label, page + 1, if (stepsAreTranslated) formatClock(detected.seconds * 1000L) else detected.text), detected.seconds)
                     }
                 )
             }
@@ -271,7 +289,8 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
                 stepNumber = stepIndex + 1,
                 exchanges = chefExchanges,
                 limit = chefLimit,
-                onAsk = { question -> chefViewModel.ask(meal, steps.map { it.text }, stepIndex, question) }
+                onAsk = { question -> chefViewModel.ask(meal, steps.map { it.text }, stepIndex, question) },
+                onOpen = navController::navigate
             )
         }
     }
@@ -284,34 +303,20 @@ fun CookModeScreen(navController: NavController, meal: MealDetail) {
 
     if (showLogCooked) {
         com.kvrae.easykitchen.presentation.journal.LogCookedDialog(
-            mealName = meal.name.orEmpty(),
+            mealName = texts.meal(meal.name),
             today = journalViewModel.today,
             dismissLabel = stringResource(R.string.kitchen_cook_skip),
             onDismiss = {
                 showLogCooked = false
                 navController.popBackStack()
             },
-            onSave = { day, rating, note ->
-                journalViewModel.log(meal, day, rating, note)
-                android.widget.Toast.makeText(context, context.getString(R.string.kitchen_journal_logged), android.widget.Toast.LENGTH_SHORT).show()
+            caloriesPerServing = caloriesPerServing,
+            onSave = { day, rating, note, servings, time ->
+                journalViewModel.log(meal, day, rating, note, servings, time)
+                snackbar.show(context.getString(R.string.kitchen_journal_logged))
                 showLogCooked = false
                 navController.popBackStack()
             }
-        )
-    }
-
-    if (confirmExit) {
-        AlertDialog(
-            onDismissRequest = { confirmExit = false },
-            title = { Text(stringResource(R.string.kitchen_cook_leave_title)) },
-            text = { Text(stringResource(R.string.kitchen_cook_leave_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmExit = false
-                    navController.popBackStack()
-                }) { Text(stringResource(R.string.kitchen_cook_leave)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(stringResource(R.string.kitchen_cook_keep_cooking)) } }
         )
     }
 }
@@ -328,7 +333,7 @@ private fun StepPage(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 16.dp)
+            .padding(vertical = if (isShortWindow()) 8.dp else 16.dp)
     ) {
         Text(
             stringResource(R.string.kitchen_cook_step_number, index + 1),
@@ -349,14 +354,14 @@ private fun StepPage(
                     AssistChip(
                         onClick = { onStartTimer(timer) },
                         label = { Text(stringResource(R.string.kitchen_cook_start_timer, formatClock(timer.seconds * 1000L))) },
-                        leadingIcon = { Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
+                        leadingIcon = { FoodIcon(R.drawable.food_icon_timer, size = 20.dp) }
                     )
                 }
             }
         }
         Spacer(Modifier.height(28.dp))
         FilledTonalButton(onClick = onAskChef, shape = CircleShape) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            FoodIcon(R.drawable.food_icon_chef, size = 20.dp, tint = LocalContentColor.current)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.kitchen_cook_chef_button), fontWeight = FontWeight.SemiBold)
         }
@@ -377,13 +382,16 @@ private fun TimerCard(
         color = if (done) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
     ) {
         Column(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
-            Text(
-                timer.label,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(150.dp)
-            )
+            Row(Modifier.width(150.dp), verticalAlignment = Alignment.CenterVertically) {
+                FoodIcon(R.drawable.food_icon_timer, size = 18.dp, tint = LocalContentColor.current)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    timer.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Text(
                 if (done) stringResource(R.string.kitchen_cook_timer_done) else formatClock(timer.remainingMillis),
                 style = MaterialTheme.typography.headlineMedium,
@@ -431,14 +439,14 @@ private fun IngredientsChecklist(meal: MealDetail, checked: Set<Int>, onToggle: 
             ) {
                 Checkbox(checked = isChecked, onCheckedChange = { onToggle(index) })
                 Text(
-                    meal.ingredients[index],
+                    LocalRecipeTexts.current.ingredient(meal.ingredients[index]),
                     style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (isChecked) TextDecoration.LineThrough else null,
                     modifier = Modifier.weight(1f)
                 )
                 meal.measures.getOrNull(index)?.let {
                     Text(
-                        it,
+                        LocalRecipeTexts.current.measure(it),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier

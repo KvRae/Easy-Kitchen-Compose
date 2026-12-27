@@ -1,6 +1,8 @@
 package com.kvrae.easykitchen.utils
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.provider.Settings
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -8,12 +10,15 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.security.MessageDigest
+import java.util.Locale
 import java.util.UUID
 
 private val Context.dataStore by preferencesDataStore("user_preferences")
 
 class UserPreferencesManager(context: Context) {
     private val dataStore = context.dataStore
+    private val contentResolver = context.contentResolver
 
     companion object {
         private val IS_LOGGED_IN = booleanPreferencesKey("is_logged_in")
@@ -70,8 +75,20 @@ class UserPreferencesManager(context: Context) {
         }
     }
 
-    /** A random id made on first use, so the server can count this device's AI requests. */
+    /**
+     * Lets the server count this phone's AI requests. Android's id stays the same after a reinstall, and is
+     * different for every developer's apps. Only a hash of it leaves the phone.
+     */
+    @SuppressLint("HardwareIds")
     suspend fun aiDeviceId(): String {
+        val androidId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+        if (androidId.isNullOrBlank()) return randomDeviceId()
+        return MessageDigest.getInstance("SHA-256").digest("easy-kitchen:$androidId".toByteArray())
+            .joinToString("") { "%02x".format(Locale.ROOT, it) }
+    }
+
+    /** For the rare phone without an Android id. */
+    private suspend fun randomDeviceId(): String {
         val preferences = dataStore.edit { preferences ->
             if (preferences[AI_DEVICE_ID] == null) preferences[AI_DEVICE_ID] = UUID.randomUUID().toString()
         }

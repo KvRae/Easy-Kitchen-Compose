@@ -1,15 +1,15 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
+import androidx.annotation.DrawableRes
 import com.kvrae.easykitchen.BuildConfig
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -31,13 +31,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -46,12 +41,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.kvrae.easykitchen.R
@@ -61,7 +51,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kvrae.easykitchen.utils.openUrl
@@ -74,12 +63,15 @@ fun ModalDrawerSheetContent(
     onSettingsClick: () -> Unit,
     onDietProfileClick: () -> Unit,
     onJournalClick: () -> Unit,
+    onNutritionClick: () -> Unit,
+    onSharedRecipesClick: () -> Unit,
     onSavedClick: () -> Unit,
     onScanFridgeClick: () -> Unit,
+    onScanMealClick: () -> Unit,
     onScanReceiptClick: () -> Unit,
     context: Context = LocalContext.current
 ) {
-    var showLogoutDialog by remember { mutableStateOf(false) }
+    val snackbar = LocalAppSnackbar.current
 
     Column(
         modifier = Modifier
@@ -93,16 +85,20 @@ fun ModalDrawerSheetContent(
         // The tabs live in the bottom bar; the drawer only holds what isn't a tab.
         DrawerSectionLabel(stringResource(R.string.shell_your_kitchen))
         DrawerGroup {
-            DrawerRow(Icons.Rounded.Bookmark, stringResource(R.string.shell_saved_recipes), stringResource(R.string.shell_drawer_saved_sub), onSavedClick)
-            DrawerRow(Icons.Rounded.LocalFireDepartment, stringResource(R.string.shell_cooking_journal), stringResource(R.string.shell_drawer_journal_sub), onJournalClick)
-            DrawerRow(Icons.Rounded.Eco, stringResource(R.string.shell_diet_allergies), stringResource(R.string.shell_drawer_diet_sub), onDietProfileClick)
+            DrawerRow(R.drawable.food_icon_heart, stringResource(R.string.shell_saved_recipes), stringResource(R.string.shell_drawer_saved_sub), onSavedClick)
+            DrawerRow(R.drawable.food_icon_share_recipe, stringResource(R.string.community_mine_title), stringResource(R.string.community_mine_subtitle), onSharedRecipesClick)
+            DrawerRow(R.drawable.food_icon_journal, stringResource(R.string.shell_cooking_journal), stringResource(R.string.shell_drawer_journal_sub), onJournalClick)
+            DrawerRow(R.drawable.food_icon_nutrition, stringResource(R.string.nutrition_title), stringResource(R.string.nutrition_subtitle), onNutritionClick)
+            DrawerRow(R.drawable.food_icon_leaf, stringResource(R.string.shell_diet_allergies), stringResource(R.string.shell_drawer_diet_sub), onDietProfileClick)
         }
 
         DrawerSectionLabel(stringResource(R.string.shell_drawer_quick_scan))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ScanTile(Icons.Rounded.PhotoCamera, stringResource(R.string.shell_drawer_scan_fridge), onScanFridgeClick, Modifier.weight(1f))
-            ScanTile(Icons.AutoMirrored.Rounded.ReceiptLong, stringResource(R.string.shell_drawer_scan_receipt), onScanReceiptClick, Modifier.weight(1f))
+            ScanTile(R.drawable.food_icon_scan_fridge, stringResource(R.string.shell_drawer_scan_fridge), onScanFridgeClick, Modifier.weight(1f))
+            ScanTile(R.drawable.food_icon_scan_receipt, stringResource(R.string.shell_drawer_scan_receipt), onScanReceiptClick, Modifier.weight(1f))
         }
+        Spacer(modifier = Modifier.height(10.dp))
+        ScanTile(R.drawable.food_icon_scan_meal, stringResource(R.string.shell_drawer_scan_meal), onScanMealClick, Modifier.fillMaxWidth())
 
         Spacer(modifier = Modifier.weight(1f))
         Spacer(modifier = Modifier.height(24.dp))
@@ -110,12 +106,14 @@ fun ModalDrawerSheetContent(
         DrawerGroup {
             DrawerRow(Icons.Rounded.Settings, stringResource(R.string.shell_settings), null, onSettingsClick)
             DrawerRow(Icons.Rounded.Info, stringResource(R.string.shell_about), null, {
-                openUrl(uri = "https://kvrae.github.io/EasyKitchenWebsite/", context = context)
+                openUrl(uri = "https://kvrae.github.io/EasyKitchenWebsite/", context = context, snackbar = snackbar)
             })
         }
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedButton(
-            onClick = { showLogoutDialog = true },
+            onClick = {
+                snackbar.show(context.getString(R.string.shell_disconnect_question), context.getString(R.string.shell_disconnect)) { onLogout() }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
@@ -135,16 +133,6 @@ fun ModalDrawerSheetContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp)
-        )
-    }
-
-    if (showLogoutDialog) {
-        LogoutConfirmationDialog(
-            onConfirm = {
-                showLogoutDialog = false
-                onLogout()
-            },
-            onDismiss = { showLogoutDialog = false }
         )
     }
 }
@@ -228,7 +216,17 @@ private fun DrawerGroup(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun DrawerRow(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
+private fun DrawerRow(@DrawableRes icon: Int, title: String, subtitle: String?, onClick: () -> Unit) =
+    DrawerRow(title, subtitle, onClick) { FoodIcon(icon) }
+
+@Composable
+private fun DrawerRow(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) =
+    DrawerRow(title, subtitle, onClick) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+    }
+
+@Composable
+private fun DrawerRow(title: String, subtitle: String?, onClick: () -> Unit, icon: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -242,9 +240,7 @@ private fun DrawerRow(icon: ImageVector, title: String, subtitle: String?, onCli
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-        }
+        ) { icon() }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
@@ -262,7 +258,7 @@ private fun DrawerRow(icon: ImageVector, title: String, subtitle: String?, onCli
 }
 
 @Composable
-private fun ScanTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ScanTile(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
@@ -271,7 +267,7 @@ private fun ScanTile(icon: ImageVector, label: String, onClick: () -> Unit, modi
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(24.dp))
+        FoodIcon(icon, size = 28.dp, tint = MaterialTheme.colorScheme.onTertiaryContainer)
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,
@@ -279,56 +275,4 @@ private fun ScanTile(icon: ImageVector, label: String, onClick: () -> Unit, modi
             color = MaterialTheme.colorScheme.onTertiaryContainer
         )
     }
-}
-
-@Composable
-internal fun LogoutConfirmationDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.Logout,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(32.dp)
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(R.string.shell_disconnect_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(R.string.shell_disconnect_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(stringResource(R.string.shell_disconnect))
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(stringResource(R.string.shell_cancel))
-            }
-        },
-        shape = RoundedCornerShape(24.dp)
-    )
 }

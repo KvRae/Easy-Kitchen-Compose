@@ -25,6 +25,7 @@ class RecipeInfoRepositoryTest {
         val rows = MutableStateFlow(emptyMap<String, RecipeInfo>())
         override fun observe(mealId: String, promptVersion: Int): Flow<RecipeInfo?> =
             rows.map { all -> all[mealId]?.takeIf { it.promptVersion == promptVersion } }
+        override fun observeAll(promptVersion: Int) = rows.map { all -> all.values.filter { it.promptVersion == promptVersion } }
         override suspend fun upsertAll(infos: List<RecipeInfo>) {
             if (fail) throw IllegalStateException("disk full")
             rows.value += infos.associateBy { it.mealId }
@@ -88,5 +89,12 @@ class RecipeInfoRepositoryTest {
     @Test
     fun `difficulty is normalised`() {
         assertEquals("Medium", RecipeInfoDto(difficulty = " MEDIUM ").toEntity("1", 0).difficulty)
+    }
+
+    @Test
+    fun `nutrients are kept, and stay unknown when the server has none`() {
+        val known = RecipeInfoDto(nutrition = com.kvrae.easykitchen.data.remote.dto.RecipeNutritionDto(20.5, 50.0, 10.0, 4.0, -1.0)).toEntity("1", 0)
+        assertEquals(listOf(20.5, 50.0, 10.0, 4.0, null), listOf(known.protein, known.carbs, known.fat, known.fibre, known.sugar))
+        assertNull(RecipeInfoDto(caloriesPerServing = 300).toEntity("1", 0).protein)
     }
 }

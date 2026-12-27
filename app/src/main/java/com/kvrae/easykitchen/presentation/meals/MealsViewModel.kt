@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.presentation.meals
 
+import java.util.Locale
+import java.text.Collator
+import com.kvrae.easykitchen.domain.model.RecipeTexts
+import com.kvrae.easykitchen.data.repository.RecipeTextsRepository
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,6 +23,7 @@ import com.kvrae.easykitchen.domain.usecases.GetMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.GetSavedMealsUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveMealUseCase
 import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.Refresher
 import com.kvrae.easykitchen.utils.getMealCategoryByTime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +37,11 @@ class MealsViewModel(
     private val getSavedMealsUseCase: GetSavedMealsUseCase,
     observeDietProfile: ObserveDietProfileUseCase,
     private val checkMealDiet: CheckMealDietUseCase,
+    private val recipeTexts: RecipeTextsRepository,
 ) : ViewModel() {
+
+    private val refresher = Refresher(viewModelScope)
+    val isRefreshing: StateFlow<Boolean> = refresher.isRefreshing
 
     private val _dietProfile = MutableStateFlow(DietProfile())
     val dietProfile: StateFlow<DietProfile> = _dietProfile
@@ -95,6 +104,8 @@ class MealsViewModel(
     init {
         fetchMeals()
         refreshSavedMeals()
+        // Names sort and match differently in each language
+        viewModelScope.launch { recipeTexts.texts.collect { applyFilter(_currentFilter.value) } }
         viewModelScope.launch {
             observeDietProfile().collect { profile ->
                 _dietProfile.value = profile
@@ -109,6 +120,15 @@ class MealsViewModel(
             val saved = getSavedMealsUseCase()
             _savedMealIds.value = saved.mapNotNull { it.id }.toSet()
         }
+    }
+
+    /** Pull to refresh. Joins a load that is already running, e.g. while the server wakes up. */
+    fun refresh() = refresher.refresh { load() }
+
+    /** Asks the server for the recipes and returns when they are here. */
+    suspend fun load() {
+        fetchMeals()
+        loadJob?.join()
     }
 
     /** Loads recipes. Recipes already on screen stay there while the server is asked for newer ones. */
@@ -151,6 +171,7 @@ class MealsViewModel(
     fun applyFilter(filter: MealFilter) {
         viewModelScope.launch {
             _currentFilter.value = filter
+            val texts = recipeTexts.texts.value
             var filtered = _meals.value
             // Nothing to filter yet: keep showing the loading or error state
             if (filtered.isEmpty()) return@launch
@@ -158,14 +179,11 @@ class MealsViewModel(
             // Apply search query filter
             if (filter.searchQuery.isNotBlank()) {
                 filtered = filtered.filter { meal ->
-                    meal.strMeal?.contains(filter.searchQuery, ignoreCase = true) == true ||
-                            meal.strCategory?.contains(
-                                filter.searchQuery,
-                                ignoreCase = true
-                            ) == true ||
-                            meal.strArea?.contains(filter.searchQuery, ignoreCase = true) == true
+                    texts.matchesMeal(filter.searchQuery, meal.strMeal, meal.strArea, meal.strCategory)
                 }
             }
+
+            if (filter.communityOnly) filtered = filtered.filter { it.credit?.author != null }
 
             // Apply category filter
             if (filter.categories.isNotEmpty()) {
@@ -196,10 +214,10 @@ class MealsViewModel(
 
             // Apply sorting
             filtered = when (filter.sortBy) {
-                SortOption.NAME_ASC -> filtered.sortedBy { it.strMeal }
-                SortOption.NAME_DESC -> filtered.sortedByDescending { it.strMeal }
-                SortOption.CATEGORY -> filtered.sortedBy { it.strCategory }
-                SortOption.AREA -> filtered.sortedBy { it.strArea }
+                SortOption.NAME_ASC -> filtered.sortedByText(texts) { texts.meal(it.strMeal) }
+                SortOption.NAME_DESC -> filtered.sortedByText(texts) { texts.meal(it.strMeal) }.asReversed()
+                SortOption.CATEGORY -> filtered.sortedByText(texts) { texts.category(it.strCategory) }
+                SortOption.AREA -> filtered.sortedByText(texts) { texts.area(it.strArea) }
             }
 
             if (filtered.isEmpty()) {
@@ -208,6 +226,16 @@ class MealsViewModel(
                 _filteredMeals.value = filtered
                 _mealState.value = MealState.Success(filtered)
             }
+        }
+    }
+
+    /** Alphabetical order of the app's language, so É sorts with E. English keeps the plain order it always had. */
+    private suspend fun List<MealResponse>.sortedByText(texts: RecipeTexts, text: (MealResponse) -> String): List<MealResponse> {
+        if (texts.isEnglish) return sortedBy(text)
+        val list = this
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val collator = Collator.getInstance(Locale.forLanguageTag(texts.language))
+            list.map { it to collator.getCollationKey(text(it)) }.sortedBy { it.second }.map { it.first }
         }
     }
 
@@ -222,7 +250,8 @@ class MealsViewModel(
         val areas = meals.mapNotNull { it.strArea }.distinct().sorted()
         _filterOptions.value = FilterOptions(
             availableCategories = categories,
-            availableAreas = areas
+            availableAreas = areas,
+            hasCommunityRecipes = meals.any { it.credit?.author != null }
         )
     }
 
@@ -241,6 +270,7 @@ class MealsViewModel(
         return filter.searchQuery.isNotBlank() ||
                 filter.categories.isNotEmpty() ||
                 filter.areas.isNotEmpty() ||
+                filter.communityOnly ||
                 filter.sortBy != SortOption.NAME_ASC
     }
 
@@ -251,9 +281,7 @@ class MealsViewModel(
                 meals.value
             } else {
                 meals.value.filter { meal ->
-                    meal.strMeal?.contains(query, ignoreCase = true) == true ||
-                            meal.strArea?.contains(query, ignoreCase = true) == true ||
-                            meal.strCategory?.contains(query, ignoreCase = true) == true
+                    recipeTexts.texts.value.matchesMeal(query, meal.strMeal, meal.strArea, meal.strCategory)
                 }
             }
         }

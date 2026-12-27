@@ -18,15 +18,6 @@ sealed class AuthException(message: String) : Exception(message) {
         class UnknownError(errorMessage: String) : Login("Error logging in: $errorMessage")
     }
 
-    // Registration-specific exceptions
-    sealed class Register(message: String) : AuthException(message) {
-        class ConnectionTimeout : Register("Connection timed out")
-        class ServerUnreachable : Register("Unable to connect to server")
-        class UnknownError(errorMessage: String) : Register("There was an error registering the user: $errorMessage")
-        class UserAlreadyExists : Register("User with this email already exists")
-        class WeakPassword : Register("Password does not meet security requirements")
-    }
-
     // Password recovery exceptions
     sealed class PasswordRecovery(message: String) : AuthException(message) {
         class InvalidEmail(errorMessage: String = "Email address is invalid") :

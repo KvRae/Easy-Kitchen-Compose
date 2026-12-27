@@ -105,13 +105,21 @@ class ChatViewModel(
 
     private fun errorState(error: Throwable) = ChatState.Error(
         message = aiErrorText(error, limitReached = R.plurals.account_chat_limit_reached),
-        isNetworkError = (error as? AiException)?.problem == AiProblem.OFFLINE
+        problem = (error as? AiException)?.problem
     )
 
-    fun clearMessages() {
+    /** Returns the messages taken out, for [undoClear]. */
+    fun clearMessages(): List<Message> {
+        val removed = chatMessages.toList()
         chatMessages.clear()
         _chatState.value = ChatState.Idle
         userMessage = ""
+        return removed
+    }
+
+    /** Puts the old messages back, above any asked since. */
+    fun undoClear(messages: List<Message>) {
+        chatMessages.addAll(0, messages)
     }
 }
 
@@ -119,7 +127,7 @@ sealed class ChatState {
     data object Idle : ChatState()
     data object Loading : ChatState()
     data class Success(val response: String) : ChatState()
-    data class Error(val message: UiText, val isNetworkError: Boolean = false) : ChatState()
+    data class Error(val message: UiText, val problem: AiProblem? = null) : ChatState()
 }
 
 data class Message(

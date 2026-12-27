@@ -44,7 +44,6 @@
     <string name="account_register_create_account">Create account</string>
     <string name="account_register_have_account">Already have an account?</string>
     <string name="account_register_sign_in">Sign in</string>
-    <string name="account_register_success">Registration successful</string>
     <string name="account_register_fill_all_fields">Please fill in all fields</string>
     <string name="account_fp_title">Forgot password</string>
     <string name="account_fp_email_icon_description">Email recovery icon</string>
@@ -148,4 +147,20 @@
     <string name="account_onb_chip_cook_mode">Cook mode</string>
     <string name="account_onb_chip_timers">Timers</string>
     <string name="account_onb_chip_journal">Journal</string>
+    <string name="account_confirm_email">Confirm your email</string>
+    <string name="account_code_title">Check your email</string>
+    <string name="account_code_sending">Sending a code to your email…</string>
+    <string name="account_code_sent">We sent a 6-digit code to %1$s. It works for 15 minutes.</string>
+    <string name="account_code_confirm">Confirm</string>
+    <string name="account_code_resend">Send a new code</string>
+    <string name="account_code_resend_wait">Send a new code in %1$d s</string>
+    <string name="account_code_help">Nothing arrived? Check your spam folder.</string>
+    <string name="account_code_change_email">Change my details</string>
+    <string name="account_code_done">Email confirmed</string>
+    <string name="account_error_exists">This username or email already has an account. Sign in, or use \"Forgot password\".</string>
+    <string name="account_error_invalid_details">Check your email address, and use a password of at least 6 characters.</string>
+    <string name="account_error_wrong_code">That code isn\'t right. Check the latest email.</string>
+    <string name="account_error_expired_code">This code no longer works. Send a new one.</string>
+    <string name="account_error_too_many_codes">Too many codes requested. Please try again later.</string>
+    <string name="account_error_email_failed">We couldn\'t send the email. Please try again later.</string>
 </resources>

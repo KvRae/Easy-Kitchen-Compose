@@ -1,12 +1,9 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -21,34 +18,8 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.kvrae.easykitchen.R
-import com.kvrae.easykitchen.presentation.miscellaneous.components.MealCoveredImageShimmer
 import com.kvrae.easykitchen.presentation.miscellaneous.components.SlowServerHint
 
-
-@Composable
-fun CircularLoadingScreen(
-    modifier: Modifier = Modifier,
-    lottieRawRes: Int = R.raw.food_loading,
-    size: Dp = 360.dp
-) {
-    Box(
-        modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
-        contentAlignment = Alignment.Center
-    ) {
-        LottieAnimation(
-            rawRes = lottieRawRes,
-            modifier = Modifier.size(size)
-        )
-        SlowServerHint(
-            waiting = true,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 32.dp, vertical = 48.dp)
-        )
-    }
-}
 
 @Composable
 fun LoadingTransparentScreen(
@@ -80,24 +51,6 @@ fun LoadingTransparentScreen(
             )
         }
 
-    }
-}
-
-@Composable
-fun MealsImageCoveredListLoad(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surface)
-        ,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        SlowServerHint(
-            waiting = true,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp)
-        )
-        repeat(4) {
-            MealCoveredImageShimmer()
-        }
     }
 }
 

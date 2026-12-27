@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.domain.model.MessageLimitStatus
+import com.kvrae.easykitchen.presentation.account.AccountFixButton
 import com.kvrae.easykitchen.utils.stripMarkdown
 
 private val SUGGESTIONS = listOf(
@@ -70,6 +71,7 @@ fun AskChefSheet(
     exchanges: List<ChefExchange>,
     limit: MessageLimitStatus,
     onAsk: (String) -> Unit,
+    onOpen: (route: String) -> Unit,
 ) {
     var draft by rememberSaveable { mutableStateOf("") }
     val busy = exchanges.any { it.isPending }
@@ -102,7 +104,7 @@ fun AskChefSheet(
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                FoodIcon(R.drawable.food_icon_chef)
             }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.kitchen_cook_chef_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -150,7 +152,7 @@ fun AskChefSheet(
                     .heightIn(max = 380.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(exchanges, key = { it.id }) { ExchangeItem(it) }
+                items(exchanges, key = { it.id }) { ExchangeItem(it, onOpen) }
             }
         }
 
@@ -175,7 +177,7 @@ fun AskChefSheet(
 }
 
 @Composable
-private fun ExchangeItem(exchange: ChefExchange) {
+private fun ExchangeItem(exchange: ChefExchange, onOpen: (route: String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         // The question, on the right like a sent message.
         Row(Modifier.fillMaxWidth()) {
@@ -218,7 +220,10 @@ private fun ExchangeItem(exchange: ChefExchange) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(18.dp))
-                Text(exchange.error.asString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(exchange.error.asString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                    AccountFixButton(exchange.problem, onOpen)
+                }
             }
 
             else -> Text(

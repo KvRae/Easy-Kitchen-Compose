@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ShimmerImage
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -361,18 +363,14 @@ fun IngredientCard(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                SubcomposeAsyncImage(
+                ShimmerImage(
                     model = ingredient.image,
-                    error = { Image(ingredientPlaceholder(ingredient.name), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) },
-                    loading = {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 2.5.dp,
-                            modifier = Modifier.size(32.dp)
-                        )
-                    },
+                    fallback = ingredientPlaceholder(
+                        ingredient.name,
+                        tint = with(MaterialTheme.colorScheme) { if (isChecked) onPrimary else primary }
+                    ),
                     contentDescription = stringResource(R.string.meal_image),
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(16.dp))
@@ -383,7 +381,7 @@ fun IngredientCard(
 
             // Ingredient Name
             Text(
-                text = ingredient.name.orEmpty(),
+                text = LocalRecipeTexts.current.ingredient(ingredient.name),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.ExtraBold,
                 color = if (isChecked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
@@ -498,7 +496,7 @@ fun MealImageCoveredCard(
                 )
             }
             Text(
-                text = meal.name.orEmpty(),
+                text = LocalRecipeTexts.current.meal(meal.name),
                 style = MaterialTheme.typography.headlineSmall,
                 softWrap = true,
                 fontWeight = FontWeight.ExtraBold,
@@ -531,7 +529,7 @@ fun MealImageCoveredCard(
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = meal.area.orEmpty(),
+                            text = LocalRecipeTexts.current.area(meal.area),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimary

@@ -1,5 +1,22 @@
 package com.kvrae.easykitchen.utils
 
+import com.kvrae.easykitchen.presentation.community.ShareRecipeScreen
+import com.kvrae.easykitchen.presentation.community.SharedRecipesScreen
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
+import com.kvrae.easykitchen.presentation.nutrition.NutritionNeedsScreen
+import com.kvrae.easykitchen.presentation.nutrition.NutritionScreen
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.AppSnackbarHost
+import com.kvrae.easykitchen.presentation.meal_detail.ShortHeroHeight
+import com.kvrae.easykitchen.presentation.meal_detail.HeroHeight
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePageSkeleton
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ProvideRecipeTexts
 import android.util.Log
 import androidx.compose.ui.platform.LocalContext
 import androidx.credentials.ClearCredentialStateRequest
@@ -27,6 +44,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.kvrae.easykitchen.data.remote.dto.asMealDetail
+import com.kvrae.easykitchen.data.session.SessionManager
+import com.kvrae.easykitchen.presentation.account.ConfirmEmailScreen
 import com.kvrae.easykitchen.presentation.basket.BasketScreen
 import com.kvrae.easykitchen.presentation.filtered_meals.FilteredMealsScreen
 import com.kvrae.easykitchen.presentation.forget_password.ForgetPasswordScreen
@@ -46,7 +65,8 @@ import org.koin.compose.viewmodel.koinViewModel
 // setting the navigation composable
 @Composable
 fun App() {
-    Navigation()
+    val isNetworkOn = rememberNetworkConnectivity()
+    ProvideRecipeTexts(isNetworkOn) { AppSnackbarHost { Navigation(isNetworkOn) } }
 }
 
 // App Navigation routes
@@ -54,6 +74,7 @@ const val SPLASH_SCREEN_ROUTE = "splash"
 const val ONBOARDING_SCREEN_ROUTE = "onboarding"
 const val LOGIN_SCREEN_ROUTE = "login"
 const val REGISTER_SCREEN_ROUTE = "register"
+const val CONFIRM_EMAIL_ROUTE = "confirm_email"
 const val FORGET_PASS_SCREEN_ROUTE = "forget"
 const val MAIN_SCREEN_ROUTE = "main"
 const val MEAL_DETAILS_SCREEN_ROUTE = "details"
@@ -65,7 +86,11 @@ const val SETTINGS_ROUTE = "settings"
 const val MEAL_PLANNER_ROUTE = "meal_planner"
 const val DIET_PROFILE_ROUTE = "diet_profile"
 const val COOK_MODE_ROUTE = "cook"
+const val NUTRITION_ROUTE = "nutrition"
+const val NUTRITION_NEEDS_ROUTE = "nutrition_needs"
 const val COOK_JOURNAL_ROUTE = "journal"
+const val SHARED_RECIPES_ROUTE = "shared_recipes"
+const val SHARE_RECIPE_ROUTE = "share_recipe"
 const val ADD_INGREDIENTS_ROUTE = "add_ingredients"
 // Main screen routes
 const val MAIN_HOME_ROUTE = "Home"
@@ -93,6 +118,8 @@ sealed class Screen(
 
     data object RegisterScreen : Screen(REGISTER_SCREEN_ROUTE)
 
+    data object ConfirmEmailScreen : Screen(CONFIRM_EMAIL_ROUTE)
+
     data object ForgetPassScreen : Screen(FORGET_PASS_SCREEN_ROUTE)
 
     data object MainScreen : Screen(MAIN_SCREEN_ROUTE)
@@ -115,19 +142,27 @@ sealed class Screen(
 
     data object DietProfileScreen : Screen(DIET_PROFILE_ROUTE)
 
+    data object NutritionScreen : Screen(NUTRITION_ROUTE)
+
+    data object NutritionNeedsScreen : Screen(NUTRITION_NEEDS_ROUTE)
+
     data object CookModeScreen : Screen(COOK_MODE_ROUTE)
 
     data object CookJournalScreen : Screen(COOK_JOURNAL_ROUTE)
+
+    data object SharedRecipesScreen : Screen(SHARED_RECIPES_ROUTE)
+
+    data object ShareRecipeScreen : Screen(SHARE_RECIPE_ROUTE)
 
     data object AddIngredientsScreen : Screen(ADD_INGREDIENTS_ROUTE)
 }
 
 // setting the navigation composable
 @Composable
-fun Navigation() {
+fun Navigation(isNetworkOn: Boolean) {
     val mealsViewModel = koinViewModel<MealsViewModel>()
     val userPreferencesManager: UserPreferencesManager = koinInject()
-    val isNetworkOn = rememberNetworkConnectivity()
+    val sessionManager: SessionManager = koinInject()
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -136,6 +171,8 @@ fun Navigation() {
     fun logout() {
         scope.launch {
             userPreferencesManager.clearUserData()
+            // The server may need a minute to wake up, so don't wait for it
+            sessionManager.end()?.let { launch { sessionManager.endOnServer(it) } }
             if (BuildConfig.GOOGLE_SIGN_IN) {
                 // So Google asks which account to use next time. Signing out works without it.
                 try {
@@ -170,6 +207,10 @@ fun Navigation() {
             )
         }
 
+        composable(Screen.ConfirmEmailScreen.route) {
+            ConfirmEmailScreen(navController = navController)
+        }
+
         composable(Screen.LoginScreen.route) {
             LoginScreen(
                 navController = navController,
@@ -192,29 +233,24 @@ fun Navigation() {
             val mealId = backStackEntry.arguments?.getString("mealId")
             val meals by mealsViewModel.meals.collectAsState()
 
-            // Ensure data is present when navigating directly
-            LaunchedEffect(mealId, meals) {
-                if (mealId != null && meals.isEmpty()) {
-                    mealsViewModel.fetchMeals()
+            val meal = remember(meals, mealId) { meals.firstOrNull { it.idResponse == mealId } }
+
+            // The recipe may be new, or removed by the user who shared it
+            var isGone by remember(mealId) { mutableStateOf(false) }
+            LaunchedEffect(mealId, meal == null) {
+                if (mealId != null && meal == null) {
+                    mealsViewModel.load()
+                    isGone = mealsViewModel.meals.value.isNotEmpty()
                 }
             }
-
-            val meal = remember(meals, mealId) { meals.firstOrNull { it.idResponse == mealId } }
 
             when (meal) {
                 null if mealId == null -> {
                     Text(stringResource(R.string.shell_meal_not_found))
                 }
+                null if isGone -> RecipeGone(onBack = { navController.popBackStack() })
                 null -> {
-                    // Show lightweight placeholder while fetching/looking up the meal
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                    RecipePageSkeleton(photoHeight = if (isShortWindow()) ShortHeroHeight else HeroHeight)
                 }
                 else -> {
                     MealDetailsScreen(
@@ -242,6 +278,12 @@ fun Navigation() {
         }
         composable(Screen.CookJournalScreen.route) {
             com.kvrae.easykitchen.presentation.journal.CookJournalScreen(navController = navController)
+        }
+        composable(Screen.SharedRecipesScreen.route) {
+            SharedRecipesScreen(navController = navController)
+        }
+        composable(Screen.ShareRecipeScreen.route) {
+            ShareRecipeScreen(navController = navController)
         }
         composable(Screen.SearchLayout.route) {
             SearchScreen(
@@ -286,6 +328,12 @@ fun Navigation() {
         composable(Screen.DietProfileScreen.route) {
             com.kvrae.easykitchen.presentation.diet.DietProfileScreen(navController = navController)
         }
+        composable(Screen.NutritionScreen.route) {
+            NutritionScreen(navController = navController)
+        }
+        composable(Screen.NutritionNeedsScreen.route) {
+            NutritionNeedsScreen(navController = navController)
+        }
         composable(Screen.MealPlannerScreen.route) {
             com.kvrae.easykitchen.presentation.planner.MealPlannerScreen(navController = navController)
         }
@@ -298,6 +346,19 @@ fun Navigation() {
     }
 }
 
+
+/** For recipes that are saved, planned or in the journal, but not in the catalogue any more. */
+@Composable
+private fun RecipeGone(onBack: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+    ) {
+        Text(stringResource(R.string.community_recipe_gone), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Button(onClick = onBack) { Text(stringResource(R.string.recipes_back)) }
+    }
+}
 
 fun NavController.popThenNavigateTo(
     navigateRoute: String,

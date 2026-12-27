@@ -44,7 +44,6 @@
     <string name="account_register_create_account">إنشاء حساب</string>
     <string name="account_register_have_account">لديك حساب بالفعل؟</string>
     <string name="account_register_sign_in">تسجيل الدخول</string>
-    <string name="account_register_success">تم إنشاء الحساب بنجاح</string>
     <string name="account_register_fill_all_fields">يرجى ملء جميع الحقول</string>
     <string name="account_fp_title">نسيت كلمة المرور</string>
     <string name="account_fp_email_icon_description">أيقونة الاسترداد عبر البريد</string>
@@ -152,4 +151,20 @@
     <string name="account_onb_chip_cook_mode">وضع الطبخ</string>
     <string name="account_onb_chip_timers">المؤقتات</string>
     <string name="account_onb_chip_journal">الدفتر</string>
+    <string name="account_confirm_email">أكّد بريدك الإلكتروني</string>
+    <string name="account_code_title">تفقّد بريدك الإلكتروني</string>
+    <string name="account_code_sending">جارٍ إرسال رمز إلى بريدك…</string>
+    <string name="account_code_sent">أرسلنا رمزًا من 6 أرقام إلى %1$s. الرمز صالح لمدة 15 دقيقة.</string>
+    <string name="account_code_confirm">تأكيد</string>
+    <string name="account_code_resend">إرسال رمز جديد</string>
+    <string name="account_code_resend_wait">رمز جديد بعد %1$d ث</string>
+    <string name="account_code_help">لم يصلك شيء؟ تفقّد مجلد الرسائل غير المرغوب فيها.</string>
+    <string name="account_code_change_email">تعديل بياناتي</string>
+    <string name="account_code_done">تم تأكيد البريد الإلكتروني</string>
+    <string name="account_error_exists">اسم المستخدم أو البريد الإلكتروني مرتبط بحساب بالفعل. سجّل الدخول أو أعد تعيين كلمة المرور.</string>
+    <string name="account_error_invalid_details">تحقّق من بريدك الإلكتروني، واستخدم كلمة مرور من 6 أحرف على الأقل.</string>
+    <string name="account_error_wrong_code">الرمز غير صحيح. تحقّق من آخر رسالة وصلتك.</string>
+    <string name="account_error_expired_code">لم يعد هذا الرمز صالحًا. اطلب رمزًا جديدًا.</string>
+    <string name="account_error_too_many_codes">طلبت رموزًا كثيرة. حاول مجددًا لاحقًا.</string>
+    <string name="account_error_email_failed">تعذّر إرسال البريد الإلكتروني. حاول مجددًا لاحقًا.</string>
 </resources>

@@ -31,7 +31,7 @@ enum class AppLanguage(val tag: String?, val label: String) {
     @Composable
     fun displayName(): String = if (this == SYSTEM) stringResource(R.string.shell_language_system) else label
 
-    /** Switches the app's language; AppCompat stores it and recreates the screen. */
+    /** Switches the app's language; AppCompat stores it and MainActivity redraws the screens. */
     fun apply() {
         AppCompatDelegate.setApplicationLocales(
             if (tag == null) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)

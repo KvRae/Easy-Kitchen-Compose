@@ -13,7 +13,10 @@ interface RecipeInfoRepository {
     /** The saved info, updated when the server's arrives. Null when there is none. */
     fun observeInfo(mealId: String): Flow<RecipeInfo?>
 
-    suspend fun saveFromServer(meals: List<MealResponse>)
+    fun observeAll(): Flow<List<RecipeInfo>>
+
+    /** False when it could not be saved. */
+    suspend fun saveFromServer(meals: List<MealResponse>): Boolean
 }
 
 class RecipeInfoRepositoryImpl(
@@ -23,19 +26,23 @@ class RecipeInfoRepositoryImpl(
 
     override fun observeInfo(mealId: String): Flow<RecipeInfo?> = dao.observe(mealId, PROMPT_VERSION)
 
-    override suspend fun saveFromServer(meals: List<MealResponse>) {
+    override fun observeAll(): Flow<List<RecipeInfo>> = dao.observeAll(PROMPT_VERSION)
+
+    override suspend fun saveFromServer(meals: List<MealResponse>): Boolean {
         val infos = meals.mapNotNull { meal ->
             val id = meal.idResponse?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             meal.info?.toEntity(id, clock())
         }
-        if (infos.isEmpty()) return
-        try {
+        if (infos.isEmpty()) return true
+        return try {
             dao.upsertAll(infos)
+            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // The recipes matter more, so they still load without their info
             Log.w("RecipeInfoRepository", "Couldn't save recipe info", e)
+            false
         }
     }
 
@@ -46,6 +53,7 @@ class RecipeInfoRepositoryImpl(
         private val DIFFICULTIES = setOf("Easy", "Medium", "Hard")
 
         internal fun RecipeInfoDto.toEntity(mealId: String, now: Long): RecipeInfo {
+            fun Double?.grams() = this?.takeIf { it in 0.0..1000.0 }
             fun Int?.inRange(range: IntRange) = this?.takeIf { it in range }
             val prep = prepMinutes.inRange(0..24 * 60)
             val cook = cookMinutes.inRange(0..24 * 60)
@@ -63,6 +71,11 @@ class RecipeInfoRepositoryImpl(
                 caloriesPerServing = caloriesPerServing.inRange(10..5000),
                 promptVersion = PROMPT_VERSION,
                 createdAt = now,
+                protein = nutrition?.protein.grams(),
+                carbs = nutrition?.carbs.grams(),
+                fat = nutrition?.fat.grams(),
+                fibre = nutrition?.fibre.grams(),
+                sugar = nutrition?.sugar.grams(),
             )
         }
     }

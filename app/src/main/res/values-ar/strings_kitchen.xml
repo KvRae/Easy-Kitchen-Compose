@@ -2,7 +2,6 @@
 <resources>
     <string name="kitchen_add">إضافة</string>
     <string name="kitchen_cancel">إلغاء</string>
-    <string name="kitchen_clear">مسح</string>
     <string name="kitchen_retry">إعادة المحاولة</string>
     <string name="kitchen_today">اليوم</string>
     <string name="kitchen_tomorrow">غدًا</string>
@@ -12,8 +11,6 @@
     <string name="kitchen_slot_dinner">العشاء</string>
     <string name="kitchen_plan_title">خطة الوجبات</string>
     <string name="kitchen_plan_clear_week">مسح الأسبوع</string>
-    <string name="kitchen_plan_clear_week_title">مسح هذا الأسبوع؟</string>
-    <string name="kitchen_plan_clear_week_body">ستُحذف كل الوجبات المخطط لها هذا الأسبوع.</string>
     <string name="kitchen_plan_tab_plan">الخطة</string>
     <string name="kitchen_plan_tab_shopping">قائمة التسوق</string>
     <string name="kitchen_plan_tab_shopping_count">قائمة التسوق (%1$d)</string>
@@ -52,8 +49,6 @@
     <string name="kitchen_pantry_add_ingredients">إضافة مكونات</string>
     <string name="kitchen_pantry_scan">مسح</string>
     <string name="kitchen_pantry_empty_action">إفراغ المخزن</string>
-    <string name="kitchen_pantry_clear_title">إفراغ مخزنك؟</string>
-    <string name="kitchen_pantry_clear_confirm">إفراغ</string>
     <string name="kitchen_pantry_use_soon">استخدمه قريبًا</string>
     <string name="kitchen_pantry_recipes_that_use_them">وصفات تستخدمها</string>
     <string name="kitchen_expiry_add">أضف تاريخ الصلاحية</string>
@@ -95,7 +90,6 @@
     <string name="kitchen_scan_untick">ألغِ تحديد أي عنصر خاطئ.</string>
     <string name="kitchen_scan_not_sure">غير مؤكد</string>
     <string name="kitchen_scan_seen_as">رُصد كـ«%1$s»</string>
-    <string name="kitchen_remove">إزالة</string>
     <string name="kitchen_yesterday">أمس</string>
     <string name="kitchen_two_days_ago">قبل يومين</string>
     <string name="kitchen_cook_exit">الخروج من وضع الطهي</string>
@@ -110,13 +104,12 @@
     <string name="kitchen_cook_leave_title">الخروج من وضع الطهي؟</string>
     <string name="kitchen_cook_leave_body">ستتوقف المؤقتات الجارية.</string>
     <string name="kitchen_cook_leave">خروج</string>
-    <string name="kitchen_cook_keep_cooking">متابعة الطهي</string>
     <string name="kitchen_cook_step_number">الخطوة %1$d</string>
     <string name="kitchen_cook_start_timer">ابدأ مؤقت %1$s</string>
     <string name="kitchen_cook_timer_done">انتهى!</string>
     <string name="kitchen_cook_pause">إيقاف مؤقت</string>
     <string name="kitchen_cook_resume">استئناف</string>
-    <string name="kitchen_cook_add_minute">+١ د</string>
+    <string name="kitchen_cook_add_minute">+1 د</string>
     <string name="kitchen_cook_dismiss">إغلاق</string>
     <string name="kitchen_cook_cancel_timer">إلغاء المؤقت</string>
     <string name="kitchen_cook_tick_off">أشّر عليها أثناء الطهي</string>
@@ -128,8 +121,6 @@
     <string name="kitchen_journal_title">دفتر الطبخ</string>
     <string name="kitchen_journal_subtitle_empty">كل طبق تطبخه، محفوظ</string>
     <string name="kitchen_journal_earlier">سابقًا</string>
-    <string name="kitchen_journal_remove_title">حذف هذا الإدخال؟</string>
-    <string name="kitchen_journal_remove_body">سيُحذف %1$s بتاريخ %2$s من دفترك.</string>
     <string name="kitchen_journal_streak_start">اطبخ شيئًا اليوم لتبدأ سلسلة</string>
     <string name="kitchen_journal_streak_keep">اطبخ اليوم لتستمر السلسلة</string>
     <string name="kitchen_journal_stat_meals">وجبات</string>
@@ -189,14 +180,6 @@
         <item quantity="few">%1$d مكونات في البيت</item>
         <item quantity="many">%1$d مكوّنًا في البيت</item>
         <item quantity="other">%1$d مكوّن في البيت</item>
-    </plurals>
-    <plurals name="kitchen_pantry_clear_body">
-        <item quantity="zero">لن يُحذف أي مكوّن.</item>
-        <item quantity="one">سيُحذف مكوّن واحد.</item>
-        <item quantity="two">سيُحذف المكوّنان.</item>
-        <item quantity="few">ستُحذف المكونات الـ%1$d كلها.</item>
-        <item quantity="many">ستُحذف المكونات الـ%1$d كلها.</item>
-        <item quantity="other">ستُحذف المكونات الـ%1$d كلها.</item>
     </plurals>
     <plurals name="kitchen_expiry_expired">
         <item quantity="zero">انتهت صلاحيته اليوم</item>
@@ -306,4 +289,35 @@
         <item quantity="many">بقي %1$d سؤالًا اليوم</item>
         <item quantity="other">بقي %1$d سؤال اليوم</item>
     </plurals>
+    <string name="kitchen_meal_title">امسح وجبتك</string>
+    <string name="kitchen_meal_subtitle">السعرات والبروتين والكربوهيدرات والدهون</string>
+    <string name="kitchen_meal_analyzing">جارٍ تقدير القيم الغذائية…</string>
+    <string name="kitchen_meal_intro">صوّر طبقك من الأعلى مع شوكة أو ملعقة بجانبه لتوضيح الحجم. سنقدّر السعرات والبروتين والكربوهيدرات والدهون لكل صنف. ستُحفظ الوجبة في تغذيتي ويمكنك التراجع عن ذلك.</string>
+    <string name="kitchen_meal_calories">%1$d سعرة</string>
+    <string name="kitchen_meal_grams">%1$d غ</string>
+    <string name="kitchen_meal_protein">بروتين</string>
+    <string name="kitchen_meal_carbs">كربوهيدرات</string>
+    <string name="kitchen_meal_fat">دهون</string>
+    <string name="kitchen_meal_fibre_sugar">ألياف %1$d غ · سكر %2$d غ</string>
+    <string name="kitchen_meal_portion">ما الكمية التي أكلتها؟</string>
+    <string name="kitchen_meal_foods">الأصناف التي وجدناها</string>
+    <string name="kitchen_meal_food_nutrients">بروتين %1$d غ · كربوهيدرات %2$d غ · دهون %3$d غ</string>
+    <string name="kitchen_meal_estimate_note">هذه تقديرات من الذكاء الاصطناعي بناءً على صورة، وقد تختلف كثيرًا عن الواقع، مثلًا بسبب الزيت أو الصلصات غير الظاهرة. وهي ليست نصيحة طبية.</string>
+    <string name="kitchen_pantry_cleared">تم إفراغ المخزن</string>
+    <string name="kitchen_plan_week_cleared">تم مسح الأسبوع</string>
+    <string name="kitchen_portion_quarter">الربع</string>
+    <string name="kitchen_portion_half">النصف</string>
+    <string name="kitchen_portion_three_quarters">ثلاثة أرباع</string>
+    <string name="kitchen_portion_all">كلها</string>
+    <string name="kitchen_portion_double">الضعف</string>
+    <string name="kitchen_portion_other">كمية أخرى</string>
+    <string name="kitchen_portion_grams">غرامات</string>
+    <string name="kitchen_meal_wrong_dish">طبق خاطئ؟</string>
+    <string name="kitchen_meal_what_is_it">ما هذا الطبق؟</string>
+    <string name="kitchen_meal_we_thought">ظننا أنه: %1$s.</string>
+    <string name="kitchen_meal_dish">اسم الطبق</string>
+    <string name="kitchen_meal_dish_optional">اسم الطبق (اختياري)</string>
+    <string name="kitchen_meal_again_hint">إعادة التقدير تُحتسب من عمليات المسح المتاحة اليوم.</string>
+    <string name="kitchen_meal_estimate_again">أعد التقدير</string>
+    <string name="kitchen_meal_only_rename">غيّر الاسم فقط</string>
 </resources>

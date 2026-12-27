@@ -36,6 +36,10 @@ class LogCookedMealUseCase(private val repository: CookLogRepository) {
 
 class DeleteCookLogUseCase(private val repository: CookLogRepository) {
     suspend operator fun invoke(id: Long) = repository.delete(id)
+
+    suspend fun undo(log: CookLog) {
+        repository.add(log)
+    }
 }
 
 class ObserveRecipeCookHistoryUseCase(private val repository: CookLogRepository) {

@@ -1,7 +1,53 @@
 package com.kvrae.easykitchen.di
 
+import com.kvrae.easykitchen.domain.usecases.FillRecipeUseCase
+import com.kvrae.easykitchen.domain.usecases.StartRecipeDraftUseCase
+import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSource
+import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.repository.CommunityRepository
+import com.kvrae.easykitchen.data.repository.CommunityRepositoryImpl
+import com.kvrae.easykitchen.presentation.community.ShareRecipeViewModel
+import com.kvrae.easykitchen.presentation.community.SharedRecipesViewModel
+import com.kvrae.easykitchen.presentation.community.ReportRecipeViewModel
+import com.kvrae.easykitchen.presentation.nutrition.MealSuggestionsViewModel
+import com.kvrae.easykitchen.domain.usecases.SuggestMealsUseCase
+import com.kvrae.easykitchen.domain.usecases.SummarizeWaterUseCase
+import com.kvrae.easykitchen.domain.usecases.LogWaterUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveWaterUseCase
+import com.kvrae.easykitchen.presentation.nutrition.NutritionViewModel
+import com.kvrae.easykitchen.data.repository.NutritionRepositoryImpl
+import com.kvrae.easykitchen.data.repository.NutritionRepository
+import com.kvrae.easykitchen.domain.usecases.SummarizeNutritionUseCase
+import com.kvrae.easykitchen.domain.usecases.CalculateDailyNeedsUseCase
+import com.kvrae.easykitchen.domain.usecases.SaveBodyProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveBodyProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.DeleteFoodUseCase
+import com.kvrae.easykitchen.domain.usecases.LogFoodUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveFoodLogUseCase
+import org.koin.android.ext.koin.androidContext
+import java.io.File
+import com.kvrae.easykitchen.data.repository.RecipeTextsRepositoryImpl
+import com.kvrae.easykitchen.data.repository.RecipeTextsRepository
+import com.kvrae.easykitchen.data.remote.datasource.TranslationRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.remote.datasource.TranslationRemoteDataSource
 import android.util.Log
 import com.kvrae.easykitchen.BuildConfig
+import com.kvrae.easykitchen.data.remote.datasource.AccountRemoteDataSource
+import com.kvrae.easykitchen.data.remote.datasource.AccountRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.remote.datasource.SessionRemoteDataSource
+import com.kvrae.easykitchen.data.remote.datasource.SessionRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.repository.AccountRepository
+import com.kvrae.easykitchen.data.repository.AccountRepositoryImpl
+import com.kvrae.easykitchen.data.repository.SignedInUserStore
+import com.kvrae.easykitchen.data.session.EncryptedSessionStore
+import com.kvrae.easykitchen.data.session.SessionManager
+import com.kvrae.easykitchen.data.session.SessionStore
+import com.kvrae.easykitchen.domain.usecases.ConfirmEmailUseCase
+import com.kvrae.easykitchen.domain.usecases.ConfirmSignUpUseCase
+import com.kvrae.easykitchen.domain.usecases.ScanMealUseCase
+import com.kvrae.easykitchen.domain.usecases.SendEmailCodeUseCase
+import com.kvrae.easykitchen.domain.usecases.SignUpUseCase
+import com.kvrae.easykitchen.presentation.account.ConfirmEmailViewModel
 import com.kvrae.easykitchen.data.remote.datasource.AiRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.AiRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.DeviceIdProvider
@@ -20,10 +66,9 @@ import com.kvrae.easykitchen.data.remote.datasource.IngredientRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.IngredientRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.LoginRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.LoginRemoteDataSourceImpl
+import com.kvrae.easykitchen.data.local.CatalogueVersionFile
 import com.kvrae.easykitchen.data.remote.datasource.MealRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.MealsRemoteDataSourceImpl
-import com.kvrae.easykitchen.data.remote.datasource.RegisterRemoteDataSource
-import com.kvrae.easykitchen.data.remote.datasource.RegisterRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.ResetPasswordRemoteDataSource
 import com.kvrae.easykitchen.data.remote.datasource.ResetPasswordRemoteDataSourceImpl
 import com.kvrae.easykitchen.data.remote.datasource.ServerHealthRemoteDataSource
@@ -46,8 +91,6 @@ import com.kvrae.easykitchen.data.repository.MealRepository
 import com.kvrae.easykitchen.data.repository.MealRepositoryImpl
 import com.kvrae.easykitchen.data.repository.MealPlanRepository
 import com.kvrae.easykitchen.data.repository.MealPlanRepositoryImpl
-import com.kvrae.easykitchen.data.repository.RegisterRepository
-import com.kvrae.easykitchen.data.repository.RegisterRepositoryImpl
 import com.kvrae.easykitchen.data.repository.SavedMealRepository
 import com.kvrae.easykitchen.data.repository.ServerHealthRepository
 import com.kvrae.easykitchen.data.repository.ServerHealthRepositoryImpl
@@ -96,7 +139,6 @@ import com.kvrae.easykitchen.domain.usecases.GetUserLocationUseCase
 import com.kvrae.easykitchen.domain.usecases.GoogleSignInUseCase
 import com.kvrae.easykitchen.domain.usecases.LoginUseCase
 import com.kvrae.easykitchen.domain.usecases.PingServerUseCase
-import com.kvrae.easykitchen.domain.usecases.RegisterUseCase
 import com.kvrae.easykitchen.domain.usecases.ResetPasswordUseCase
 import com.kvrae.easykitchen.domain.usecases.SaveMealUseCase
 import com.kvrae.easykitchen.domain.usecases.VerifyResetCodeUseCase
@@ -128,6 +170,9 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+
+/** Bump when the app reads more of each recipe, so that it downloads them once more. */
+private const val RECIPE_FIELDS_VERSION = 2
 
 val networkModule = module {
     single {
@@ -163,8 +208,24 @@ val dataModule = module {
     single<LoginRemoteDataSource> { LoginRemoteDataSourceImpl(get()) }
     single<LoginRepository> { LoginRepositoryImpl(get()) }
 
-    single<RegisterRemoteDataSource> { RegisterRemoteDataSourceImpl(get()) }
-    single<RegisterRepository> { RegisterRepositoryImpl(get()) }
+    single<SessionStore> { EncryptedSessionStore(get()) }
+    single<SessionRemoteDataSource> { SessionRemoteDataSourceImpl(get()) }
+    single { SessionManager(get(), get()) }
+    single<SignedInUserStore> {
+        val session = get<SessionManager>()
+        val preferences = get<UserPreferencesManager>()
+        SignedInUserStore { response, remember ->
+            session.start(response, remember)
+            if (remember) {
+                preferences.saveUsername(response.user.username.orEmpty())
+                preferences.saveEmail(response.user.email.orEmpty())
+                preferences.saveLoginState(true)
+            }
+        }
+    }
+
+    single<AccountRemoteDataSource> { AccountRemoteDataSourceImpl(get(), get()) }
+    single<AccountRepository> { AccountRepositoryImpl(get(), get()) }
 
     single<IngredientRemoteDataSource> { IngredientRemoteDataSourceImpl(get()) }
     single<IngredientRepository> { IngredientRepositoryImpl(get(), get()) }
@@ -173,12 +234,15 @@ val dataModule = module {
     single<CategoryRepository> { CategoryRepositoryImpl(get(), get()) }
 
     single<MealRemoteDataSource> {MealsRemoteDataSourceImpl(get())}
+    single<TranslationRemoteDataSource> { TranslationRemoteDataSourceImpl(get()) }
+    single<RecipeTextsRepository> { RecipeTextsRepositoryImpl(get(), File(androidContext().filesDir, "translations")) }
 
     single<MealRepository> {
         MealRepositoryImpl(
             get<MealRemoteDataSource>(),
             get<MealDao>(),
-            get()
+            get(),
+            CatalogueVersionFile(File(androidContext().noBackupFilesDir, "recipes.version"), BuildConfig.VERSION_CODE * 100 + RECIPE_FIELDS_VERSION)
         )
     }
 
@@ -195,11 +259,16 @@ val dataModule = module {
         com.kvrae.easykitchen.data.repository.CookLogRepositoryImpl(get())
     }
 
+    single<NutritionRepository> { NutritionRepositoryImpl(get(), get(), get()) }
+
     single<AuthRepository> { AuthRepositoryImpl() }
 
     single<DeviceIdProvider> { DeviceIdProvider { get<UserPreferencesManager>().aiDeviceId() } }
-    single<AiRemoteDataSource> { AiRemoteDataSourceImpl(get(), get()) }
+    single<AiRemoteDataSource> { AiRemoteDataSourceImpl(get(), get(), get()) }
     single<ChefRepository> { ChefRepositoryImpl(get()) }
+
+    single<CommunityRemoteDataSource> { CommunityRemoteDataSourceImpl(get(), get(), get()) }
+    single<CommunityRepository> { CommunityRepositoryImpl(get(), File(androidContext().noBackupFilesDir, "recipe_draft.json")) }
 
     single<LocationRepository> { LocationRepositoryImpl(get()) }
 
@@ -227,7 +296,11 @@ val dataModule = module {
 
 val domainModule = module {
     factory { LoginUseCase(get()) }
-    factory { RegisterUseCase(get()) }
+    factory { SignUpUseCase(get()) }
+    factory { ConfirmSignUpUseCase(get()) }
+    factory { SendEmailCodeUseCase(get()) }
+    factory { ConfirmEmailUseCase(get()) }
+    factory { ScanMealUseCase(get()) }
     factory { GetIngredientsUseCase(get()) }
     factory { GetCategoryUseCase(get()) }
     factory { GetMealsUseCase(get()) }
@@ -255,6 +328,8 @@ val domainModule = module {
     factory { MoveBoughtToPantryUseCase(get()) }
     factory { GoogleSignInUseCase(get(), get()) }
     factory { AskChefUseCase(get()) }
+    factory { FillRecipeUseCase(get()) }
+    factory { StartRecipeDraftUseCase(get()) }
     factory { ObserveChefLimitUseCase(get()) }
     factory { RefreshChefLimitUseCase(get()) }
     factory { SaveMealUseCase(get()) }
@@ -275,19 +350,32 @@ val domainModule = module {
     factory { ToggleShoppingItemUseCase(get()) }
     factory { ClearShoppingChecksUseCase(get()) }
     factory { BuildShoppingListUseCase() }
+    factory { ObserveFoodLogUseCase(get()) }
+    factory { LogFoodUseCase(get()) }
+    factory { DeleteFoodUseCase(get()) }
+    factory { ObserveBodyProfileUseCase(get()) }
+    factory { SaveBodyProfileUseCase(get()) }
+    factory { CalculateDailyNeedsUseCase() }
+    factory { SummarizeNutritionUseCase() }
+    factory { ObserveWaterUseCase(get()) }
+    factory { LogWaterUseCase(get()) }
+    factory { SummarizeWaterUseCase() }
+    factory { SuggestMealsUseCase(get()) }
 }
 
 val presentationModule = module {
     viewModel { SplashViewModel(get<PingServerUseCase>(), get<UserPreferencesRepository>()) }
     viewModel { OnboardingViewModel(get<UserPreferencesRepository>()) }
-    viewModel { MealsViewModel(get(), get(), get(), get(), get(), get()) }
-    single { IngredientViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { MealsViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    single { IngredientViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { FilteredMealsViewModel(get(), get(), get(), get(), get()) }
     viewModel { LoginViewModel(
         get<LoginUseCase>(),
-        get<UserPreferencesManager>()
+        get<UserPreferencesManager>(),
+        get<SignedInUserStore>()
     ) }
-    viewModel { RegisterViewModel(get()) }
+    viewModel { RegisterViewModel(get(), get()) }
+    viewModel { ConfirmEmailViewModel(get(), get()) }
     viewModel {
         HomeViewModel(
             get<GetMealsUseCase>(),
@@ -304,17 +392,7 @@ val presentationModule = module {
             get<DateProvider>(),
         )
     }
-    viewModel {
-        GoogleAuthViewModel(
-            get<GoogleSignInUseCase>(),
-            { user ->
-                val preferences = get<UserPreferencesManager>()
-                preferences.saveUsername(user.username.orEmpty())
-                preferences.saveEmail(user.email.orEmpty())
-                preferences.saveLoginState(true)
-            },
-        )
-    }
+    viewModel { GoogleAuthViewModel(get<GoogleSignInUseCase>(), get<SignedInUserStore>()) }
     viewModel {
         ChatViewModel(
             get<AskChefUseCase>(),
@@ -327,14 +405,20 @@ val presentationModule = module {
         )
     }
     viewModel { SavedMealsViewModel(get(), get(), get(), get()) }
-    viewModel { com.kvrae.easykitchen.presentation.scan.FoodScanViewModel(get(), get(), get(), get()) }
+    viewModel { com.kvrae.easykitchen.presentation.scan.FoodScanViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel {
         MealPlannerViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(),
             get(), get(), get(), get(), get(), get()
         )
     }
+    viewModel { ShareRecipeViewModel(get(), get(), get<UserPreferencesManager>().username) }
+    viewModel { SharedRecipesViewModel(get()) }
+    viewModel { ReportRecipeViewModel(get()) }
     viewModel { DietProfileViewModel(get(), get()) }
+    viewModel { NutritionViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MealSuggestionsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { com.kvrae.easykitchen.presentation.cook.CookModeViewModel() }
     viewModel {
         com.kvrae.easykitchen.presentation.cook.CookChefViewModel(
@@ -348,7 +432,7 @@ val presentationModule = module {
         )
     }
     viewModel {
-        com.kvrae.easykitchen.presentation.journal.CookJournalViewModel(get(), get(), get(), get(), get(), get())
+        com.kvrae.easykitchen.presentation.journal.CookJournalViewModel(get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { RecipeInfoViewModel(get(), get(), get(), get(), get()) }
     viewModel {
@@ -370,4 +454,6 @@ val databaseModule = module {
     single { get<EasyKitchenDb>().pantryDao }
     single { get<EasyKitchenDb>().recipeInfoDao }
     single { get<EasyKitchenDb>().cookLogDao }
+    single { get<EasyKitchenDb>().foodLogDao }
+    single { get<EasyKitchenDb>().waterLogDao }
 }

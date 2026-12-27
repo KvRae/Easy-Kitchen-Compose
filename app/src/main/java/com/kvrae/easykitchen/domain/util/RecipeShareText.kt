@@ -29,6 +29,8 @@ data class ShareLabels(
     val footer: String = "Shared from Easy Kitchen",
     val more: String = "+ %1\$d more",
     val tagline: String = "Cook it tonight",
+    /** Added to the credit when the recipe text is a translation. */
+    val translated: String? = null,
 )
 
 object RecipeShareText {
@@ -83,7 +85,11 @@ object RecipeShareText {
         }
         meal.youtube?.takeIf { it.isNotBlank() }?.let { append("\n").append(labels.video).append(' ').append(it).append('\n') }
         meal.source?.takeIf { it.isNotBlank() }?.let { append(labels.source).append(' ').append(it).append('\n') }
-        meal.credit?.recipeLine?.let { append(labels.recipeCredit.format(it)).append('\n') }
+        meal.credit?.recipeLine?.let {
+            append(labels.recipeCredit.format(it))
+            labels.translated?.let { note -> append(" · ").append(note) }
+            append('\n')
+        }
         meal.credit?.photoLine?.let { append(labels.photoCredit.format(it)).append('\n') }
         append("\n").append(labels.footer)
     }

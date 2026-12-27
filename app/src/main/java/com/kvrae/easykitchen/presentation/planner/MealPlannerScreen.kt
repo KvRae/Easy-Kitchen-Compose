@@ -1,5 +1,19 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.semantics.Role
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
+import androidx.compose.material.icons.rounded.CheckCircleOutline
+import androidx.compose.material.icons.rounded.CheckCircle
+import kotlin.math.roundToInt
+import com.kvrae.easykitchen.domain.model.EatingTime
+import com.kvrae.easykitchen.data.local.entity.FoodLog
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipePhoto
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeListSkeleton
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,14 +34,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.MoreVert
@@ -46,7 +57,6 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,7 +74,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -74,14 +83,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
 import com.kvrae.easykitchen.data.remote.dto.MealResponse
 import com.kvrae.easykitchen.domain.model.MealSlot
 import com.kvrae.easykitchen.domain.model.ShoppingListItem
-import com.kvrae.easykitchen.presentation.miscellaneous.components.CustomAlertDialogWithContent
 import com.kvrae.easykitchen.utils.MEAL_DETAILS_SCREEN_ROUTE
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.mealPlaceholder
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -101,13 +107,16 @@ fun MealPlannerScreen(
     val viewModel = koinViewModel<MealPlannerViewModel>()
     val week by viewModel.week.collectAsState()
     val weekStart by viewModel.weekStart.collectAsState()
+    val eaten by viewModel.eaten.collectAsState()
+    val targetCalories by viewModel.targetCalories.collectAsState()
     val plannedCount by viewModel.plannedCount.collectAsState()
     val shoppingList by viewModel.shoppingList.collectAsState()
     val pickerState by viewModel.pickerState.collectAsState()
 
     var selectedTab by rememberSaveable { mutableStateOf(0) }
     var pickerTarget by remember { mutableStateOf<SlotTarget?>(null) }
-    var confirmClearWeek by remember { mutableStateOf(false) }
+    val snackbar = LocalAppSnackbar.current
+    val texts = LocalRecipeTexts.current
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -128,7 +137,12 @@ fun MealPlannerScreen(
                 onBack = if (asTab) null else ({ navController.popBackStack() }),
             ) {
                 if (selectedTab == 0 && plannedCount > 0) {
-                    HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.kitchen_plan_clear_week), onClick = { confirmClearWeek = true })
+                    HeaderAction(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.kitchen_plan_clear_week), onClick = {
+                        val removed = viewModel.clearWeek()
+                        snackbar.show(context.getString(R.string.kitchen_plan_week_cleared), context.getString(R.string.recipes_undo)) {
+                            viewModel.undoClearWeek(removed)
+                        }
+                    })
                 }
                 if (selectedTab == 1 && shoppingList.isNotEmpty()) {
                     // Less-used list actions go in a menu so the title keeps its room.
@@ -138,7 +152,7 @@ fun MealPlannerScreen(
                         androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(R.string.kitchen_shopping_scan_receipt)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null) },
+                                leadingIcon = { FoodIcon(R.drawable.food_icon_scan_receipt) },
                                 onClick = {
                                     menu = false
                                     navController.navigate("${com.kvrae.easykitchen.utils.FOOD_SCAN_ROUTE}?source=RECEIPT")
@@ -147,7 +161,7 @@ fun MealPlannerScreen(
                             if (shoppingList.any { it.isChecked }) {
                                 androidx.compose.material3.DropdownMenuItem(
                                     text = { Text(stringResource(R.string.kitchen_shopping_move_to_pantry)) },
-                                    leadingIcon = { Icon(Icons.Rounded.Kitchen, contentDescription = null) },
+                                    leadingIcon = { FoodIcon(R.drawable.food_icon_fridge) },
                                     onClick = {
                                         menu = false
                                         viewModel.moveCheckedToPantry()
@@ -168,7 +182,7 @@ fun MealPlannerScreen(
                     HeaderAction(Icons.Rounded.Share, contentDescription = shareLabel, onClick = {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shoppingList.toShareText(weekStart, context))
+                            putExtra(Intent.EXTRA_TEXT, shoppingList.toShareText(weekStart, context, texts))
                         }
                         context.startActivity(Intent.createChooser(send, shareLabel))
                     })
@@ -181,37 +195,56 @@ fun MealPlannerScreen(
                 .padding(padding)
                 .fillMaxSize()
         ) {
-            WeekSelector(
-                weekStart = weekStart,
-                isCurrentWeek = !viewModel.today.isBefore(weekStart) && !viewModel.today.isAfter(weekStart.plusDays(6)),
-                onPrevious = viewModel::previousWeek,
-                onNext = viewModel::nextWeek,
-                onToday = viewModel::currentWeek,
-            )
-            PrimaryTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.surface) {
-                Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text(stringResource(R.string.kitchen_plan_tab_plan)) })
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = {
-                        val remaining = shoppingList.count { !it.isChecked && !it.inPantry }
-                        Text(
-                            if (remaining > 0) stringResource(R.string.kitchen_plan_tab_shopping_count, remaining)
-                            else stringResource(R.string.kitchen_plan_tab_shopping)
-                        )
-                    }
+            val weekAndTabs: @Composable (Modifier, Modifier) -> Unit = { weekModifier, tabsModifier ->
+                WeekSelector(
+                    modifier = weekModifier,
+                    weekStart = weekStart,
+                    isCurrentWeek = !viewModel.today.isBefore(weekStart) && !viewModel.today.isAfter(weekStart.plusDays(6)),
+                    onPrevious = viewModel::previousWeek,
+                    onNext = viewModel::nextWeek,
+                    onToday = viewModel::currentWeek,
                 )
+                PrimaryTabRow(modifier = tabsModifier, selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.surface) {
+                    Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text(stringResource(R.string.kitchen_plan_tab_plan)) })
+                    Tab(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        text = {
+                            val remaining = shoppingList.count { !it.isChecked && !it.inPantry }
+                            Text(
+                                if (remaining > 0) stringResource(R.string.kitchen_plan_tab_shopping_count, remaining)
+                                else stringResource(R.string.kitchen_plan_tab_shopping)
+                            )
+                        }
+                    )
+                }
+            }
+            // One line instead of two when the screen is short.
+            if (isShortWindow()) {
+                Row(verticalAlignment = Alignment.CenterVertically) { weekAndTabs(Modifier.weight(1f), Modifier.weight(1f)) }
+            } else {
+                weekAndTabs(Modifier, Modifier)
             }
             if (selectedTab == 0) {
                 WeekPlan(
                     week = week,
                     today = viewModel.today,
+                    eaten = eaten,
+                    targetCalories = targetCalories,
                     onAdd = { date, slot ->
                         pickerTarget = SlotTarget(date, slot)
                         viewModel.loadRecipes()
                     },
                     onOpen = { navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/${it.mealId}") },
                     onRemove = { viewModel.removeMeal(it.id) },
+                    onEaten = viewModel::markEaten,
+                    onRemoveEaten = { food ->
+                        val name = if (food.mealId != null) texts.meal(food.name) else food.name
+                        viewModel.removeEaten(food)
+                        snackbar.show(context.getString(R.string.recipes_removed, name), context.getString(R.string.recipes_undo)) {
+                            viewModel.undoRemoveEaten(food)
+                        }
+                    },
                 )
             } else {
                 ShoppingList(items = shoppingList, onToggle = viewModel::toggleItem, onRemove = viewModel::removeExtra)
@@ -231,20 +264,6 @@ fun MealPlannerScreen(
             }
         )
     }
-
-    if (confirmClearWeek) {
-        CustomAlertDialogWithContent(
-            onDismiss = { confirmClearWeek = false },
-            title = stringResource(R.string.kitchen_plan_clear_week_title),
-            confirmText = stringResource(R.string.kitchen_clear),
-            dismissText = stringResource(R.string.kitchen_cancel),
-            onConfirm = {
-                viewModel.clearWeek()
-                confirmClearWeek = false
-            },
-            content = { Text(stringResource(R.string.kitchen_plan_clear_week_body)) }
-        )
-    }
 }
 
 @Composable
@@ -254,10 +273,11 @@ private fun WeekSelector(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onToday: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val formatter = remember { DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()) }
+    val formatter = Locale.getDefault().let { remember(it) { DateTimeFormatter.ofPattern("MMM d", it) } }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -285,16 +305,30 @@ private fun WeekSelector(
 private fun WeekPlan(
     week: List<DayPlan>,
     today: LocalDate,
+    eaten: Map<LocalDate, List<FoodLog>>,
+    targetCalories: Int?,
     onAdd: (LocalDate, MealSlot) -> Unit,
     onOpen: (PlannedMeal) -> Unit,
     onRemove: (PlannedMeal) -> Unit,
+    onEaten: (PlannedMeal) -> Unit,
+    onRemoveEaten: (FoodLog) -> Unit,
 ) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(week, key = { it.date.toString() }) { day ->
-            DayCard(day = day, isToday = day.date == today, onAdd = onAdd, onOpen = onOpen, onRemove = onRemove)
+            DayCard(
+                day = day,
+                today = today,
+                eaten = eaten[day.date].orEmpty(),
+                targetCalories = targetCalories,
+                onAdd = onAdd,
+                onOpen = onOpen,
+                onRemove = onRemove,
+                onEaten = onEaten,
+                onRemoveEaten = onRemoveEaten,
+            )
         }
     }
 }
@@ -302,18 +336,18 @@ private fun WeekPlan(
 @Composable
 private fun DayCard(
     day: DayPlan,
-    isToday: Boolean,
+    today: LocalDate,
+    eaten: List<FoodLog>,
+    targetCalories: Int?,
     onAdd: (LocalDate, MealSlot) -> Unit,
     onOpen: (PlannedMeal) -> Unit,
     onRemove: (PlannedMeal) -> Unit,
+    onEaten: (PlannedMeal) -> Unit,
+    onRemoveEaten: (FoodLog) -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = if (isToday) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-        else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.25f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val isToday = day.date == today
+    KitchenCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
@@ -329,46 +363,80 @@ private fun DayCard(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (eaten.isNotEmpty()) {
+                    val calories = eaten.sumOf { it.calories }.roundToInt()
+                    Text(
+                        text = if (targetCalories == null) stringResource(R.string.kitchen_meal_calories, calories)
+                        else stringResource(R.string.nutrition_calories_of, calories, targetCalories),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        modifier = Modifier.weight(1f).padding(start = 8.dp)
+                    )
+                }
             }
             MealSlot.entries.forEach { slot ->
+                val meals = day.slots[slot].orEmpty()
                 SlotRow(
-                    slot = slot,
-                    meals = day.slots[slot].orEmpty(),
+                    label = stringResource(slot.labelRes),
+                    meals = meals,
+                    eaten = eaten.filter { it.time == slot.name },
+                    canBeEaten = !day.date.isAfter(today),
                     onAdd = { onAdd(day.date, slot) },
                     onOpen = onOpen,
                     onRemove = onRemove,
+                    onEaten = onEaten,
+                    onRemoveEaten = onRemoveEaten,
                 )
             }
+            val snacks = eaten.filter { EatingTime.fromName(it.time) == EatingTime.SNACK }
+            if (snacks.isNotEmpty()) SlotRow(
+                label = stringResource(EatingTime.SNACK.labelRes),
+                meals = emptyList(),
+                eaten = snacks,
+                canBeEaten = false,
+                onAdd = null,
+                onOpen = onOpen,
+                onRemove = onRemove,
+                onEaten = onEaten,
+                onRemoveEaten = onRemoveEaten,
+            )
         }
     }
 }
 
+/** The planned meals, then what was eaten without being planned. */
 @Composable
 private fun SlotRow(
-    slot: MealSlot,
+    label: String,
     meals: List<PlannedMeal>,
-    onAdd: () -> Unit,
+    eaten: List<FoodLog>,
+    canBeEaten: Boolean,
+    /** Null for snacks, which aren't planned. */
+    onAdd: (() -> Unit)?,
     onOpen: (PlannedMeal) -> Unit,
     onRemove: (PlannedMeal) -> Unit,
+    onEaten: (PlannedMeal) -> Unit,
+    onRemoveEaten: (FoodLog) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.Top) {
-        Text(
-            text = stringResource(slot.labelRes),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .width(84.dp)
-                .padding(top = 10.dp)
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            meals.forEach { meal ->
-                PlannedMealChip(meal = meal, onClick = { onOpen(meal) }, onRemove = { onRemove(meal) })
-            }
-            Row(
+    // A meal eaten twice shows once as planned and once below
+    val plannedEaten = meals.associate { meal -> meal.id to eaten.firstOrNull { it.isServingOf(meal) } }
+    val shownWithPlan = plannedEaten.values.mapNotNull { it?.id }.toSet()
+    // The label is above the meals, not beside them, so long names and large text have the full width
+    Column {
+        // The button goes below the label when both don't fit
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+            if (onAdd != null) Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClick = onAdd)
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .clickable(role = Role.Button, onClick = onAdd)
+                    .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -385,48 +453,120 @@ private fun SlotRow(
                 )
             }
         }
+        meals.forEach { meal ->
+            val food = plannedEaten[meal.id]
+            PlannedMealChip(
+                meal = meal,
+                eaten = food,
+                onClick = { onOpen(meal) },
+                onRemove = { onRemove(meal) },
+                onToggleEaten = if (!canBeEaten) null else ({ if (food == null) onEaten(meal) else onRemoveEaten(food) }),
+            )
+        }
+        eaten.filter { it.id !in shownWithPlan }.forEach { food -> EatenChip(food, onRemove = { onRemoveEaten(food) }) }
     }
 }
 
 @Composable
-private fun PlannedMealChip(meal: PlannedMeal, onClick: () -> Unit, onRemove: () -> Unit) {
+private fun PlannedMealChip(
+    meal: PlannedMeal,
+    eaten: FoodLog?,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+    /** Null for days that haven't come yet. */
+    onToggleEaten: (() -> Unit)?,
+) {
+    val name = LocalRecipeTexts.current.meal(meal.name)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
-            .padding(6.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AsyncImage(
-            model = meal.image,
-            placeholder = mealPlaceholder(meal.name),
-            error = mealPlaceholder(meal.name),
+        RecipePhoto(
+            url = meal.image,
+            title = meal.name,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
         Spacer(Modifier.width(10.dp))
-        Text(
-            text = meal.name,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (eaten != null) EatenLabel(eaten)
+        }
+        if (onToggleEaten != null) IconButton(onClick = onToggleEaten, modifier = Modifier.size(32.dp)) {
             Icon(
-                Icons.Rounded.Close,
-                contentDescription = stringResource(R.string.kitchen_remove_item, meal.name),
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                if (eaten != null) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline,
+                contentDescription = stringResource(if (eaten != null) R.string.nutrition_not_eaten else R.string.nutrition_i_ate_this, name),
+                modifier = Modifier.size(22.dp),
+                tint = if (eaten != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        RemoveButton(name, onRemove)
+    }
+}
+
+/** Food that was eaten without being planned. */
+@Composable
+private fun EatenChip(food: FoodLog, onRemove: () -> Unit) {
+    val name = if (food.mealId != null) LocalRecipeTexts.current.meal(food.name) else food.name
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            Icons.Rounded.CheckCircle,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 9.dp).size(22.dp)
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            EatenLabel(food)
+        }
+        RemoveButton(name, onRemove)
+    }
+}
+
+@Composable
+private fun EatenLabel(food: FoodLog) {
+    Text(
+        stringResource(R.string.nutrition_eaten, food.calories.roundToInt()),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun RemoveButton(name: String, onRemove: () -> Unit) {
+    IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
+        Icon(
+            Icons.Rounded.Close,
+            contentDescription = stringResource(R.string.kitchen_remove_item, name),
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -443,6 +583,7 @@ private fun ShoppingList(
         )
         return
     }
+    val texts = LocalRecipeTexts.current
     LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
         items(items, key = { it.key }) { item ->
             Row(
@@ -455,7 +596,7 @@ private fun ShoppingList(
                 Checkbox(checked = item.isChecked, onCheckedChange = { onToggle(item) })
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = item.name,
+                        text = texts.ingredient(item.name),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
@@ -464,7 +605,7 @@ private fun ShoppingList(
                     )
                     val inPantryText = stringResource(R.string.kitchen_shopping_in_pantry)
                     val forMeals = item.mealNames.takeIf { it.isNotEmpty() }
-                        ?.let { stringResource(R.string.kitchen_shopping_for_meals, it.joinToString(", ")) }
+                        ?.let { stringResource(R.string.kitchen_shopping_for_meals, it.joinToString(", ") { name -> texts.meal(name) }) }
                     val subtitle = listOfNotNull(
                         inPantryText.takeIf { item.inPantry },
                         forMeals
@@ -482,7 +623,7 @@ private fun ShoppingList(
                 }
                 if (item.measures.isNotEmpty()) {
                     Text(
-                        text = item.measures.joinToString(" + "),
+                        text = item.measures.joinToString(" + ") { texts.measure(it) },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 2,
@@ -497,7 +638,7 @@ private fun ShoppingList(
                     IconButton(onClick = { onRemove(item) }, modifier = Modifier.size(36.dp)) {
                         Icon(
                             Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.kitchen_shopping_remove_item, item.name),
+                            contentDescription = stringResource(R.string.kitchen_shopping_remove_item, texts.ingredient(item.name)),
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -518,6 +659,7 @@ private fun RecipePickerSheet(
     onPick: (MealResponse) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    val texts = LocalRecipeTexts.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -542,10 +684,7 @@ private fun RecipePickerSheet(
             )
             Spacer(Modifier.height(8.dp))
             when (state) {
-                RecipePickerState.Idle, RecipePickerState.Loading -> Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) { CircularProgressIndicator() }
+                RecipePickerState.Idle, RecipePickerState.Loading -> RecipeListSkeleton()
 
                 is RecipePickerState.Error -> Column(
                     Modifier.fillMaxSize(),
@@ -557,13 +696,11 @@ private fun RecipePickerSheet(
                 }
 
                 is RecipePickerState.Loaded -> {
-                    val results = remember(state.meals, query) {
+                    val results = remember(state.meals, query, texts) {
                         val q = query.trim()
                         if (q.isEmpty()) state.meals
                         else state.meals.filter {
-                            it.strMeal.orEmpty().contains(q, true) ||
-                                it.strArea.orEmpty().contains(q, true) ||
-                                it.strCategory.orEmpty().contains(q, true)
+                            texts.matchesMeal(q, it.strMeal, it.strArea, it.strCategory)
                         }
                     }
                     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -576,12 +713,10 @@ private fun RecipePickerSheet(
                                     .padding(vertical = 8.dp, horizontal = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                AsyncImage(
-                                    model = meal.strMealThumb,
-                                    placeholder = mealPlaceholder(meal.strMeal),
-                                    error = mealPlaceholder(meal.strMeal),
+                                RecipePhoto(
+                                    url = meal.strMealThumb,
+                                    title = meal.strMeal,
                                     contentDescription = null,
-                                    contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(52.dp)
                                         .clip(CircleShape)
@@ -590,14 +725,14 @@ private fun RecipePickerSheet(
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        meal.strMeal.orEmpty(),
+                                        texts.meal(meal.strMeal),
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        listOfNotNull(meal.strArea, meal.strCategory).joinToString(" · "),
+                                        listOfNotNull(meal.strArea?.let(texts::area), meal.strCategory?.let(texts::category)).joinToString(" · "),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

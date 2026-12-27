@@ -38,7 +38,7 @@ class GoogleAuthViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun signIn(): GoogleAuthState {
-        val viewModel = GoogleAuthViewModel(GoogleSignInUseCase(auth, login)) { saved += it }
+        val viewModel = GoogleAuthViewModel(GoogleSignInUseCase(auth, login)) { response, remember -> if (remember) saved += response.user }
         viewModel.signIn(activity, "web-client")
         return viewModel.googleAuthState.value
     }

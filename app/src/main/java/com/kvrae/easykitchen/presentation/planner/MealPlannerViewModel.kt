@@ -1,5 +1,15 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.domain.model.EatingTime
+import kotlin.math.roundToInt
+import com.kvrae.easykitchen.data.local.entity.FoodLog
+import com.kvrae.easykitchen.domain.usecases.CalculateDailyNeedsUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveBodyProfileUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveRecipeInfoUseCase
+import com.kvrae.easykitchen.domain.usecases.DeleteFoodUseCase
+import com.kvrae.easykitchen.domain.usecases.LogFoodUseCase
+import com.kvrae.easykitchen.domain.usecases.ObserveFoodLogUseCase
+import com.kvrae.easykitchen.domain.model.RecipeTexts
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.kvrae.easykitchen.R
@@ -76,6 +86,12 @@ class MealPlannerViewModel(
     private val moveBoughtToPantry: MoveBoughtToPantryUseCase,
     private val observeDietProfile: ObserveDietProfileUseCase,
     private val checkMealDiet: CheckMealDietUseCase,
+    private val observeFood: ObserveFoodLogUseCase,
+    private val logFood: LogFoodUseCase,
+    private val deleteFood: DeleteFoodUseCase,
+    private val observeRecipeInfo: ObserveRecipeInfoUseCase,
+    observeProfile: ObserveBodyProfileUseCase,
+    calculateNeeds: CalculateDailyNeedsUseCase,
 ) : ViewModel() {
 
     val today: LocalDate = LocalDate.parse(dateProvider.todayKey())
@@ -100,6 +116,17 @@ class MealPlannerViewModel(
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** What was eaten each day of the week, planned or not. The same food as in My nutrition. */
+    val eaten: StateFlow<Map<LocalDate, List<FoodLog>>> = _weekStart
+        .flatMapLatest { start -> observeFood(start, start.plusDays(6)) }
+        .map { foods -> foods.groupBy { LocalDate.parse(it.date) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Null until the user has worked out their needs. */
+    val targetCalories: StateFlow<Int?> = observeProfile()
+        .map { profile -> profile?.let { calculateNeeds(it, today.year) }?.targets?.calories?.roundToInt() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val plannedCount: StateFlow<Int> = weekMeals.map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
@@ -166,14 +193,43 @@ class MealPlannerViewModel(
         }
     }
 
+    private val markingEaten = mutableSetOf<Long>()
+
+    /** Adds one serving of a planned meal to the food log, at its own meal time. */
+    fun markEaten(meal: PlannedMeal) {
+        if (!markingEaten.add(meal.id)) return
+        viewModelScope.launch {
+            try {
+                val date = LocalDate.parse(meal.date)
+                if (observeFood(date, date).first().any { it.isServingOf(meal) }) return@launch
+                val info = observeRecipeInfo(MealDetail(id = meal.mealId)).first()
+                val logged = logFood.recipe(meal.mealId, meal.name, info, servings = 1.0, date, EatingTime.fromName(meal.slot))
+                if (logged == null) _messages.send(UiText.Res(R.string.nutrition_unknown_calories))
+            } finally {
+                markingEaten.remove(meal.id)
+            }
+        }
+    }
+
+    fun removeEaten(food: FoodLog) {
+        viewModelScope.launch { deleteFood(food.id) }
+    }
+
+    suspend fun undoRemoveEaten(food: FoodLog) = deleteFood.undo(food)
+
     fun removeMeal(id: Long) {
         viewModelScope.launch { removePlannedMeal(id) }
     }
 
-    fun clearWeek() {
+    /** Returns the meals taken out, for [undoClearWeek]. */
+    fun clearWeek(): List<PlannedMeal> {
         val start = _weekStart.value
+        val removed = week.value.flatMap { it.slots.values.flatten() }
         viewModelScope.launch { clearWeekPlan(start, start.plusDays(6)) }
+        return removed
     }
+
+    suspend fun undoClearWeek(meals: List<PlannedMeal>) = clearWeekPlan.undo(meals)
 
     fun toggleItem(item: ShoppingListItem) {
         viewModelScope.launch { toggleShoppingItem(item.key, !item.isChecked) }
@@ -202,6 +258,9 @@ class MealPlannerViewModel(
     }
 }
 
+/** Whether this is the planned [meal], eaten when it was planned. */
+fun FoodLog.isServingOf(meal: PlannedMeal): Boolean = mealId == meal.mealId && date == meal.date && time == meal.slot
+
 fun DayOfWeek.displayName(): String =
     getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
 
@@ -214,15 +273,15 @@ private val MealSlot.addedRes: Int
     }
 
 /** Plain-text version of the list, for sharing to notes / messaging apps. */
-fun List<ShoppingListItem>.toShareText(weekStart: LocalDate, context: Context): String = buildString {
+fun List<ShoppingListItem>.toShareText(weekStart: LocalDate, context: Context, texts: RecipeTexts): String = buildString {
     val date = weekStart.format(
         java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
             .withLocale(java.util.Locale.getDefault())
     )
     appendLine(context.getString(R.string.kitchen_plan_share_header, date))
     this@toShareText.filter { !it.isChecked && !it.inPantry }.forEach { item ->
-        append("• ").append(item.name)
-        if (item.measures.isNotEmpty()) append(" (").append(item.measures.joinToString(", ")).append(")")
+        append("• ").append(texts.ingredient(item.name))
+        if (item.measures.isNotEmpty()) append(" (").append(item.measures.joinToString(", ") { texts.measure(it) }).append(")")
         appendLine()
     }
 }.trimEnd()

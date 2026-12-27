@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.forget_password
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -47,7 +48,7 @@ fun OtpFPScreen(
     onSuccess: () -> Unit,
     onError: (String) -> Unit
 ) {
-    var otpValue by remember { mutableStateOf("") }
+    var otpValue by rememberSaveable { mutableStateOf("") }
     var isVisible by remember { mutableStateOf(false) }
     var otpError by remember { mutableStateOf<Int?>(null) }
     val context = LocalContext.current
