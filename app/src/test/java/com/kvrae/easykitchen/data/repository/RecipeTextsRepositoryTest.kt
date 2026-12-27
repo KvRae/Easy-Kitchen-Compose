@@ -73,6 +73,19 @@ class RecipeTextsRepositoryTest {
     }
 
     @Test
+    fun `new recipes are translated without restarting the app`() = runTest {
+        val repository = repository().apply { use("fr") }
+        answer = { file("Tourte", "v2") }
+        repository.use("fr")
+        assertEquals("Tarte", repository.texts.value.meal("Pie"))
+        repository.refresh("fr")
+        assertEquals("Tourte", repository.texts.value.meal("Pie"))
+        assertEquals("fr" to "v1", asked.last())
+        repository.refresh("en")
+        assertEquals("Pie", repository.texts.value.meal("Pie"))
+    }
+
+    @Test
     fun `a broken answer never replaces a good copy`() = runTest {
         repository().use("fr")
         answer = { TranslationDownload("<html>", "v2") }

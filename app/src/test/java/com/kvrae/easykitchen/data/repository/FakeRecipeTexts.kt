@@ -6,4 +6,5 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeRecipeTexts(initial: RecipeTexts = RecipeTexts.English) : RecipeTextsRepository {
     override val texts = MutableStateFlow(initial)
     override suspend fun use(language: String) {}
+    override suspend fun refresh(language: String) {}
 }

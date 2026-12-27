@@ -1,5 +1,9 @@
 package com.kvrae.easykitchen.data.repository
 
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import com.kvrae.easykitchen.data.local.CatalogueVersion
 import com.kvrae.easykitchen.data.local.dao.MealDao
 import com.kvrae.easykitchen.data.mapper.toEntity
@@ -27,6 +31,9 @@ interface MealRepository {
      */
     fun observeMeals(): Flow<Result<List<MealResponse>>>
 
+    /** Each time new or changed meals have come from the server. */
+    val downloads: Flow<Unit> get() = emptyFlow()
+
     /** All meals: the saved ones when there are any, otherwise the server's. */
     suspend fun getMeals(): Result<List<MealResponse>> = observeMeals().first()
 }
@@ -39,6 +46,9 @@ class MealRepositoryImpl(
     // Reading and converting every recipe would make the screen stutter on the main thread
     private val background: CoroutineDispatcher = Dispatchers.IO,
 ) : MealRepository {
+
+    private val _downloads = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    override val downloads: Flow<Unit> = _downloads.asSharedFlow()
 
     override fun observeMeals(): Flow<Result<List<MealResponse>>> = flow {
         val saved = readSaved()
@@ -98,6 +108,7 @@ class MealRepositoryImpl(
         version.save(null)
         localDataSource.replaceAll(download.meals.map { it.toEntity() })
         if (recipeInfo.saveFromServer(download.meals)) version.save(download.version)
+        _downloads.tryEmit(Unit)
         return download.meals
     }
 

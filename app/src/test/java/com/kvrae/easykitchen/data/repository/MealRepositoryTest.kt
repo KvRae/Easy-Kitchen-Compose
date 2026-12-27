@@ -103,6 +103,24 @@ class MealRepositoryTest {
     }
 
     @Test
+    fun `tells when new recipes have come, but not when nothing changed`() = runTest {
+        rows = meals("a").map { it.toEntity() }
+        val repository = repository()
+        var downloads = 0
+        val listening = launch { repository.downloads.collect { downloads++ } }
+        runCurrent()
+        server.full.complete(null)
+        repository.observeMeals().toList()
+        runCurrent()
+        assertEquals(0, downloads)
+        server.full = CompletableDeferred(MealsDownload(meals("a", "b"), "v2"))
+        repository.observeMeals().toList()
+        runCurrent()
+        assertEquals(1, downloads)
+        listening.cancel()
+    }
+
+    @Test
     fun `a failed first page doesn't matter`() = runTest {
         server.page.completeExceptionally(Exception("old server"))
         server.full.complete(MealsDownload(meals("a", "b"), null))
