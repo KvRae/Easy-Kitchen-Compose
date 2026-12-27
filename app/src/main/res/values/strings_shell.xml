@@ -70,12 +70,7 @@
     <string name="shell_based_on_location">Based on your location</string>
     <string name="shell_popular_picks">Popular picks for you</string>
     <string name="shell_error_no_recipes">No recipes available right now. Check your internet connection and try again.</string>
-    <string name="shell_error_timeout">Connection timed out. Check your internet and try again.</string>
-    <string name="shell_error_no_internet">No internet connection. Check your network settings.</string>
-    <string name="shell_error_server">The server is temporarily unavailable. Please try again later.</string>
-    <string name="shell_error_load_recipes_connection">Couldn\'t load recipes. Check your connection and try again.</string>
     <string name="shell_error_load_recipes">Couldn\'t load recipes. Please try again.</string>
-    <string name="shell_error_load_content">Couldn\'t load content. Please try again.</string>
     <string name="shell_error_unexpected">Something went wrong. Please try again.</string>
     <string name="shell_no_content">Nothing to show here</string>
     <string name="shell_no_content_hint">Try adjusting your filters or search terms</string>

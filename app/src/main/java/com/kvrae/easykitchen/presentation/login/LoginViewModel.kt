@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.login
 
+import com.kvrae.easykitchen.utils.authErrorText
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -76,14 +77,7 @@ class LoginViewModel(
                     LoginState.Success(response)
                 }
                 result.isFailure -> {
-                    val error = result.exceptionOrNull()
-                    android.util.Log.d(
-                        "LoginViewModel",
-                        "Login failed: ${error?.message}"
-                    )
-                    val userFriendlyMessage =
-                        LoginErrorMessageMapper.mapToUserFriendlyMessage(error)
-                    LoginState.Error(userFriendlyMessage)
+                    LoginState.Error(authErrorText(result.exceptionOrNull(), R.string.account_login_error_generic))
                 }
                 else -> {
                     android.util.Log.d("LoginViewModel", "Login returned unexpected result")

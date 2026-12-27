@@ -61,12 +61,7 @@
     <string name="kitchen_pantry_empty_body">Ajoutez les ingrédients que vous avez chez vous. Ils sont enregistrés : la prochaine fois, passez directement aux recettes.</string>
     <string name="kitchen_pantry_pick_from_list">Choisir des ingrédients dans une liste</string>
     <string name="kitchen_ingredients_none_available">Aucun ingrédient disponible pour le moment. Réessayez plus tard.</string>
-    <string name="kitchen_error_timeout">La connexion a expiré. Vérifiez votre connexion internet et réessayez.</string>
-    <string name="kitchen_error_no_internet">Pas de connexion internet. Vérifiez vos paramètres réseau.</string>
-    <string name="kitchen_error_server">Le serveur est momentanément indisponible. Réessayez plus tard.</string>
     <string name="kitchen_ingredients_load_error">Impossible de charger les ingrédients. Réessayez plus tard.</string>
-    <string name="kitchen_ingredients_load_error_connection">Impossible de charger les ingrédients. Vérifiez votre connexion et réessayez.</string>
-    <string name="kitchen_error_unexpected">Une erreur inattendue s\'est produite. Réessayez.</string>
     <string name="kitchen_ingredients_no_match">Aucun ingrédient ne correspond à « %1$s »</string>
     <string name="kitchen_ingredients_find_recipes">Trouver des recettes</string>
     <string name="kitchen_ingredients_find_recipes_count">Trouver des recettes (%1$d)</string>

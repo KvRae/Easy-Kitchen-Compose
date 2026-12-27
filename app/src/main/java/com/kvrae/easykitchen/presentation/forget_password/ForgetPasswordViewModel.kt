@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.forget_password
 
+import kotlinx.coroutines.CancellationException
+import com.kvrae.easykitchen.utils.authErrorText
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -80,16 +82,15 @@ class ForgetPasswordViewModel(
                         message = response?.message ?: ""
                     )
                 } else {
-                    val errorMessage = result.exceptionOrNull()?.message
-                    Log.e("ForgetPasswordViewModel", "Error: $errorMessage")
-                    _emailInputState.value = EmailInputState.Error(
-                        errorMessage.toUiText(R.string.account_fp_error_send_code)
-                    )
+                    val error = result.exceptionOrNull()
+                    Log.e("ForgetPasswordViewModel", "Error: $error")
+                    _emailInputState.value = EmailInputState.Error(authErrorText(error, R.string.account_fp_error_send_code))
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.e("ForgetPasswordViewModel", "Exception: ${e.message}", e)
-                _emailInputState.value =
-                    EmailInputState.Error(e.message.toUiText(R.string.account_error_generic))
+                Log.e("ForgetPasswordViewModel", "Unexpected error", e)
+                _emailInputState.value = EmailInputState.Error(UiText.Res(R.string.account_error_generic))
             }
         }
     }
@@ -107,16 +108,15 @@ class ForgetPasswordViewModel(
                     Log.d("ForgetPasswordViewModel", "Reset code verified successfully")
                     _otpVerificationState.value = OtpVerificationState.Success
                 } else {
-                    val errorMessage = result.exceptionOrNull()?.message
-                    Log.e("ForgetPasswordViewModel", "Error: $errorMessage")
-                    _otpVerificationState.value = OtpVerificationState.Error(
-                        errorMessage.toUiText(R.string.account_fp_error_invalid_code)
-                    )
+                    val error = result.exceptionOrNull()
+                    Log.e("ForgetPasswordViewModel", "Error: $error")
+                    _otpVerificationState.value = OtpVerificationState.Error(authErrorText(error, R.string.account_fp_error_invalid_code))
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.e("ForgetPasswordViewModel", "Exception: ${e.message}", e)
-                _otpVerificationState.value =
-                    OtpVerificationState.Error(e.message.toUiText(R.string.account_error_generic))
+                Log.e("ForgetPasswordViewModel", "Unexpected error", e)
+                _otpVerificationState.value = OtpVerificationState.Error(UiText.Res(R.string.account_error_generic))
             }
         }
     }
@@ -135,16 +135,15 @@ class ForgetPasswordViewModel(
                 } else if (result.exceptionOrNull() is AuthException.PasswordReset.VerificationExpired) {
                     _passwordResetState.value = PasswordResetState.VerificationExpired
                 } else {
-                    val errorMessage = result.exceptionOrNull()?.message
-                    Log.e("ForgetPasswordViewModel", "Error: $errorMessage")
-                    _passwordResetState.value = PasswordResetState.Error(
-                        errorMessage.toUiText(R.string.account_fp_error_reset)
-                    )
+                    val error = result.exceptionOrNull()
+                    Log.e("ForgetPasswordViewModel", "Error: $error")
+                    _passwordResetState.value = PasswordResetState.Error(authErrorText(error, R.string.account_fp_error_reset))
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.e("ForgetPasswordViewModel", "Exception: ${e.message}", e)
-                _passwordResetState.value =
-                    PasswordResetState.Error(e.message.toUiText(R.string.account_error_generic))
+                Log.e("ForgetPasswordViewModel", "Unexpected error", e)
+                _passwordResetState.value = PasswordResetState.Error(UiText.Res(R.string.account_error_generic))
             }
         }
     }
@@ -159,7 +158,3 @@ class ForgetPasswordViewModel(
         resetToken = null
     }
 }
-
-/** Server messages are shown as-is; when there is none, fall back to a translated message. */
-private fun String?.toUiText(fallback: Int): UiText =
-    if (isNullOrBlank()) UiText.Res(fallback) else UiText.Raw(this)

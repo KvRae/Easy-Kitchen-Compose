@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.login
 
+import com.kvrae.easykitchen.utils.authErrorText
 import android.app.Activity
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
@@ -57,8 +58,7 @@ class GoogleAuthViewModel(
         is AuthException.Login.InvalidCredentials ->
             GoogleAuthState.Error(UiText.Res(R.string.account_google_failed))
 
-        is AuthException -> GoogleAuthState.Error(LoginErrorMessageMapper.mapToUserFriendlyMessage(error))
-        else -> GoogleAuthState.Error(UiText.Res(R.string.account_google_failed))
+        else -> GoogleAuthState.Error(authErrorText(error, R.string.account_google_failed))
     }
 }
 

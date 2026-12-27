@@ -70,12 +70,7 @@
     <string name="shell_based_on_location">Selon votre position</string>
     <string name="shell_popular_picks">Les plus populaires pour vous</string>
     <string name="shell_error_no_recipes">Aucune recette disponible pour le moment. Vérifiez votre connexion internet et réessayez.</string>
-    <string name="shell_error_timeout">La connexion a expiré. Vérifiez votre connexion internet et réessayez.</string>
-    <string name="shell_error_no_internet">Pas de connexion internet. Vérifiez vos paramètres réseau.</string>
-    <string name="shell_error_server">Le serveur est momentanément indisponible. Réessayez plus tard.</string>
-    <string name="shell_error_load_recipes_connection">Impossible de charger les recettes. Vérifiez votre connexion et réessayez.</string>
     <string name="shell_error_load_recipes">Impossible de charger les recettes. Réessayez.</string>
-    <string name="shell_error_load_content">Impossible de charger le contenu. Réessayez.</string>
     <string name="shell_error_unexpected">Un problème est survenu. Réessayez.</string>
     <string name="shell_no_content">Rien à afficher ici</string>
     <string name="shell_no_content_hint">Essayez de modifier vos filtres ou votre recherche</string>

@@ -54,8 +54,3 @@ data class RegisterRequest(
     val password: String
 )
 
-@Serializable
-data class ErrorResponse(
-    val error: String? = null,
-    val message: String? = null
-)

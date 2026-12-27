@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import com.kvrae.easykitchen.utils.requestErrorText
 import com.kvrae.easykitchen.domain.model.EatingTime
 import kotlin.math.roundToInt
 import com.kvrae.easykitchen.data.local.entity.FoodLog
@@ -164,9 +165,7 @@ class MealPlannerViewModel(
                         meals.filter { !it.idResponse.isNullOrBlank() && checkMealDiet.isCompatible(it, profile) }
                     )
                 },
-                onFailure = { RecipePickerState.Error(
-                        it.message?.let { msg -> UiText.Raw(msg) } ?: UiText.Res(R.string.kitchen_plan_recipes_error)
-                    ) }
+                onFailure = { RecipePickerState.Error(requestErrorText(it, R.string.kitchen_plan_recipes_error)) }
             )
         }
     }

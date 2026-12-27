@@ -61,12 +61,7 @@
     <string name="kitchen_pantry_empty_body">Add the ingredients you have at home. They\'re saved, so next time you can jump straight to recipes.</string>
     <string name="kitchen_pantry_pick_from_list">Pick ingredients from a list</string>
     <string name="kitchen_ingredients_none_available">No ingredients available at the moment. Please try again later.</string>
-    <string name="kitchen_error_timeout">Connection timeout. Please check your internet and try again.</string>
-    <string name="kitchen_error_no_internet">No internet connection. Please check your network settings.</string>
-    <string name="kitchen_error_server">Server is temporarily unavailable. Please try again later.</string>
     <string name="kitchen_ingredients_load_error">Unable to load ingredients. Please try again later.</string>
-    <string name="kitchen_ingredients_load_error_connection">Unable to load ingredients. Please check your connection and try again.</string>
-    <string name="kitchen_error_unexpected">An unexpected error occurred. Please try again.</string>
     <string name="kitchen_ingredients_no_match">No ingredients found matching \"%1$s\"</string>
     <string name="kitchen_ingredients_find_recipes">Find recipes</string>
     <string name="kitchen_ingredients_find_recipes_count">Find recipes (%1$d)</string>

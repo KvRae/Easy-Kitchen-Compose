@@ -1,6 +1,10 @@
 package com.kvrae.easykitchen.data.remote.datasource
 
 import android.util.Log
+import com.kvrae.easykitchen.R
+import com.kvrae.easykitchen.data.repository.LoginRepositoryImpl
+import com.kvrae.easykitchen.utils.UiText
+import com.kvrae.easykitchen.utils.authErrorText
 import com.kvrae.easykitchen.data.remote.dto.GoogleAuthRequest
 import com.kvrae.easykitchen.domain.exceptions.AuthException
 import io.ktor.client.HttpClient
@@ -28,14 +32,14 @@ class GoogleLoginRemoteDataSourceTest {
     @Before
     fun setup() {
         mockkStatic(Log::class)
-        every { Log.e(any(), any(), any()) } returns 0
+        every { Log.w(any(), any<String>(), any()) } returns 0
     }
 
-    private fun source(status: HttpStatusCode, body: String) = LoginRemoteDataSourceImpl(
+    private fun source(status: HttpStatusCode, body: String, type: String = "application/json") = LoginRemoteDataSourceImpl(
         HttpClient(MockEngine { request ->
             sentTo = request.url.toString()
             sentBody = request.body.toByteArray().decodeToString()
-            respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+            respond(body, status, headersOf(HttpHeaders.ContentType, type))
         }) {
             install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
         }
@@ -61,5 +65,14 @@ class GoogleLoginRemoteDataSourceTest {
                 .loginWithGoogle(GoogleAuthRequest("google-token"))
         }.exceptionOrNull()
         assertTrue(error is AuthException.Login.EmailInUse)
+    }
+
+    @Test
+    fun `a web page instead of an answer gives a short translated message`() = runTest {
+        listOf(HttpStatusCode.BadGateway to R.string.account_error_service_unavailable, HttpStatusCode.OK to R.string.account_google_failed)
+            .forEach { (status, text) ->
+                val error = LoginRepositoryImpl(source(status, "<html>Starting</html>", "text/html")).loginWithGoogle("google-token").exceptionOrNull()
+                assertEquals(UiText.Res(text), authErrorText(error, R.string.account_google_failed))
+            }
     }
 }

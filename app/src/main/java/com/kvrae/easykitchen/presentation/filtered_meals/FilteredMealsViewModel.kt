@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.filtered_meals
 
+import kotlinx.coroutines.CancellationException
+import com.kvrae.easykitchen.utils.requestErrorText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.R
@@ -101,13 +103,15 @@ class FilteredMealsViewModel(
                 },
                 onFailure = { error ->
                     _filteredMealsState.value = FilteredMealsState.Error(
-                        error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
+                        requestErrorText(error, R.string.recipes_error_load)
                     )
                 }
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             _filteredMealsState.value = FilteredMealsState.Error(
-                e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_err_unexpected)
+                UiText.Res(R.string.recipes_err_unexpected)
             )
         }
     }
@@ -145,13 +149,15 @@ class FilteredMealsViewModel(
                 },
                 onFailure = { error ->
                     _filteredMealsState.value = FilteredMealsState.Error(
-                        error.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_error_load)
+                        requestErrorText(error, R.string.recipes_error_load)
                     )
                 }
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             _filteredMealsState.value = FilteredMealsState.Error(
-                e.message?.let { UiText.Raw(it) } ?: UiText.Res(R.string.recipes_err_unexpected)
+                UiText.Res(R.string.recipes_err_unexpected)
             )
         }
     }

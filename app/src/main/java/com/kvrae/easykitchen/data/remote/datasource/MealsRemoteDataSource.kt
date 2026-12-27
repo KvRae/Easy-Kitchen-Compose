@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.data.remote.datasource
 
+import com.kvrae.easykitchen.domain.exceptions.ServerException
 import android.util.Log
 import com.kvrae.easykitchen.data.remote.dto.MealApiResponse
 import com.kvrae.easykitchen.data.remote.dto.MealErrorResponse
@@ -57,7 +58,7 @@ class MealsRemoteDataSourceImpl(private val client: HttpClient) : MealRemoteData
                 runCatching { json.decodeFromString<MealErrorResponse>(bodyText) }
                     .getOrNull()
                     ?.let { it.message ?: it.error }
-            throw Exception(serverMessage ?: "Server returned error: ${response.status.value}")
+            throw ServerException(response.status.value, serverMessage)
         }
 
         // 1. Wrapped response: { message, count, data, error }
