@@ -1,6 +1,6 @@
 package com.kvrae.easykitchen.presentation.home
 
-import androidx.compose.foundation.layout.IntrinsicSize
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.ActionTiles
 import androidx.compose.foundation.layout.heightIn
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCard
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ActionTile
@@ -559,7 +559,7 @@ private fun TodayCard(
 
 @Composable
 internal fun ScanTiles(onScan: (source: String) -> Unit) {
-    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    ActionTiles {
         ActionTile(R.drawable.food_icon_scan_meal, stringResource(R.string.nutrition_scan)) { onScan("MEAL") }
         ActionTile(R.drawable.food_icon_scan_fridge, stringResource(R.string.shell_scan_fridge)) { onScan("FRIDGE") }
         ActionTile(R.drawable.food_icon_scan_receipt, stringResource(R.string.shell_scan_receipt)) { onScan("RECEIPT") }

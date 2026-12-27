@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.di
 
+import com.kvrae.easykitchen.domain.usecases.ObserveEmailConfirmedUseCase
 import com.kvrae.easykitchen.domain.usecases.FillRecipeUseCase
 import com.kvrae.easykitchen.domain.usecases.StartRecipeDraftUseCase
 import com.kvrae.easykitchen.data.remote.datasource.CommunityRemoteDataSource
@@ -402,6 +403,7 @@ val presentationModule = module {
             get<ObservePantryUseCase>(),
             get<com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase>(),
             get<DateProvider>(),
+            ObserveEmailConfirmedUseCase(get()),
         )
     }
     viewModel { SavedMealsViewModel(get(), get(), get(), get()) }
@@ -429,6 +431,7 @@ val presentationModule = module {
             get<ObservePantryUseCase>(),
             get<com.kvrae.easykitchen.domain.usecases.BuildChefContextUseCase>(),
             get<DateProvider>(),
+            ObserveEmailConfirmedUseCase(get()),
         )
     }
     viewModel {

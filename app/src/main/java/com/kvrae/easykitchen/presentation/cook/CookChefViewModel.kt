@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import com.kvrae.easykitchen.domain.usecases.ObserveEmailConfirmedUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kvrae.easykitchen.R
@@ -52,6 +53,7 @@ class CookChefViewModel(
     observePantry: ObservePantryUseCase,
     private val buildChefContext: BuildChefContextUseCase,
     private val dateProvider: DateProvider,
+    observeEmailConfirmed: ObserveEmailConfirmedUseCase,
 ) : ViewModel() {
 
     private val aboutMe: StateFlow<String?> = combine(observeDietProfile(), observePantry()) { profile, pantry ->
@@ -64,9 +66,11 @@ class CookChefViewModel(
     val limit: StateFlow<MessageLimitStatus> = observeLimit()
 
     private var nextId = 1
+    private val prompts = mutableMapOf<Int, String>()
 
     init {
         refreshLimit()
+        viewModelScope.launch { observeEmailConfirmed().collect { retryAfterConfirming() } }
     }
 
     /** Re-reads the quota, e.g. when the sheet opens after using the Chef tab. */
@@ -82,17 +86,29 @@ class CookChefViewModel(
             ?.let { CookingQuestionPrompt.Exchange(it.question, it.answer!!) }
         _exchanges.update { it + ChefExchange(id, text, stepIndex) }
 
+        prompts[id] = CookingQuestionPrompt.build(
+            mealName = meal.name.orEmpty(),
+            ingredients = meal.ingredients,
+            measures = meal.measures,
+            steps = steps,
+            stepIndex = stepIndex,
+            question = text,
+            aboutMe = aboutMe.value,
+            previous = previous,
+        )
+        send(id)
+    }
+
+    /** Asks the last question again, when it was refused because the email wasn't confirmed. */
+    private fun retryAfterConfirming() {
+        val last = _exchanges.value.lastOrNull()?.takeIf { it.problem == AiProblem.EMAIL_UNCONFIRMED } ?: return
+        update(last.id) { it.copy(error = null, problem = null) }
+        send(last.id)
+    }
+
+    private fun send(id: Int) {
+        val prompt = prompts[id] ?: return
         viewModelScope.launch {
-            val prompt = CookingQuestionPrompt.build(
-                mealName = meal.name.orEmpty(),
-                ingredients = meal.ingredients,
-                measures = meal.measures,
-                steps = steps,
-                stepIndex = stepIndex,
-                question = text,
-                aboutMe = aboutMe.value,
-                previous = previous,
-            )
             askChef(prompt).fold(
                 onSuccess = { answer -> update(id) { it.copy(answer = answer.trim()) } },
                 onFailure = { fail(id, it) }

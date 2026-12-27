@@ -1,5 +1,6 @@
 package com.kvrae.easykitchen.presentation.forget_password
 
+import com.kvrae.easykitchen.presentation.register.MIN_PASSWORD_LENGTH
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -91,7 +92,7 @@ fun PasswordFPScreen(
         label = "Content offset"
     )
 
-    val isPasswordValid = passwordValue.length >= 8
+    val isPasswordValid = passwordValue.trim().length >= MIN_PASSWORD_LENGTH
     val passwordsMatch = passwordValue.isNotBlank() && passwordValue == confirmPasswordValue
     val isButtonEnabled = isPasswordValid && confirmPasswordValue.isNotBlank() && passwordsMatch
     val isLoading = resetState is PasswordResetState.Loading
@@ -160,7 +161,7 @@ fun PasswordFPScreen(
                 value = passwordValue,
                 onValueChange = { newValue ->
                     passwordValue = newValue
-                    passwordError = if (newValue.isNotBlank() && newValue.length < 8) {
+                    passwordError = if (newValue.isNotBlank() && newValue.trim().length < MIN_PASSWORD_LENGTH) {
                         R.string.account_password_too_short
                     } else {
                         null

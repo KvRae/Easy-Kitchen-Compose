@@ -1,6 +1,7 @@
 package com.kvrae.easykitchen.domain.usecases
 
 import com.kvrae.easykitchen.data.local.entity.PlannedMeal
+import com.kvrae.easykitchen.data.local.entity.ShoppingExtra
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -83,8 +84,8 @@ class BuildShoppingListWithPantryTest {
             plannedMeals = listOf(planned),
             checkedKeys = emptySet(),
             extras = listOf(
-                com.kvrae.easykitchen.data.local.entity.ShoppingExtra("garlic", "garlic", "Pasta"),
-                com.kvrae.easykitchen.data.local.entity.ShoppingExtra("lemon", "Lemon", "Pasta"),
+                ShoppingExtra("garlic", "garlic", "Pasta"),
+                ShoppingExtra("lemon", "Lemon", "Pasta"),
             ),
         )
 
@@ -105,5 +106,15 @@ class BuildShoppingListWithPantryTest {
         assertEquals(listOf("soy sauce", "chicken breast"), result.map { it.key })
         assertTrue(result.last().inPantry)
         assertFalse(result.first().inPantry)
+    }
+
+    @Test
+    fun `plain water is only on the list when added by hand`() {
+        val bread = PlannedMeal(
+            date = "2026-12-14", slot = "DINNER", mealId = "1", name = "Bread",
+            ingredients = listOf("Warm Water", "Rose Water", "Flour"), measures = listOf("100 ml", "1 tsp", "1 kg")
+        )
+        assertEquals(listOf("Flour", "Rose Water"), useCase(listOf(bread), emptySet()).map { it.name })
+        assertEquals(listOf("Water"), useCase(emptyList(), emptySet(), listOf(ShoppingExtra("water", "water"))).map { it.name })
     }
 }

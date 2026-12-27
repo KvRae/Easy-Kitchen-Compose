@@ -9,6 +9,7 @@ import com.kvrae.easykitchen.domain.util.IngredientMatcher
  * Merges the ingredients of every planned meal, plus items added by hand, into one shopping list.
  * Ingredients are grouped case-insensitively; their measures are kept side by side
  * (free-text measures like "1 cup" / "2 tbsp" can't be summed reliably).
+ * Plain water is only on it when added by hand.
  * Order: still to buy, then already in the pantry, then checked; each group sorted by name.
  */
 class BuildShoppingListUseCase {
@@ -28,7 +29,7 @@ class BuildShoppingListUseCase {
         plannedMeals.forEach { meal ->
             meal.ingredients.forEachIndexed { index, raw ->
                 val name = raw.trim()
-                if (name.isEmpty()) return@forEachIndexed
+                if (name.isEmpty() || IngredientMatcher.isPlainWater(name)) return@forEachIndexed
                 val acc = grouped.getOrPut(normalize(name)) { Acc(name) }
                 meal.measures.getOrNull(index)?.trim()?.takeIf { it.isNotEmpty() }?.let(acc.measures::add)
                 acc.meals.add(meal.name)
