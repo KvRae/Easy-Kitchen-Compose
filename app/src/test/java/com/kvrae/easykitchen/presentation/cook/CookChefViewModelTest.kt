@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.cook
 
+import kotlinx.coroutines.flow.MutableSharedFlow
+import com.kvrae.easykitchen.domain.usecases.ObserveEmailConfirmedUseCase
+import com.kvrae.easykitchen.data.repository.AccountRepository
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.data.remote.dto.MealDetail
 import com.kvrae.easykitchen.data.repository.DietProfileRepository
@@ -45,6 +48,8 @@ class CookChefViewModelTest {
     private val diet = mockk<DietProfileRepository> { every { profile } returns MutableStateFlow(DietProfile()) }
     private val pantry = mockk<PantryRepository>(relaxed = true) { every { observePantry() } returns MutableStateFlow(emptyList()) }
     private val dates = object : DateProvider { override fun todayKey() = "2026-12-17" }
+    private val confirmed = MutableSharedFlow<Unit>()
+    private val account = mockk<AccountRepository> { every { emailConfirmed } returns confirmed }
     private val meal = MealDetail(id = "1", name = "Pilaf", ingredients = listOf("Rice"), measures = listOf("1 cup"))
     private val steps = listOf("Rinse the rice.", "Simmer 15 minutes.")
 
@@ -59,6 +64,7 @@ class CookChefViewModelTest {
         ObservePantryUseCase(pantry),
         BuildChefContextUseCase(),
         dates,
+        ObserveEmailConfirmedUseCase(account),
     )
 
     @Test
@@ -101,6 +107,21 @@ class CookChefViewModelTest {
 
         assertTrue(prompts[1].contains("I asked before: No water?\nYou answered: Use stock."))
         assertEquals(2, vm.exchanges.value.size)
+    }
+
+    @Test
+    fun `a question refused for the email is asked again once it is confirmed`() = runTest(dispatcher) {
+        coEvery { chef.ask(any()) } returns Result.failure(AiException(AiProblem.EMAIL_UNCONFIRMED))
+        val vm = vm()
+        vm.ask(meal, steps, 0, "Help?")
+        coEvery { chef.ask(any()) } returns Result.success("Stir.")
+        confirmed.emit(Unit)
+        confirmed.emit(Unit)
+
+        val exchange = vm.exchanges.value.single()
+        assertEquals("Stir.", exchange.answer)
+        assertEquals(null, exchange.error)
+        coVerify(exactly = 2) { chef.ask(any()) }
     }
 
     @Test

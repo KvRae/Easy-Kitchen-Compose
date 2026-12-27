@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.diet
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.stringResource
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.ScreenHeader
@@ -95,7 +97,10 @@ fun DietProfileScreen(navController: NavController, modifier: Modifier = Modifie
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(isHalal, role = Role.Switch, onValueChange = viewModel::setHalal)
+                    .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
@@ -106,7 +111,7 @@ fun DietProfileScreen(navController: NavController, modifier: Modifier = Modifie
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Switch(checked = isHalal, onCheckedChange = viewModel::setHalal)
+                Switch(checked = isHalal, onCheckedChange = null)
             }
 
             Spacer(Modifier.height(8.dp))

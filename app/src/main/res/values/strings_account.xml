@@ -158,7 +158,7 @@
     <string name="account_code_change_email">Change my details</string>
     <string name="account_code_done">Email confirmed</string>
     <string name="account_error_exists">This username or email already has an account. Sign in, or use \"Forgot password\".</string>
-    <string name="account_error_invalid_details">Check your email address, and use a password of at least 6 characters.</string>
+    <string name="account_error_invalid_details">Check your email address, and use a password of at least 8 characters.</string>
     <string name="account_error_wrong_code">That code isn\'t right. Check the latest email.</string>
     <string name="account_error_expired_code">This code no longer works. Send a new one.</string>
     <string name="account_error_too_many_codes">Too many codes requested. Please try again later.</string>

@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.meals.components
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.heightIn
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,9 +54,9 @@ fun MealSearchBar(
             onValueChange = onSearchQueryChange,
             modifier = Modifier
                 .weight(1f)
-                .height(56.dp),
+                .heightIn(min = 56.dp),
             shape = CircleShape,
-            placeholder = { Text(stringResource(R.string.recipes_search_hint)) },
+            placeholder = { Text(stringResource(R.string.recipes_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = {
                 Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             },

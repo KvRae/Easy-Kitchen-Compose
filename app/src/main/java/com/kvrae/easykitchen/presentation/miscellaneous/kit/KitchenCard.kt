@@ -1,5 +1,7 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.kit
 
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -118,17 +119,27 @@ fun CardRow(
 }
 
 /**
- * An action, for a row of two or three with equal widths. The icon is above the label, so longer
- * languages keep the tile's full width. Give the row `height(IntrinsicSize.Min)`.
+ * A row of two or three [ActionTile]s, equally wide and as tall as the tallest. A `Row` with
+ * `IntrinsicSize.Min` measures the labels a little too wide, and then cuts off the ones that need two lines.
  */
 @Composable
-fun RowScope.ActionTile(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
-    KitchenCard(
-        Modifier
-            .weight(1f)
-            .fillMaxHeight(),
-        onClick = onClick
-    ) {
+fun ActionTiles(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier.fillMaxWidth()) { tiles, constraints ->
+        if (tiles.isEmpty()) return@Layout layout(0, 0) {}
+        val gap = 12.dp.roundToPx()
+        val width = ((constraints.maxWidth - gap * (tiles.size - 1)) / tiles.size).coerceAtLeast(0)
+        val height = tiles.maxOf { it.minIntrinsicHeight(width) }
+        val placed = tiles.map { it.measure(Constraints.fixed(width, height)) }
+        layout(constraints.maxWidth, height) {
+            placed.forEachIndexed { index, tile -> tile.placeRelative(index * (width + gap), 0) }
+        }
+    }
+}
+
+/** An action, for [ActionTiles]. The icon is above the label, so longer languages keep the tile's full width. */
+@Composable
+fun ActionTile(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
+    KitchenCard(Modifier.fillMaxHeight(), onClick = onClick) {
         Column(
             Modifier
                 .fillMaxWidth()

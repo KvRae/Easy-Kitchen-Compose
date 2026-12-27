@@ -31,4 +31,14 @@ class IngredientMatcherTest {
         assertTrue(IngredientMatcher.isStaple("Water"))
         assertFalse(IngredientMatcher.isStaple("Butter"))
     }
+
+    @Test
+    fun `plain water is a staple, flavoured water is not`() {
+        listOf("Warm Water", "ice-cold water", "Boiling water", "just-boiled water", "water as needed").forEach {
+            assertTrue(it, IngredientMatcher.isStaple(it))
+        }
+        listOf("Rose Water", "orange blossom water", "soda water", "water chestnut", "meat stock or water", "Cold Milk").forEach {
+            assertFalse(it, IngredientMatcher.isStaple(it))
+        }
+    }
 }

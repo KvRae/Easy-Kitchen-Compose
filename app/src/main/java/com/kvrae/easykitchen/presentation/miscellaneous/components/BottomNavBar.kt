@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.components
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,7 +40,7 @@ fun BottomNavBar(
 ) {
     NavigationBar(
         modifier = modifier,
-        // A warm tint of the theme's own surface (the scheme doesn't define surfaceContainer).
+        // A warm tint, a little stronger than the scheme's surfaceContainer.
         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
         tonalElevation = 0.dp,
         windowInsets = WindowInsets(0),
@@ -65,11 +68,15 @@ fun BottomNavBar(
                     }
                 },
                 label = {
-                    Text(
-                        stringResource(item.labelRes),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                    )
+                    TabLabel(maxFontScale = 1.2f) {
+                        Text(
+                            stringResource(item.labelRes),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 },
                 alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(
@@ -82,4 +89,14 @@ fun BottomNavBar(
             )
         }
     }
+}
+
+/** Five names share the width, so they stop growing with large text before they break in two. */
+@Composable
+private fun TabLabel(maxFontScale: Float, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(maxFontScale)),
+        content = content
+    )
 }
