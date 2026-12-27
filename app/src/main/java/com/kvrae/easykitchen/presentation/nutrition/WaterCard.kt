@@ -1,6 +1,7 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
-import androidx.compose.foundation.background
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kvrae.easykitchen.R
 import com.kvrae.easykitchen.domain.model.WaterSummary
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.IconBadge
 import java.text.NumberFormat
 
 private val DRINKS_ML = listOf(250, 500)
@@ -42,17 +42,10 @@ internal fun litres(ml: Int): String =
 /** Drinks of a day next to the target, with buttons to add a glass or a bottle. */
 @Composable
 fun WaterCard(water: WaterSummary, onAdd: (ml: Int) -> Unit, onRemoveLast: () -> Unit, modifier: Modifier = Modifier, showHint: Boolean = false) {
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    KitchenCard(modifier) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(R.drawable.food_icon_water)
-            Spacer(Modifier.width(12.dp))
+            FoodIcon(R.drawable.food_icon_water)
+            Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                 Text(stringResource(R.string.nutrition_drinks), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
@@ -87,5 +80,5 @@ fun WaterCard(water: WaterSummary, onAdd: (ml: Int) -> Unit, onRemoveLast: () ->
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
+    } }
 }

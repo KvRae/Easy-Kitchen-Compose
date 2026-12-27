@@ -1,9 +1,9 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCard
 import com.kvrae.easykitchen.domain.model.GoalWeightProblem
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -233,9 +233,8 @@ private fun NeedsCard(needs: DailyNeeds) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
-            .padding(20.dp)
+            .kitchenCard()
+            .padding(16.dp)
     ) {
         Text(stringResource(R.string.nutrition_your_day), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.kitchen_meal_calories, targets.calories.roundToInt()), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)

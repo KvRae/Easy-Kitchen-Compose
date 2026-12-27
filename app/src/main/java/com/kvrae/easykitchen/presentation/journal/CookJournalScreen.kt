@@ -1,5 +1,11 @@
 package com.kvrae.easykitchen.presentation.journal
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCardRow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardDivider
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.platform.LocalContext
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import androidx.compose.ui.draw.alpha
@@ -27,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -37,7 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -95,12 +99,10 @@ fun CookJournalScreen(navController: NavController) {
         }
         LazyColumn(
             modifier = Modifier.padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(16.dp)
         ) {
-            item(key = "streak") { StreakCard(stats) }
-            item(key = "tiles") { StatTiles(stats) }
-            if (stats.cuisines.isNotEmpty()) item(key = "cuisines") { CuisinesCard(stats) }
+            item(key = "stats") { StatsCard(stats) }
+            if (stats.cuisines.isNotEmpty()) item(key = "cuisines") { CuisinesCard(stats, Modifier.padding(top = 16.dp)) }
             byMonth.forEach { (month, entries) ->
                 item(key = "month_${month ?: "unknown"}") {
                     Text(
@@ -109,12 +111,13 @@ fun CookJournalScreen(navController: NavController) {
                         } ?: stringResource(R.string.kitchen_journal_earlier),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 12.dp)
+                        modifier = Modifier.padding(top = 24.dp, bottom = 12.dp)
                     )
                 }
-                items(entries, key = { it.id }) { log ->
+                itemsIndexed(entries, key = { _, log -> log.id }) { index, log ->
                     LogRow(
                         log = log,
+                        modifier = Modifier.kitchenCardRow(isFirst = index == 0, isLast = index == entries.lastIndex),
                         onClick = { navController.navigate("$MEAL_DETAILS_SCREEN_ROUTE/${log.mealId}") },
                         onDelete = {
                             viewModel.delete(log.id)
@@ -129,24 +132,22 @@ fun CookJournalScreen(navController: NavController) {
     }
 }
 
+/** The streak, then the counts, in one card. */
 @Composable
-private fun StreakCard(stats: CookingStats) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+private fun StatsCard(stats: CookingStats) {
+    KitchenCard {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Pale until a streak starts
-            FoodIcon(R.drawable.food_icon_flame, Modifier.alpha(if (stats.currentStreak > 0) 1f else 0.4f), size = 44.dp)
-            Spacer(Modifier.width(16.dp))
-            Column {
+            FoodIcon(R.drawable.food_icon_flame, Modifier.alpha(if (stats.currentStreak > 0) 1f else 0.4f), size = 36.dp)
+            Column(Modifier.weight(1f)) {
                 Text(
                     text = pluralStringResource(R.plurals.kitchen_journal_streak, stats.currentStreak, stats.currentStreak),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = when {
@@ -155,41 +156,33 @@ private fun StreakCard(stats: CookingStats) {
                         else -> pluralStringResource(R.plurals.kitchen_journal_streak_best, stats.longestStreak, stats.longestStreak)
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun StatTiles(stats: CookingStats) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile(stringResource(R.string.kitchen_journal_stat_meals), stats.totalCooked.toString(), Modifier.weight(1f))
-        StatTile(stringResource(R.string.kitchen_plan_this_week), stats.cookedThisWeek.toString(), Modifier.weight(1f))
-        StatTile(stringResource(R.string.kitchen_journal_stat_recipes), stats.distinctRecipes.toString(), Modifier.weight(1f))
-        StatTile(stringResource(R.string.kitchen_journal_stat_avg_rating), stats.averageRating?.let { "%.1f".format(it) } ?: "–", Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
-        modifier = modifier
-    ) {
-        Column(Modifier.padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        CardDivider()
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Stat(stringResource(R.string.kitchen_journal_stat_meals), stats.totalCooked.toString())
+            Stat(stringResource(R.string.kitchen_plan_this_week), stats.cookedThisWeek.toString())
+            Stat(stringResource(R.string.kitchen_journal_stat_recipes), stats.distinctRecipes.toString())
+            Stat(stringResource(R.string.kitchen_journal_stat_avg_rating), stats.averageRating?.let { "%.1f".format(it) } ?: "–")
         }
+    }
+}
+
+@Composable
+private fun RowScope.Stat(label: String, value: String) {
+    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CuisinesCard(stats: CookingStats) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) {
+private fun CuisinesCard(stats: CookingStats, modifier: Modifier = Modifier) {
+    val texts = LocalRecipeTexts.current
+    KitchenCard(modifier) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 pluralStringResource(R.plurals.kitchen_journal_cuisines_explored, stats.cuisines.size, stats.cuisines.size),
@@ -198,14 +191,15 @@ private fun CuisinesCard(stats: CookingStats) {
             )
             stats.favourite?.let { (name, times) ->
                 Text(
-                    stringResource(R.string.kitchen_journal_favourite, name, times),
+                    stringResource(R.string.kitchen_journal_favourite, texts.meal(name), times),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                stats.cuisines.forEach { (area, count) ->
+                stats.cuisines.forEach { (cuisine, count) ->
+                    val area = texts.area(cuisine)
                     SuggestionChip(onClick = {}, label = { Text(if (count > 1) "$area · $count" else area) })
                 }
             }
@@ -214,17 +208,17 @@ private fun CuisinesCard(stats: CookingStats) {
 }
 
 @Composable
-private fun LogRow(log: CookLog, onClick: () -> Unit, onDelete: () -> Unit) {
-    val dateLabel = remember(log.cookedOn) {
-        runCatching { LocalDate.parse(log.cookedOn).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())) }
+private fun LogRow(log: CookLog, onClick: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+    val locale = Locale.getDefault()
+    val dateLabel = remember(log.cookedOn, locale) {
+        runCatching { LocalDate.parse(log.cookedOn).format(DateTimeFormatter.ofPattern("EEE d MMM", locale)) }
             .getOrDefault(log.cookedOn)
     }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
+            .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RecipePhoto(

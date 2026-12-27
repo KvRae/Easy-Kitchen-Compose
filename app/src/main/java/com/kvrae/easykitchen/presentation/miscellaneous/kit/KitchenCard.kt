@@ -1,5 +1,11 @@
 package com.kvrae.easykitchen.presentation.miscellaneous.kit
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,6 +60,31 @@ fun KitchenCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, co
     )
 }
 
+/**
+ * One row of a [KitchenCard] whose rows are separate items of a lazy list, for lists that can get long.
+ * Leave no space between the items: the rows join into one card, with a line between them.
+ */
+@Composable
+fun Modifier.kitchenCardRow(isFirst: Boolean, isLast: Boolean): Modifier {
+    val line = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val corner = 16.dp
+    val top = if (isFirst) corner else 0.dp
+    val bottom = if (isLast) corner else 0.dp
+    return this
+        .clip(RoundedCornerShape(top, top, bottom, bottom))
+        .background(kitchenCardColor)
+        .drawWithContent {
+            drawContent()
+            val width = 1.dp.toPx()
+            val radius = corner.toPx()
+            // The outline goes past the edges shared with other rows, where the clip hides it
+            val from = if (isFirst) width / 2 else -radius * 2
+            val to = if (isLast) size.height - width / 2 else size.height + radius * 2
+            drawRoundRect(line, Offset(width / 2, from), Size(size.width - width, to - from), CornerRadius(radius), style = Stroke(width))
+            if (!isLast) drawRect(line, Offset(0f, size.height - width), Size(size.width, width))
+        }
+}
+
 @Composable
 fun CardDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(modifier, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -67,6 +98,7 @@ fun CardRow(
     subtitle: String,
     onClick: () -> Unit,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    subtitleLines: Int = 2,
 ) {
     Row(
         Modifier
@@ -79,7 +111,7 @@ fun CardRow(
         FoodIcon(icon, size = 24.dp)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = subtitleColor, maxLines = subtitleLines, overflow = TextOverflow.Ellipsis)
         }
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }

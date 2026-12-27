@@ -50,7 +50,7 @@ The app's own icons are `food_icon_*` vector drawables, shown with `FoodIcon`: l
 
 ### Cards
 
-Cards are `KitchenCard` (`presentation/miscellaneous/kit/KitchenCard.kt`): one plain surface with a thin line. Put related rows in the same card, split by `CardDivider`, instead of adding tinted boxes. `CardRow` opens a screen, `ActionTile` is an action. Recipes are `RecipeCard` in rows and `RecipeTile` in grids, with the name under the photo. Colour is for icons, progress, the next step and what can't wait. My nutrition, the planner and the pantry still have older cards.
+Cards are `KitchenCard` (`presentation/miscellaneous/kit/KitchenCard.kt`): one plain surface with a thin line. Put related rows in the same card, split by `CardDivider`, instead of adding tinted boxes. `CardRow` opens a screen, `ActionTile` is an action. Recipes are `RecipeCard` in rows and `RecipeTile` in grids, with the name under the photo. Colour is for icons, progress, the next step and what can't wait. Lists that can get long use `Modifier.kitchenCardRow` on lazy items, which joins the rows into one card.
 
 ### Messages
 
