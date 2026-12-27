@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.planner
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.semantics.Role
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.CheckCircle
 import kotlin.math.roundToInt
@@ -54,7 +57,6 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -344,13 +346,8 @@ private fun DayCard(
     onRemoveEaten: (FoodLog) -> Unit,
 ) {
     val isToday = day.date == today
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = if (isToday) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-        else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.25f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    KitchenCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
@@ -425,32 +422,21 @@ private fun SlotRow(
     // A meal eaten twice shows once as planned and once below
     val plannedEaten = meals.associate { meal -> meal.id to eaten.firstOrNull { it.isServingOf(meal) } }
     val shownWithPlan = plannedEaten.values.mapNotNull { it?.id }.toSet()
-    Row(verticalAlignment = Alignment.Top) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .width(84.dp)
-                .padding(top = 10.dp)
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            meals.forEach { meal ->
-                val food = plannedEaten[meal.id]
-                PlannedMealChip(
-                    meal = meal,
-                    eaten = food,
-                    onClick = { onOpen(meal) },
-                    onRemove = { onRemove(meal) },
-                    onToggleEaten = if (!canBeEaten) null else ({ if (food == null) onEaten(meal) else onRemoveEaten(food) }),
-                )
-            }
-            eaten.filter { it.id !in shownWithPlan }.forEach { food -> EatenChip(food, onRemove = { onRemoveEaten(food) }) }
+    // The label is above the meals, not beside them, so long names and large text have the full width
+    Column {
+        // The button goes below the label when both don't fit
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
             if (onAdd != null) Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClick = onAdd)
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .clickable(role = Role.Button, onClick = onAdd)
+                    .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -467,6 +453,17 @@ private fun SlotRow(
                 )
             }
         }
+        meals.forEach { meal ->
+            val food = plannedEaten[meal.id]
+            PlannedMealChip(
+                meal = meal,
+                eaten = food,
+                onClick = { onOpen(meal) },
+                onRemove = { onRemove(meal) },
+                onToggleEaten = if (!canBeEaten) null else ({ if (food == null) onEaten(meal) else onRemoveEaten(food) }),
+            )
+        }
+        eaten.filter { it.id !in shownWithPlan }.forEach { food -> EatenChip(food, onRemove = { onRemoveEaten(food) }) }
     }
 }
 
@@ -484,9 +481,8 @@ private fun PlannedMealChip(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
-            .padding(6.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RecipePhoto(
@@ -529,8 +525,7 @@ private fun EatenChip(food: FoodLog, onRemove: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(6.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

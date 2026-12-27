@@ -1,5 +1,8 @@
 package com.kvrae.easykitchen.presentation.basket
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCardRow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.platform.LocalContext
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
@@ -11,7 +14,6 @@ import com.kvrae.easykitchen.presentation.miscellaneous.kit.isShortWindow
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,8 +44,6 @@ import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -191,20 +191,20 @@ fun BasketScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(16.dp)
                 ) {
                     if (useSoon.isNotEmpty()) {
                         item(key = "use_soon") {
-                            UseSoonCard(items = useSoon, onFindRecipes = { findRecipes(useSoon.map { it.name }) })
+                            UseSoonCard(items = useSoon, onFindRecipes = { findRecipes(useSoon.map { it.name }) }, Modifier.padding(bottom = 16.dp))
                         }
                     }
-                    items(sorted, key = { it.key }) { item ->
-                        PantryItemCard(
+                    itemsIndexed(sorted, key = { _, item -> item.key }) { index, item ->
+                        PantryItemRow(
                             item = item,
                             today = today,
                             onExpiryClick = { datePickerFor = item },
-                            onRemove = { viewModel.removeFromBasket(item.key) }
+                            onRemove = { viewModel.removeFromBasket(item.key) },
+                            modifier = Modifier.kitchenCardRow(isFirst = index == 0, isLast = index == sorted.lastIndex)
                         )
                     }
                 }
@@ -229,34 +229,22 @@ fun BasketScreen(
 private fun PantryItem.expiryDate(): LocalDate? = expiresOn?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
 @Composable
-private fun UseSoonCard(items: List<PantryItem>, onFindRecipes: () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
-    ) {
+private fun UseSoonCard(items: List<PantryItem>, onFindRecipes: () -> Unit, modifier: Modifier = Modifier) {
+    KitchenCard(modifier) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Rounded.WarningAmber,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onTertiaryContainer
-                )
+                Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                 Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.kitchen_pantry_use_soon),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
-                )
+                Text(stringResource(R.string.kitchen_pantry_use_soon), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(4.dp))
             Text(
                 text = items.map { LocalRecipeTexts.current.ingredient(it.name) }.joinToString(", "),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onTertiaryContainer
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(12.dp))
-            FilledTonalButton(onClick = onFindRecipes, shape = RoundedCornerShape(12.dp)) {
+            FilledTonalButton(onClick = onFindRecipes) {
                 Text(stringResource(R.string.kitchen_pantry_recipes_that_use_them))
             }
         }
@@ -264,18 +252,17 @@ private fun UseSoonCard(items: List<PantryItem>, onFindRecipes: () -> Unit) {
 }
 
 @Composable
-private fun PantryItemCard(
+private fun PantryItemRow(
     item: PantryItem,
     today: LocalDate,
     onExpiryClick: () -> Unit,
     onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
-            .padding(12.dp),
+            .padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ShimmerImage(
@@ -284,10 +271,8 @@ private fun PantryItemCard(
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
-                .padding(6.dp)
+                .size(48.dp)
+                .padding(2.dp)
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -315,9 +300,9 @@ private fun ExpiryChip(date: LocalDate?, today: LocalDate, onClick: () -> Unit) 
         days < 0 -> pluralStringResource(R.plurals.kitchen_expiry_expired, (-days).toInt(), (-days).toInt()) to
             MaterialTheme.colorScheme.error
         days == 0L -> stringResource(R.string.kitchen_expiry_today) to MaterialTheme.colorScheme.error
-        days == 1L -> stringResource(R.string.kitchen_expiry_tomorrow) to MaterialTheme.colorScheme.tertiary
+        days == 1L -> stringResource(R.string.kitchen_expiry_tomorrow) to MaterialTheme.colorScheme.onTertiaryContainer
         days <= USE_SOON_DAYS -> pluralStringResource(R.plurals.kitchen_expiry_within, days.toInt(), days.toInt()) to
-            MaterialTheme.colorScheme.tertiary
+            MaterialTheme.colorScheme.onTertiaryContainer
         else -> stringResource(
             R.string.kitchen_expiry_use_by,
             date?.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.getDefault())).orEmpty()
@@ -327,7 +312,13 @@ private fun ExpiryChip(date: LocalDate?, today: LocalDate, onClick: () -> Unit) 
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .background(if (days != null && days <= USE_SOON_DAYS) color.copy(alpha = 0.12f) else Color.Transparent)
+            .background(
+                when {
+                    days == null || days > USE_SOON_DAYS -> Color.Transparent
+                    days <= 0 -> color.copy(alpha = 0.12f)
+                    else -> MaterialTheme.colorScheme.tertiaryContainer
+                }
+            )
             .padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

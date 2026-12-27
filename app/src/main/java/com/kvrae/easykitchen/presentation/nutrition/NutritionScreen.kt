@@ -1,6 +1,8 @@
 package com.kvrae.easykitchen.presentation.nutrition
 
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCard
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardDivider
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardRow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
 import com.kvrae.easykitchen.utils.Screen
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardBadge
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.RecipeCard
@@ -78,7 +80,6 @@ import com.kvrae.easykitchen.domain.model.FoodTotal
 import com.kvrae.easykitchen.domain.model.NutritionDay
 import com.kvrae.easykitchen.domain.model.NutritionSummary
 import com.kvrae.easykitchen.domain.model.NutritionTargets
-import com.kvrae.easykitchen.presentation.miscellaneous.kit.FoodIcon
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.HeaderAction
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalRecipeTexts
@@ -158,22 +159,29 @@ fun NutritionScreen(navController: NavController) {
                         item(key = "time_$time") {
                             Text(stringResource(time.labelRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
-                        items(foods, key = { it.id }) { food ->
-                            // Recipe names are stored in English; scanned and typed ones as they are
-                            val name = if (food.mealId != null) texts.meal(food.name) else food.name
-                            FoodRow(name, food, onEdit = { editingId = food.id }, onRemove = {
-                                viewModel.remove(food)
-                                snackbar.show(context.getString(R.string.recipes_removed, name), context.getString(R.string.recipes_undo)) {
-                                    viewModel.undoRemove(food)
+                        item(key = "foods_$time") {
+                            KitchenCard {
+                                foods.forEachIndexed { index, food ->
+                                    // Recipe names are stored in English; scanned and typed ones as they are
+                                    val name = if (food.mealId != null) texts.meal(food.name) else food.name
+                                    if (index > 0) CardDivider()
+                                    FoodRow(name, food, onEdit = { editingId = food.id }, onRemove = {
+                                        viewModel.remove(food)
+                                        snackbar.show(context.getString(R.string.recipes_removed, name), context.getString(R.string.recipes_undo)) {
+                                            viewModel.undoRemove(food)
+                                        }
+                                    })
                                 }
-                            })
+                            }
                         }
                     }
                 }
             } else {
                 item(key = "chart") { ChartCard(state.summary, state.targets, state.range, onOpenDay = viewModel::openDay) }
                 if (state.water.ml > 0) item(key = "water") {
-                    Fact(R.string.nutrition_drinks_average, stringResource(R.string.nutrition_drinks_of, litres(state.water.ml), litres(state.water.targetMl)))
+                    NutritionCard {
+                        Fact(R.string.nutrition_drinks_average, stringResource(R.string.nutrition_drinks_of, litres(state.water.ml), litres(state.water.targetMl)))
+                    }
                 }
                 if (state.summary.loggedDays == 0) {
                     item(key = "empty") { Hint(stringResource(R.string.nutrition_empty_period)) }
@@ -214,7 +222,7 @@ fun NutritionScreen(navController: NavController) {
 private fun SuggestionsRow(ideas: MealSuggestions, goal: BodyGoal?, onOpen: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(
-            icon = R.drawable.food_icon_chef,
+            icon = null,
             title = stringResource(R.string.nutrition_ideas_title, stringResource(ideas.time.labelRes)),
             subtitle = when {
                 ideas.targetReached -> stringResource(R.string.nutrition_ideas_light)
@@ -288,22 +296,8 @@ private fun NutritionRange.label(): String {
 
 @Composable
 private fun NeedsPrompt(onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        FoodIcon(R.drawable.food_icon_nutrition, size = 28.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.nutrition_prompt_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.nutrition_prompt_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    KitchenCard {
+        CardRow(R.drawable.food_icon_nutrition, stringResource(R.string.nutrition_prompt_title), stringResource(R.string.nutrition_prompt_body), onClick, subtitleLines = Int.MAX_VALUE)
     }
 }
 
@@ -314,14 +308,9 @@ private fun Hint(text: String) {
 
 @Composable
 private fun NutritionCard(content: @Composable () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) { content() }
+    KitchenCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
+    }
 }
 
 @Composable
@@ -429,7 +418,6 @@ private fun FoodRow(name: String, food: FoodLog, onEdit: () -> Unit, onRemove: (
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .kitchenCard()
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.nutrition_edit_food), onClick = onEdit)
             .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -531,12 +519,12 @@ private fun Bar(day: NutritionDay, share: Float, today: LocalDate, onOpenDay: (L
 
 @Composable
 private fun PeriodFacts(summary: NutritionSummary, targets: NutritionTargets?) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    KitchenCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Fact(R.string.nutrition_days_logged, "${summary.loggedDays} / ${summary.days.size}")
         if (targets != null && summary.finishedDays > 0) Fact(R.string.nutrition_days_on_target, "${summary.daysOnTarget} / ${summary.finishedDays}")
         Fact(R.string.nutrition_total, stringResource(R.string.kitchen_meal_calories, summary.total.nutrition.calories.roundToInt()))
         if (summary.leavesOutToday) Hint(stringResource(R.string.nutrition_without_today))
-    }
+    } }
 }
 
 @Composable

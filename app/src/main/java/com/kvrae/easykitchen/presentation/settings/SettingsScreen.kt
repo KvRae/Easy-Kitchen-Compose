@@ -1,11 +1,14 @@
 package com.kvrae.easykitchen.presentation.settings
 
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.kitchenCard
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardDivider
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.CardRow
+import com.kvrae.easykitchen.presentation.miscellaneous.kit.KitchenCard
 import androidx.compose.ui.platform.LocalContext
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalAppSnackbar
 import com.kvrae.easykitchen.presentation.miscellaneous.kit.LocalLanguageSwitcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,15 +27,11 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -115,15 +114,16 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                 }
             }
 
-            Section(stringResource(R.string.account_settings_language), icon = Icons.Rounded.Translate) {
-                AppLanguage.entries.forEach { option ->
+            Section(stringResource(R.string.account_settings_language)) {
+                AppLanguage.entries.forEachIndexed { index, option ->
+                    if (index > 0) CardDivider()
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .selectable(selected = option == language, role = Role.RadioButton) {
                                 if (option != language) switcher.switchTo(option)
                             }
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(option.displayName(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -133,34 +133,36 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
             }
 
             Section(stringResource(R.string.account_settings_cooking)) {
-                LinkRow(
-                    icon = Icons.Rounded.Eco,
+                CardRow(
+                    icon = R.drawable.food_icon_leaf,
                     title = stringResource(R.string.account_settings_diet_title),
                     subtitle = stringResource(R.string.account_settings_diet_subtitle),
                     onClick = { navController.navigate(Screen.DietProfileScreen.route) }
                 )
-                LinkRow(
-                    icon = Icons.Rounded.LocalFireDepartment,
+                CardDivider()
+                CardRow(
+                    icon = R.drawable.food_icon_journal,
                     title = stringResource(R.string.account_settings_journal_title),
                     subtitle = stringResource(R.string.account_settings_journal_subtitle),
                     onClick = { navController.navigate(Screen.CookJournalScreen.route) }
                 )
+                CardDivider()
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .toggleable(value = keepScreenOn, role = Role.Switch) { on ->
                             scope.launch { prefs.setKeepScreenOnWhileCooking(on) }
                         }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    IconTile(Icons.Rounded.WbSunny)
+                    Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.account_settings_keep_screen_on), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.account_settings_keep_screen_on), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
                             stringResource(R.string.account_settings_keep_screen_on_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -172,12 +174,12 @@ fun SettingsScreen(navController: NavController, onLogout: () -> Unit = {}) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    IconTile(Icons.Rounded.Info)
-                    Text(stringResource(R.string.account_settings_version), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.account_settings_version), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Text(BuildConfig.VERSION_NAME, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -203,9 +205,8 @@ private fun ProfileCard(username: String, email: String) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(20.dp),
+            .kitchenCard()
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -228,7 +229,6 @@ private fun ProfileCard(username: String, email: String) {
                 username.ifBlank { stringResource(R.string.account_settings_home_cook) },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -236,7 +236,7 @@ private fun ProfileCard(username: String, email: String) {
                 Text(
                     email,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -246,26 +246,10 @@ private fun ProfileCard(username: String, email: String) {
 }
 
 @Composable
-private fun Section(title: String, icon: ImageVector? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (icon != null) Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-            Text(
-                title.uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = if (icon == null) 4.dp else 0.dp)
-            )
-        }
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.large)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                .padding(vertical = 4.dp),
-            content = content
-        )
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        KitchenCard(content = content)
     }
 }
 
@@ -292,37 +276,5 @@ private fun ThemeOption(icon: ImageVector, label: String, selected: Boolean, onC
             tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun LinkRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        IconTile(icon)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun IconTile(icon: ImageVector) {
-    Box(
-        Modifier
-            .size(36.dp)
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp))
     }
 }
